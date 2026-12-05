@@ -51,6 +51,22 @@ module.exports = async (req, res) => {
 };
 module.exports.config = { api: { bodyParser: false } };
 
+// Webhook « sale.created » vers le logiciel du vendeur (Autodecision…), signé HMAC-SHA256 avec apiWebhookSecret.
+// En-tête Repieces-Signature: t=<timestamp>,v1=<hex(hmac(secret, t + '.' + body))>
+async function notifySeller(seller, o) {
+  const url = seller && seller.integrations && seller.integrations.autodecision && seller.integrations.autodecision.webhook;
+  if (!url || !/^https:\/\//.test(url) || !seller.apiWebhookSecret) return;
+  const body = JSON.stringify({ event: 'sale.created', created: Date.now(), data: {
+    order_id: o.id, number: C.invoiceNo(o), delivery: o.mode, pickup_code_required: o.mode === 'retrait',
+    items: (o.items || []).map((x) => ({ listing_id: x.aid, designation: x.titre, qty: x.qte, price: x.prix })),
+    subtotal: o.prix, commission: o.commission, net_amount: o.net, client: o.client || null } });
+  const t = Math.floor(Date.now() / 1000);
+  const sig = require('crypto').createHmac('sha256', seller.apiWebhookSecret).update(t + '.' + body).digest('hex');
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 5000);
+  try { await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Repieces-Signature': `t=${t},v1=${sig}` }, body, signal: ctl.signal }); }
+  finally { clearTimeout(timer); }
+}
+
 async function onPaid(sb, stripe, s) {
   const id = s.metadata && s.metadata.orderId; if (!id) return;
   const o = await C.getDoc(sb, 'commandes', id);
@@ -71,6 +87,7 @@ async function onPaid(sb, stripe, s) {
   if (o.mode === 'dom' && o.adresse) { try { await C.patchDoc(sb, 'comptes', o.buyerId, { adresse: o.adresse }); } catch (_) {} }
 
   const buyer = await C.getDoc(sb, 'comptes', o.buyerId); const seller = await C.getDoc(sb, 'comptes', o.sellerId);
+  await notifySeller(seller, upd).catch((e) => console.error('webhook vendeur', e && e.message));
   const buyerEmail = (s.customer_details && s.customer_details.email) || (buyer && buyer.email);
   const no = C.invoiceNo(upd); const link = `${C.APP_URL}/#commandes`;
   const btn = (t) => `<p><a href="${link}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">${t}</a></p>`;
