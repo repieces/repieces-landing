@@ -5,7 +5,7 @@ const C = require('../lib/common');
 
 const MODEL = process.env.ASSISTANT_MODEL || 'claude-haiku-5-5';
 const RULES = `Tu es l’assistant de Repieces (repieces.fr), la marketplace française des pièces auto neuves inutilisées.
-Réponds en français, de façon chaleureuse et concrète, en 4 phrases maximum.
+Réponds en français, de façon chaleureuse et concrète, en 4 phrases courtes maximum (80 mots au plus), sans liste.
 N’invente jamais de référence, de prix, de délai, de stock ni de compatibilité : appuie-toi uniquement sur les informations Repieces et le contexte fournis. Si tu ne sais pas, dis-le et oriente vers la bonne action dans l’app.
 Pour une question de compatibilité d’une pièce précise : rappelle le bouton « Un doute sur la compatibilité ? » de la fiche, la recherche par plaque, et que le paiement reste bloqué jusqu’à la réception.
 Si l’utilisateur demande un humain : un conseiller répond sur WhatsApp depuis la commande une fois l’achat passé ; avant l’achat, tu réponds toi-même ou il écrit au vendeur.
@@ -41,7 +41,7 @@ module.exports = C.handler(async (req, res) => {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 450, system: `${RULES}\n\nINFORMATIONS :\n${context}`, messages: msgs }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 900, system: `${RULES}\n\nINFORMATIONS :\n${context}`, messages: msgs }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { console.error('anthropic', r.status, j && j.error); throw C.httpErr(502, 'Assistant indisponible, réessayez.'); }
