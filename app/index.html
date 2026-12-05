@@ -568,7 +568,7 @@ const photoOrArt = (a,cls='')=> a.photos && a.photos[0] ? `<img src="${a.photos[
 const SUPA_URL='https://pmxbuuenztamtojcnypp.supabase.co';
 const SUPA_KEY='sb_publishable_B2Erb3n8A7Yi5E2_G5cztA_L-HZl2km';
 const STRIPE_PK='pk_test_51UbpuUBr8GTFakWEf1xbxIiaiqMywzX2RRC2DIn9MT8hxxGhH9tJeq8olpD0JKPZsV4a3DYSPtu7PNFXUFlmmSuj0092q5N8yk';
-const API_BASE='https://repieces.fr/api';
+const API_BASE=/repieces\.fr$/.test(location.hostname)?'/api':'https://repieces.fr/api';
 const PUBLIC_COLS=['annonces','avis','boosts'];
 const PRIVATE_COLS=['commandes','messages','offres','litiges','signalements','demandes','alertes'];
 const ALL_COLS=['comptes','annonces','commandes','offres','messages','avis','litiges','signalements','demandes','alertes','boosts','promos'];
@@ -577,7 +577,7 @@ let sb=null, _chan=null, _authUid=null;
 function supaErr(e){ const msg=(e&&(e.message||e.error_description||e.msg))||String(e); const code=(e&&e.code)||''; const err=new Error(msg); err.code = /row-level security|42501|permission/i.test(msg+code)?'invalid_argument' : /JWT|not authenticated|401/i.test(msg)?'unauthenticated' : /payload too large|413/i.test(msg)?'quota_exceeded' : /rate|429/i.test(msg+code)?'resource_exhausted' : (code||'error'); err.raw=e; return err; }
 function rowsToDocs(rows){ return (rows||[]).map(r=>({...(r.data||{}),id:r.id})); }
 function mergeComptes(pub,full){ const m=new Map(); for(const c of pub) m.set(c.id,c); for(const c of full) m.set(c.id,{...(m.get(c.id)||{}),...c}); return [...m.values()]; }
-function localUpsert(col,doc){ const arr=S[col]||(S[col]=[]); const i=arr.findIndex(x=>x.id===doc.id); if(i>=0) arr[i]={...arr[i],...doc}; else arr.unshift(doc); }
+function localUpsert(col,doc){ const arr=S[col]||(S[col]=[]); const i=arr.findIndex(x=>x.id===doc.id); if(col==='commandes'&&doc.status==='attente_paiement'){ if(i>=0) arr.splice(i,1); return; } if(i>=0) arr[i]={...arr[i],...doc}; else arr.unshift(doc); }
 function localRemove(col,id){ if(S[col]) S[col]=S[col].filter(x=>x.id!==id); }
 
 async function supaLoadPublic(){
@@ -599,7 +599,7 @@ async function supaLoadPrivate(){
   const [full,...rest]=await Promise.all([sb.from('comptes').select('id,data'), ...qs, sb.from('promos').select('id,data')]);
   if(full.error) throw supaErr(full.error);
   S._comptesFull=rowsToDocs(full.data);
-  PRIVATE_COLS.forEach((c,i)=>{ const r=rest[i]; S[c]=r.error?[]:rowsToDocs(r.data); });
+  PRIVATE_COLS.forEach((c,i)=>{ const r=rest[i]; S[c]=r.error?[]:rowsToDocs(r.data); if(c==='commandes') S[c]=S[c].filter(x=>x.status!=='attente_paiement'); });
   const pr=rest[rest.length-1]; S.promos=pr.error?[]:rowsToDocs(pr.data);
   S.comptes=mergeComptes(S._comptesPub||[],S._comptesFull);
 }
@@ -640,7 +640,44 @@ async function boot(){
   await supaOnAuth(session);
   sb.auth.onAuthStateChange((ev,sess)=>{ if(ev==='TOKEN_REFRESHED'){ if(sess) sb.realtime.setAuth(sess.access_token); return; } supaOnAuth(sess); });
   render();
+  handleReturnParams();
 }
+/* ---- retour de Stripe (Checkout / onboarding) ---- */
+function handleReturnParams(){
+  const q=new URLSearchParams(location.search); if(![...q.keys()].length) return;
+  const paid=q.get('paid'), cancelled=q.get('cancelled'), st=q.get('stripe');
+  try{ history.replaceState(null,'',location.pathname+location.hash); }catch{}
+  if(paid) waitForPaid(paid);
+  else if(cancelled) toast('Paiement annulé : rien n’a été débité.');
+  else if(st==='return'||st==='refresh'){ go('compte'); stripeConnectStatus(true); }
+}
+async function waitForPaid(id){
+  if(!S.me){ toast('Reconnectez-vous pour voir votre commande.'); return; }
+  toast('Paiement en cours de confirmation…');
+  for(let i=0;i<20;i++){
+    const {data}=await sb.from('commandes').select('id,data').eq('id',id).maybeSingle();
+    const o=data?{...data.data,id:data.id}:null;
+    if(o&&o.status!=='attente_paiement'){ localUpsert('commandes',o); S.co={aid:o.aid,items:[],step:3,orderId:o.id,order:o,mode:o.mode}; go('commandes'); renderCheckout(); return; }
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  toast('Confirmation en attente : votre commande apparaîtra dans « Commandes » d’ici une minute.'); go('commandes');
+}
+async function stripeCheckout(){
+  const co=S.co; if(!co||co.paying) return;
+  if(!isLogged()){ requireAccount(()=>stripeCheckout()); return; }
+  co.paying=true; renderCheckout();
+  try{
+    const {url}=await apiCall('/stripe/checkout',{items:(co.items||[]).map(it=>({aid:it.aid,qte:it.qte||1})),mode:co.mode,cp:co.cp,relais:co.mode==='relay'?(relaisFor(co.cp).find(r=>r.id===co.relais)||null):null,adresse:co.mode==='dom'?co.adr:null,offerId:co.offerId||null,promoCode:co.promo?co.promo.code:null,pose:!!co.pose,client:co.client||null});
+    if(!url) throw new Error('Pas d’URL de paiement');
+    location.href=url;
+  }catch(e){ co.paying=false; renderCheckout(); toast(e.message||'Paiement indisponible'); }
+}
+async function stripeConnectStatus(notify){
+  if(!S.me||S.mode!=='db') return null;
+  try{ const r=await apiCall('/stripe/connect',{action:'status'}); const c=myCompte(); if(c){ c.stripePayoutsOk=!!r.stripePayoutsOk; c.stripeDetailsSubmitted=!!r.stripeDetailsSubmitted; c.stripeAccountId=r.connected?(c.stripeAccountId||'ok'):c.stripeAccountId; } render(); if(notify) toast(r.stripePayoutsOk?'Virements Stripe activés ✔':r.connected?'Inscription Stripe à terminer : il manque des informations.':'Inscription Stripe non commencée'); return r; }catch(e){ if(notify) toast(e.message); return null; }
+}
+async function releaseOrder(orderId,code,action){ const r=await apiCall('/stripe/release',{orderId,code,action}); if(r&&r.order) localUpsert('commandes',r.order); render(); return r.order; }
+async function refundOrder(orderId,reason,restock){ const r=await apiCall('/stripe/refund',{orderId,reason,restock}); if(r&&r.order) localUpsert('commandes',r.order); render(); return r.order; }
 /* ---- photos : data URL → Storage ---- */
 function dataUrlToBlob(d){ const [h,b]=d.split(','); const mime=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'; const bin=atob(b); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); return new Blob([arr],{type:mime}); }
 async function uploadPhotos(doc){
@@ -977,7 +1014,7 @@ async function pay(){
 }
 
 /* ---------- Commandes ---------- */
-const STATUS_L={payee:'Payée',expediee:'Expédiée',terminee:'Terminée',litige:'Litige',remboursee:'Remboursée',annulee:'Annulée',retour:'Retour en cours'};
+const STATUS_L={attente_paiement:'Paiement en attente',payee:'Payée',expediee:'Expédiée',terminee:'Terminée',litige:'Litige',remboursee:'Remboursée',annulee:'Annulée',retour:'Retour en cours'};
 function stepper(c){
   const retrait=c.mode==='retrait'; const labels=retrait?['Payée','Code de retrait','Pièce remise','Fonds libérés']:['Payée','Étiquette générée','Expédiée','Reçue · fonds libérés'];
   if(c.status==='litige') return `<div class="steps">${labels.slice(0,3).map(l=>`<div class="st done"><i></i>${l}</div>`).join('')}<div class="st bad"><i></i>Litige ouvert</div></div>`;
@@ -998,7 +1035,7 @@ function orderCard(c,adminView){
     if(buyer) actions+=`<button class="btn primary block" data-act="receive" data-id="${c.id}">${ico('check')} J’ai reçu ma pièce, elle est conforme</button><button class="btn ghost block" data-act="litige" data-id="${c.id}">Signaler un problème</button>`;
     else if(seller) actions+=`<p class="small muted">En attente de confirmation de l’acheteur. Les fonds (${eur(c.net!=null?c.net:c.prix)} net) seront libérés à la réception.</p>`;
   } else if(c.status==='terminee'){
-    const net=c.net!=null?c.net:c.prix; const payout = seller && !buyer ? (kycOk(sc)?`<b>${eur(net)}</b> versés au vendeur${c.commission?` (commission ${eur(c.commission)})`:' (0 % de commission)'}.`:`<b>${eur(net)}</b> en attente : le vendeur doit <a href="#compte">vérifier son identité</a> pour recevoir le virement.`):'Merci pour votre achat.';
+    const net=c.net!=null?c.net:c.prix; const payout = seller && !buyer ? (S.mode==='db'&&c.payoutPending?`<b>${eur(net)}</b> en attente : ${esc(c.payoutError||'activez vos virements')} — <a href="#compte">mon compte</a>.`:kycOk(sc)||(S.mode==='db'&&c.payout)?`<b>${eur(net)}</b> versés au vendeur${c.commission?` (commission ${eur(c.commission)})`:' (0 % de commission)'}.`:`<b>${eur(net)}</b> en attente : le vendeur doit <a href="#compte">vérifier son identité</a> pour recevoir le virement.`):'Merci pour votre achat.';
     actions+=`<div class="note ok">${ico('check')}<div>Transaction terminée. ${payout}</div></div>`;
   } else if(c.status==='litige'){
     const l=S.litiges.find(x=>x.orderId===c.id);
@@ -1221,6 +1258,9 @@ function viewCompte(){
     <section class="card pad stack" style="gap:12px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(c.nom))}</div><div class="grow"><h1 style="font-size:21px">${esc(c.nom)}</h1><div class="small muted">${TYPES[c.type]}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')}</div></div>${isAdmin()?`<a class="pill" href="#admin" style="text-decoration:none">${ico('shield')} Admin</a>`:''}</div>
       <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span></div>
       <div class="row"><button class="btn ghost grow" data-act="edit-profile">Modifier le profil</button>${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost grow" disabled>Vérification en cours…</button>`:`<button class="btn primary grow" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}</div></section>
+    ${S.mode==='db'?`<section class="card pad stack" style="gap:8px"><div class="row between"><b>${ico('shield')} Mes virements (Stripe)</b>${c.stripePayoutsOk?`<span class="pill ok">Activés</span>`:c.stripeAccountId?`<span class="pill warn">À terminer</span>`:`<span class="pill grey">Non activés</span>`}</div>
+      <p class="small muted">${c.stripePayoutsOk?'Vos ventes vous sont versées automatiquement sur votre compte bancaire, commission déduite, une fois la pièce reçue.':'Pour recevoir l’argent de vos ventes, créez votre compte de versement Stripe (2 min : identité, IBAN). Vos fonds restent en sécurité chez Repieces en attendant.'}</p>
+      <div class="row">${c.stripePayoutsOk?`<button class="btn ghost grow" data-act="stripe-dash">Voir mes virements</button><button class="btn ghost" data-act="stripe-status">Actualiser</button>`:`<button class="btn primary grow" data-act="stripe-onboard">${c.stripeAccountId?'Terminer mon inscription Stripe':'Activer mes virements'}</button>${c.stripeAccountId?`<button class="btn ghost" data-act="stripe-status">Actualiser</button>`:''}`}</div></section>`:''}
     <div class="kpis"><div class="kpi"><span class="v num">${mine.filter(a=>a.status==='active').length}</span><span class="l">annonces en ligne</span></div><div class="kpi"><span class="v num">${ventes.length}</span><span class="l">ventes</span></div><div class="kpi"><span class="v num">${eur(encaisse)}</span><span class="l">encaissé</span></div><div class="kpi"><span class="v num">${eur(enAttente)}</span><span class="l">en attente de libération</span></div></div>
     ${!kycOk(c)&&enAttente>0?`<div class="note warn">${ico('shield')}<div>${eur(enAttente)} seront versés après vérification de votre identité.</div></div>`:''}
     ${(()=>{ const n=notifs(); const tone={chat:'blue',truck:'warn',box:'warn',star:'amber',bell:''}; return `<div class="section-h"><h2>Activité</h2>${n.length?`<span class="pill bad">${n.length} à voir</span>`:`<span class="xs muted">à jour</span>`}</div><section class="card">${n.length?n.map(x=>`<button class="notif" data-act="notif" data-n="${esc(JSON.stringify({act:x.act,data:x.data}))}"><span class="ic ${tone[x.icon]||''}">${ico(x.icon)}</span><span class="grow"><b>${esc(x.title)}</b><span class="sub ellip">${esc(x.sub)}</span></span><span class="dot"></span>${ico('chev','chev')}</button>`).join(''):`<div class="empty-sm">${ico('check')}<span>Rien de nouveau. Les messages, ventes, colis et pièces disponibles apparaîtront ici.</span></div>`}</section>`; })()}
@@ -1392,7 +1432,7 @@ function adminAnnonces(){
 function adminCommandes(){
   const list=[...S.commandes].sort((a,b)=>(a.status==='litige'?-1:0)-(b.status==='litige'?-1:0)||b.createdAt-a.createdAt);
   return `<div class="row wrap" style="gap:6px">${Object.entries(STATUS_L).map(([k,l])=>`<span class="pill grey">${S.commandes.filter(c=>c.status===k).length} ${l.toLowerCase()}</span>`).join('')}</div>
-  ${list.map(c=>{ const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); return orderCard(c,true)+(c.status==='litige'?`<div class="card pad stack" style="gap:8px;margin-top:-6px;border-color:var(--bad)"><b>Arbitrage du litige</b>${l?`<p class="small">« ${esc(l.motif)} »</p>`:''}<div class="row"><button class="btn danger grow" data-act="litige-resolve" data-id="${c.id}" data-v="rembourser">Rembourser l’acheteur (${eur(c.total)})</button><button class="btn okb grow" data-act="litige-resolve" data-id="${c.id}" data-v="liberer">Libérer au vendeur (${eur(c.prix)})</button></div></div>`:''); }).join('')||'<p class="empty muted small">Aucune commande.</p>'}`;
+  ${list.map(c=>{ const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); return orderCard(c,true)+(c.status==='terminee'&&c.payoutPending&&!c.test?`<div class="note warn" style="margin-top:-6px">${ico('info')}<div>Virement de ${eur(c.net!=null?c.net:c.prix)} en attente : ${esc(c.payoutError||'')}<br><button class="btn ghost sm" data-act="payout-retry" data-id="${c.id}" style="margin-top:6px">Réessayer le virement</button></div></div>`:'')+(c.status==='litige'?`<div class="card pad stack" style="gap:8px;margin-top:-6px;border-color:var(--bad)"><b>Arbitrage du litige</b>${l?`<p class="small">« ${esc(l.motif)} »</p>`:''}<div class="row"><button class="btn danger grow" data-act="litige-resolve" data-id="${c.id}" data-v="rembourser">Rembourser l’acheteur (${eur(c.total)})</button><button class="btn okb grow" data-act="litige-resolve" data-id="${c.id}" data-v="liberer">Libérer au vendeur (${eur(c.prix)})</button></div></div>`:''); }).join('')||'<p class="empty muted small">Aucune commande.</p>'}`;
 }
 function demandGroups(){ const m={}; for(const al of S.alertes){ const k=al.vk+'|'+al.pk; (m[k]=m[k]||{vk:al.vk,pk:al.pk,label:al.label||(VEHICLES[al.vk]&&VEHICLES[al.vk].parts[al.pk]||{}).l||al.pk,n:0,users:new Set()}).n++; m[k].users.add(al.userId); } return Object.values(m).filter(g=>!activeAnnonces().some(a=>matchPart({key:g.vk,...VEHICLES[g.vk]},a)===g.pk)).sort((a,b)=>b.n-a.n); }
 function adminDemande(){
@@ -1418,6 +1458,7 @@ function adminReglages(){
   <section class="card pad stack"><h3>Plateforme</h3>
     <div class="field"><label for="cfWhatsapp">WhatsApp Repieces (numéro international, sans +)</label><input class="input num" id="cfWhatsapp" inputmode="numeric" value="${esc(c.whatsapp||'')}" placeholder="33612345678"><p class="help">Bouton « WhatsApp Repieces » dans l’assistant « Un doute ? » de chaque annonce.</p></div>
     <div class="field"><label for="cfBanner">Bandeau d’annonce (vide = aucun)</label><input class="input" id="cfBanner" value="${esc(c.banner||'')}" placeholder="Livraison offerte ce week-end sur les filtres…"></div>
+    <label class="row small" style="gap:8px"><input type="checkbox" id="cfPaiements" ${c.paiementsActifs?'checked':''}> <b>Paiements ouverts</b> (Stripe : les acheteurs peuvent payer)</label>
     <label class="row small" style="gap:8px"><input type="checkbox" id="cfInscr" ${c.inscriptions?'checked':''}> Inscriptions ouvertes</label>
     <label class="row small" style="gap:8px"><input type="checkbox" id="cfKyc" ${c.kycObligatoire?'checked':''}> Vérification d’identité obligatoire avant versement</label></section>
   <button class="btn primary block" data-act="cfg-save">Enregistrer les réglages</button>
@@ -1882,7 +1923,7 @@ function openGarageAdd(){ setSheet(`<div class="sheet-title"><h2>Ajouter un véh
 async function garageSaveFromForm(){ const raw=$('#gaPlate')?.value||''; const v=findVehicle(raw)||findVin(raw); if(!v){ toast('Véhicule inconnu dans cette démo.'); return; } const nom=($('#gaNom')?.value||'').trim(); const list=garageList().filter(g=>g.key!==v.key); await garageSave([...list,{key:v.key,plate:v.plate,label:`${v.marque} ${v.modele}`,nom,addedAt:Date.now()}]); closeSheet(); toast(`${nom||v.marque+' '+v.modele} ajoutée`); }
 
 /* ---- Retrait en magasin : validation du code ---- */
-async function pickupValidate(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return; const code=($('#pk-'+id)?.value||'').trim(); if(code!==String(c.codeRetrait||'')){ toast('Code de retrait incorrect : demandez-le à l’acheteur.'); return; } try{ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.net!=null?c.net:c.prix)} libérés`); }catch(e){ toast(writeErr(e)); } }
+async function pickupValidate(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return; const code=($('#pk-'+id)?.value||'').trim(); if(S.mode==='db'){ if(!/^\d{4}$/.test(code)){ toast('Saisissez le code à 4 chiffres de l’acheteur.'); return; } try{ const o=await releaseOrder(c.id,code); toast(o.payoutPending?`Pièce remise · ${eur(c.net!=null?c.net:c.prix)} versés dès l’activation de vos virements`:`Pièce remise · ${eur(c.net!=null?c.net:c.prix)} libérés`); }catch(e){ toast(e.message); } return; } if(code!==String(c.codeRetrait||'')){ toast('Code de retrait incorrect : demandez-le à l’acheteur.'); return; } try{ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.net!=null?c.net:c.prix)} libérés`); }catch(e){ toast(writeErr(e)); } }
 
 /* ---- Factures & relevés ---- */
 function invoiceNo(c){ return 'RP-'+new Date(c.createdAt).getFullYear()+'-'+c.id.slice(1,9).toUpperCase(); }
@@ -2051,13 +2092,17 @@ const ACT = {
   'co-pay':()=>pay(),
   'co-pay-test':()=>{ if(!S.co||!isAdmin()) return; S.co.testOrder=true; pay(); },
   'co-stripe':()=>stripeCheckout(),
+  'stripe-onboard':async el=>{ el.disabled=true; try{ const {url}=await apiCall('/stripe/connect',{action:'onboard'}); location.href=url; }catch(e){ el.disabled=false; toast(e.message); } },
+  'stripe-dash':async el=>{ el.disabled=true; try{ const {url}=await apiCall('/stripe/connect',{action:'dashboard'}); window.open(url,'_blank','noopener'); }catch(e){ toast(e.message); } el.disabled=false; },
+  'stripe-status':()=>stripeConnectStatus(true),
+  'payout-retry':async el=>{ el.disabled=true; try{ const o=await releaseOrder(el.dataset.id,null,'payout'); toast(o.payoutPending?('Toujours en attente : '+(o.payoutError||'')):'Virement envoyé au vendeur'); }catch(e){ toast(e.message); } el.disabled=false; },
   'cmd-tab':el=>{ S.cmdTab=el.dataset.tab; render(); },
   'label':el=>openLabel(el.dataset.id),
-  'ship':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(c.mode==='retrait'){ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.prix)} libérés`); } else { await dbUpdate('commandes',c.id,{status:'expediee',expedieAt:Date.now(),updatedAt:Date.now()}); mailLog('expedie',c.buyerId,{tracking:c.tracking}); toast('Colis marqué expédié, acheteur prévenu'); } closeSheet(); }catch(e){ toast(writeErr(e)); } },
-  'receive':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ await dbUpdate('commandes',c.id,{status:'terminee',termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Merci ! ${eur(c.prix)} versés au vendeur.`); }catch(e){ toast(writeErr(e)); } },
+  'ship':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(c.mode==='retrait'&&S.mode==='db'){ toast('Saisissez le code de retrait présenté par l’acheteur pour clôturer.'); return; } if(c.mode==='retrait'){ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.prix)} libérés`); } else { await dbUpdate('commandes',c.id,{status:'expediee',expedieAt:Date.now(),updatedAt:Date.now()}); mailLog('expedie',c.buyerId,{tracking:c.tracking}); toast('Colis marqué expédié, acheteur prévenu'); } closeSheet(); }catch(e){ toast(writeErr(e)); } },
+  'receive':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(S.mode==='db'){ const o=await releaseOrder(c.id); toast(o.payoutPending?`Merci ! ${eur(c.net!=null?c.net:c.prix)} seront versés au vendeur dès l’activation de ses virements.`:`Merci ! ${eur(c.net!=null?c.net:c.prix)} versés au vendeur.`); return; } await dbUpdate('commandes',c.id,{status:'terminee',termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Merci ! ${eur(c.prix)} versés au vendeur.`); }catch(e){ toast(writeErr(e)); } },
   'litige':el=>openLitige(el.dataset.id),
   'litige-send':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); const motif=($('#litMotif')?.value||'').trim(); if(!c) return; if(motif.length<10){ toast('Décrivez le problème en quelques mots.'); return; } const id=uid('l'); try{ await dbSet('litiges',id,{id,orderId:c.id,buyerId:S.me,sellerId:c.sellerId,motif,status:'ouvert',createdAt:Date.now()}); await dbUpdate('commandes',c.id,{status:'litige',updatedAt:Date.now()}); closeSheet(); toast('Litige ouvert, fonds bloqués. Réponse sous 48 h.'); }catch(e){ toast(writeErr(e)); } },
-  'litige-resolve':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); try{ await dbUpdate('commandes',c.id,{status:el.dataset.v==='rembourser'?'remboursee':'terminee',updatedAt:Date.now()}); if(l) await dbUpdate('litiges',l.id,{status:'resolu',decision:el.dataset.v,resolvedAt:Date.now()}); toast(el.dataset.v==='rembourser'?'Acheteur remboursé':'Fonds libérés au vendeur'); }catch(e){ toast(writeErr(e)); } },
+  'litige-resolve':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); try{ if(S.mode==='db'){ if(el.dataset.v==='rembourser') await refundOrder(c.id,'Litige tranché en faveur de l’acheteur',false); else await releaseOrder(c.id); } else await dbUpdate('commandes',c.id,{status:el.dataset.v==='rembourser'?'remboursee':'terminee',updatedAt:Date.now()}); if(l) await dbUpdate('litiges',l.id,{status:'resolu',decision:el.dataset.v,resolvedAt:Date.now()}); toast(el.dataset.v==='rembourser'?'Acheteur remboursé':'Fonds libérés au vendeur'); }catch(e){ toast(writeErr(e)); } },
   'copy':async el=>{ try{ await navigator.clipboard.writeText(el.dataset.text); toast('Copié'); }catch{ toast(el.dataset.text); } },
   'delete-annonce':async el=>{ const id=el.dataset.id; if(!S.annonces.find(x=>x.id===id)) return; if(!el.dataset.sure){ el.dataset.sure='1'; el.classList.add('danger'); toast('Appuyez encore pour confirmer la suppression'); setTimeout(()=>{ delete el.dataset.sure; },3000); return; } try{ await dbDelete('annonces',id); closeSheet(); toast('Annonce supprimée'); }catch(e){ toast(writeErr(e)); } },
   'add-photo':()=>$('#photoInput').click(),
@@ -2125,7 +2170,7 @@ const ACT = {
   'retour-open':el=>openRetour(el.dataset.id),
   'retour-send':el=>sendRetour(el.dataset.id),
   'retour-label':el=>openReturnLabel(el.dataset.id),
-  'retour-recu':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ await dbUpdate('commandes',c.id,{status:'remboursee',updatedAt:Date.now()}); const a=S.annonces.find(x=>x.id===c.aid); if(a) await dbUpdate('annonces',a.id,{qte:(a.qte||0)+1,status:'active'}).catch(()=>{}); toast(`Acheteur remboursé de ${eur(r2(c.total-(c.retour?.frais||0)))}, pièce remise en ligne`); }catch(e){ toast(writeErr(e)); } },
+  'retour-recu':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(S.mode==='db'){ await refundOrder(c.id,'Retour reçu',true); toast('Acheteur remboursé, pièce remise en ligne'); return; } await dbUpdate('commandes',c.id,{status:'remboursee',updatedAt:Date.now()}); const a=S.annonces.find(x=>x.id===c.aid); if(a) await dbUpdate('annonces',a.id,{qte:(a.qte||0)+1,status:'active'}).catch(()=>{}); toast(`Acheteur remboursé de ${eur(r2(c.total-(c.retour?.frais||0)))}, pièce remise en ligne`); }catch(e){ toast(writeErr(e)); } },
   'report-open':el=>openReport(el.dataset.id),
   'report-send':el=>sendReport(el.dataset.id),
   'renew':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{renewedAt:Date.now()}); toast('Annonce confirmée pour 60 jours'); }catch(e){ toast(writeErr(e)); } },
@@ -2196,7 +2241,7 @@ const ACT = {
   'annonce-boost':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,isBoosted(a)?{boost:false,boostUntil:null}:{boost:true,boostUntil:null,boostBy:'admin'}); toast(isBoosted(a)?'Mise en avant retirée':'Annonce mise en avant (offerte)'); }catch(e){ toast(writeErr(e)); } },
   'annonce-mask':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,{status:a.status==='masquee'?'active':'masquee'}); toast(a.status==='masquee'?'Annonce réactivée':'Annonce masquée'); }catch(e){ toast(writeErr(e)); } },
   'demande-sell':el=>{ const v=VEHICLES[el.dataset.vk]; const p=v&&v.parts[el.dataset.pk]; S.sell=newSell(); if(p){ S.sell.ref=p.oem[0]||p.eq[0]||''; S.sell.lk=lookupRef(S.sell.ref); S.sell.checked=true; S.sell.cat=p.cat; S.sell.titre=p.l+' — '+v.modele; } else { S.sell.titre=el.dataset.label||''; } closeSheet(); go('vendre'); },
-  'cfg-save':async()=>{ const num=id=>parseFloat(String($('#'+id)?.value||'0').replace(',','.'))||0; const ship={}; for(const k of Object.keys(SHIP_L)) ship[k]={relay:num('cfS_'+k+'_relay'),dom:num('cfS_'+k+'_dom')}; try{ await cfgSave({feeRate:num('cfFeeRate')/100,feeFix:num('cfFeeFix'),labelMargin:num('cfMargin'),commPart:num('cfCommPart')/100,commPro:num('cfCommPro')/100,lancement:!!$('#cfLancement')?.checked,boostPrix:num('cfBoostPrix'),boostJours:Math.max(1,Math.round(num('cfBoostJours')))||7,ship,banner:($('#cfBanner')?.value||'').trim(),whatsapp:($('#cfWhatsapp')?.value||'').replace(/\D/g,''),inscriptions:!!$('#cfInscr')?.checked,kycObligatoire:!!$('#cfKyc')?.checked}); toast('Réglages enregistrés, appliqués à tous'); }catch(e){ toast(writeErr(e)); } },
+  'cfg-save':async()=>{ const num=id=>parseFloat(String($('#'+id)?.value||'0').replace(',','.'))||0; const ship={}; for(const k of Object.keys(SHIP_L)) ship[k]={relay:num('cfS_'+k+'_relay'),dom:num('cfS_'+k+'_dom')}; try{ await cfgSave({feeRate:num('cfFeeRate')/100,feeFix:num('cfFeeFix'),labelMargin:num('cfMargin'),commPart:num('cfCommPart')/100,commPro:num('cfCommPro')/100,lancement:!!$('#cfLancement')?.checked,boostPrix:num('cfBoostPrix'),boostJours:Math.max(1,Math.round(num('cfBoostJours')))||7,ship,banner:($('#cfBanner')?.value||'').trim(),whatsapp:($('#cfWhatsapp')?.value||'').replace(/\D/g,''),inscriptions:!!$('#cfInscr')?.checked,kycObligatoire:!!$('#cfKyc')?.checked,paiementsActifs:!!$('#cfPaiements')?.checked}); toast('Réglages enregistrés, appliqués à tous'); }catch(e){ toast(writeErr(e)); } },
   'reset-demo':()=>{ try{ for(const k of ['annonces','commandes','alertes','comptes','litiges','cfg']) localStorage.removeItem('rp2_'+k); }catch{} loadLocal(); toast('Données de démo réinitialisées'); render(); }
 };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; const fn=ACT[el.dataset.act]; if(!fn) return; if(!(el.tagName==='A'&&el.getAttribute('href')&&el.dataset.act!=='focus-search')) e.preventDefault(); fn(el,e); });
