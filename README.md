@@ -62,3 +62,4 @@ GitHub → `index.html` → crayon « Edit » → « Commit changes ». Vercel r
 
 Variables Vercel supplémentaires : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` (endpoint Stripe → https://repieces.fr/api/stripe/webhook), `SUPABASE_SERVICE_KEY` (clé secrète Supabase, jamais côté client).
 Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant le lancement : passer les clés Stripe en mode live et recréer le webhook en live.
+`SUPABASE_SERVICE_KEY` doit être la clé **secrète** `sb_secret_…` (Supabase → Settings → API Keys, icône copier), pas la clé legacy JWT.
