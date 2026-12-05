@@ -3,7 +3,7 @@
 // POST /api/boxtal { action: 'label', orderId }                → crée l'envoi Boxtal (vendeur de la commande ou admin)
 // POST /api/boxtal?route=webhook                               → événements Boxtal DOCUMENT_CREATED / TRACKING_CHANGED
 // Variables : BOXTAL_ACCESS_KEY, BOXTAL_SECRET_KEY, BOXTAL_ENV ('prod' par défaut, 'test' = api.boxtal.build),
-//             BOXTAL_LABELS ('on' pour autoriser la création d'envois facturés), BOXTAL_WEBHOOK_SECRET.
+//             BOXTAL_LABELS ('on' pour autoriser la création d'envois facturés). Webhooks : action 'subscribe' (admin).
 const crypto = require('crypto');
 const C = require('../lib/common');
 
@@ -117,11 +117,28 @@ async function label(req, sb) {
   return { boxtal };
 }
 
+// Secret des webhooks Boxtal : dérivé de la clé secrète (aucune variable de plus à saisir).
+function webhookSecret() { return crypto.createHmac('sha256', String(process.env.BOXTAL_SECRET_KEY || '').trim()).update('repieces-boxtal-webhook').digest('hex').slice(0, 40); }
+const HOOK_URL = 'https://repieces.fr/api/boxtal?route=webhook';
+async function subscribe(req, sb) {
+  const user = await C.requireUser(req, sb); const me = await C.getDoc(sb, 'comptes', user.id);
+  if (!C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé à l’administrateur');
+  const cur = await bx('GET', '/shipping/v3.1/subscription');
+  const list = cur.content || cur.subscriptions || [];
+  const out = [];
+  for (const type of ['DOCUMENT_CREATED', 'TRACKING_CHANGED']) {
+    const ex = (Array.isArray(list) ? list : []).find((x) => x.eventType === type && x.callbackUrl === HOOK_URL);
+    const body = { eventType: type, callbackUrl: HOOK_URL, webhookSecret: webhookSecret() };
+    const r = ex ? await bx('PUT', '/shipping/v3.1/subscription/' + ex.id, body) : await bx('POST', '/shipping/v3.1/subscription', body);
+    const sub = r.content || r; out.push({ type, id: sub.id, status: sub.status });
+  }
+  return { subscriptions: out };
+}
+
 const TRACK_STATUS = { SHIPPED: 'expediee', IN_TRANSIT: 'expediee', OUT_FOR_DELIVERY: 'expediee', REACHED_DELIVERY_PICKUP_POINT: 'expediee', DELIVERED: 'expediee' };
 async function webhook(req, res) {
   const raw = await C.readRaw(req);
-  const secret = process.env.BOXTAL_WEBHOOK_SECRET;
-  if (!secret) return res.status(503).json({ error: 'BOXTAL_WEBHOOK_SECRET manquant' });
+  const secret = webhookSecret();
   const sig = String(req.headers['x-bxt-signature'] || '');
   const exp = crypto.createHmac('sha256', secret).update(raw).digest('hex');
   if (!sig || sig.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(exp))) return res.status(401).json({ error: 'signature' });
@@ -155,6 +172,7 @@ const main = C.handler(async (req, res) => {
   if (action === 'relais') return res.status(200).json(await relais(req));
   if (action === 'ping') { const a = process.env.BOXTAL_ACCESS_KEY || '', k = process.env.BOXTAL_SECRET_KEY || ''; let tok = null; try { await bearer(); tok = 'ok'; } catch (e) { tok = e.message; } return res.status(200).json({ env: BASE, accessLen: a.trim().length, secretLen: k.trim().length, token: tok }); }
   if (action === 'label') return res.status(200).json(await label(req, sb));
+  if (action === 'subscribe') return res.status(200).json(await subscribe(req, sb));
   throw C.httpErr(400, 'Action inconnue');
 });
 
