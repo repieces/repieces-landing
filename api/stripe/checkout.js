@@ -6,8 +6,15 @@ module.exports = C.handler(async (req, res) => {
   const sb = C.admin(); const stripe = C.stripeClient();
   const user = await C.requireUser(req, sb);
   const cfg = await C.loadCfg(sb);
+  const body = req.json || {};
   const buyer = await C.getDoc(sb, 'comptes', user.id);
-  if (!buyer || !buyer.nom) throw C.httpErr(400, 'Complétez votre profil avant de commander.');
+  if (!buyer) throw C.httpErr(400, 'Complétez votre profil avant de commander.');
+  if (!buyer.nom) {
+    const nomReq = String(body.nom || (body.adresse && body.adresse.nom) || '').trim().slice(0, 80);
+    if (nomReq.length < 2) throw C.httpErr(400, 'Indiquez votre nom complet avant de commander.');
+    buyer.nom = nomReq;
+    await C.patchDoc(sb, 'comptes', user.id, { nom: nomReq });
+  }
   if (buyer.statut === 'bloque') throw C.httpErr(403, 'Compte suspendu.');
   if (!cfg.paiementsActifs && !C.isAdminUser(user, buyer)) throw C.httpErr(403, 'Les paiements ouvrent le jour du lancement.');
 
