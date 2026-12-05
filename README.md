@@ -74,3 +74,7 @@ Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant
 ## API Pro v1 (api/pro.js)
 
 `https://repieces.fr/api/v1/{me,stock,search,orders,key}` — clé par magasin (Espace Pro → Intégrations), webhook `sale.created` signé. Spécification complète : document « API Repieces v1 — intégration Autodecision ».
+
+## Recherche par plaque (api/vehicule.js)
+
+`POST /api/vehicule {plaque}` → véhicule (marque, modèle, motorisation, VIN masqué, KType, CNIT) via RegCheck / immatriculationapi.com (0,15 £ la recherche). Cache permanent dans la table `vehicules` (accès serveur uniquement) : une plaque n'est payée qu'une fois. Limite : 5 nouvelles recherches/jour/IP sans compte, 30 avec compte, illimité admin. Variable : `REGCHECK_USERNAME`. Plaque de test gratuite : EG-258-MA.
