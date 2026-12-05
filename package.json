@@ -1,8 +1,9 @@
 {
   "name": "repieces-landing",
   "private": true,
-  "description": "Page d'attente repieces.fr + fonctions Vercel (notification d'inscription, keepalive Supabase)",
   "dependencies": {
-    "nodemailer": "^10.6.3"
+    "@supabase/supabase-js": "^2.120.0",
+    "nodemailer": "^10.6.3",
+    "stripe": "^23.2.0"
   }
 }
