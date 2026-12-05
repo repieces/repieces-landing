@@ -18,8 +18,17 @@ function auth() {
   if (!a || !s) throw C.httpErr(503, 'Boxtal non configuré');
   return 'Basic ' + Buffer.from(`${a.trim()}:${s.trim()}`).toString('base64');
 }
+let TOKEN = null;
+async function bearer() {
+  if (TOKEN && TOKEN.exp > Date.now() + 60000) return TOKEN.v;
+  const r = await fetch(BASE + '/iam/account-app/token', { method: 'POST', headers: { Authorization: auth(), Accept: 'application/json' } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.accessToken) throw C.httpErr(502, 'Boxtal : authentification refusée (' + r.status + ') — vérifiez BOXTAL_ACCESS_KEY / BOXTAL_SECRET_KEY');
+  TOKEN = { v: j.accessToken, exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 };
+  return TOKEN.v;
+}
 async function bx(method, path, body) {
-  const r = await fetch(BASE + path, { method, headers: { Authorization: auth(), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(BASE + path, { method, headers: { Authorization: 'Bearer ' + await bearer(), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) { j = { raw: t.slice(0, 300) }; }
   if (!r.ok) {
     const msg = (j.errors && j.errors.map((e) => e.message || e.code).join(' ; ')) || j.message || j.error || j.raw || r.status;
@@ -144,6 +153,7 @@ const main = C.handler(async (req, res) => {
   const action = (req.json && req.json.action) || '';
   const sb = action === 'relais' ? null : C.admin();
   if (action === 'relais') return res.status(200).json(await relais(req));
+  if (action === 'ping') { const a = process.env.BOXTAL_ACCESS_KEY || '', k = process.env.BOXTAL_SECRET_KEY || ''; let tok = null; try { await bearer(); tok = 'ok'; } catch (e) { tok = e.message; } return res.status(200).json({ env: BASE, accessLen: a.trim().length, secretLen: k.trim().length, token: tok }); }
   if (action === 'label') return res.status(200).json(await label(req, sb));
   throw C.httpErr(400, 'Action inconnue');
 });
