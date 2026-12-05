@@ -1763,7 +1763,7 @@ function chatContext(){ const c=myCompte(); const parts=[]; parts.push(c?`Utilis
 function openChat(){ if(!S.chat) S.chat={turns:[],busy:false}; renderChat(); }
 function chatHtml(){ const t=S.chat.turns; if(!t.length) return `<div class="bub">Bonjour ! Je suis l’assistant Repieces. Une question sur une pièce, une commande, la vente ou les frais ?</div>`; return t.map((m,i)=>`<div class="bub ${m.role==='user'?'me':''}">${esc(m.content)}${m.role==='assistant'&&!m.content&&S.chat.busy?'<span class="spin" style="width:12px;height:12px"></span>':''}</div>`).join(''); }
 function renderChat(){
-  const ia=!!S.sample; const wa=hasOrdered()?waHuman(`Bonjour Repieces, j’ai une question sur ma commande${myCompte()?' ('+myCompte().nom+')':''} : `):null;
+  const ia=!!S.sample||S.mode==='db'; const wa=hasOrdered()?waHuman(`Bonjour Repieces, j’ai une question sur ma commande${myCompte()?' ('+myCompte().nom+')':''} : `):null;
   const chips=['Comment ça marche ?','Quels sont les frais ?','Comment vendre une pièce ?',S.veh?'Quelles pièces pour ma voiture ?':'Est-ce que ça monte sur ma voiture ?',isLogged()?'Où en est ma commande ?':'Comment créer un compte ?'];
   setSheet(`<div class="sheet-title"><div class="row"><div class="avatar sm">${ico('chat')}</div><div><h2>Assistant Repieces</h2><div class="xs muted">${ia?'Répond tout de suite, 7j/7':'Réponses aux questions fréquentes'}</div></div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="thread" id="chatThread" style="max-height:40vh">${ia?chatHtml():faqStatic()}</div>
@@ -1774,8 +1774,15 @@ function renderChat(){
 }
 function faqPairs(){ const c=cfg(); return [['Comment ça marche ?','Votre plaque → pièces compatibles → paiement bloqué jusqu’à réception → étiquette générée, le vendeur expédie sous 48 h → vous confirmez, les fonds sont libérés.'],['Quels sont les frais ?',`Acheteur : protection ${Math.round(c.feeRate*100)} % + ${eur(c.feeFix)} + livraison. Vendeur : ${commTxt('particulier')} (particulier), ${commTxt('magasin')} (pro), uniquement à la vente.`],['Et si la pièce ne monte pas ?','Signalez-le depuis la commande : les fonds restent bloqués, Repieces arbitre sous 48 h et vous rembourse.'],['Comment vendre ?','Photographiez la boîte, la référence est lue automatiquement, fixez le prix (ou prix cassé IA), publiez. Virement sous 48 h après réception.']]; }
 function faqStatic(){ return faqPairs().map(([q,a])=>`<div class="bub" style="max-width:100%"><b>${q}</b><br>${a}</div>`).join(''); }
+async function chatSendServer(q){
+  S.chat.turns.push({role:'user',content:q}); S.chat.turns.push({role:'assistant',content:'…'}); S.chat.busy=true; renderChat();
+  const turns=S.chat.turns.slice(0,-1).slice(-10).filter(t=>t.content); const last=S.chat.turns[S.chat.turns.length-1];
+  try{ const r=await apiCall('/assistant',{messages:turns,context:faqText()+'\n\nCONTEXTE :\n'+chatContext()}); last.content=r.text||'Désolé, je n’ai pas de réponse.'; }
+  catch(e){ S.chat.turns.pop(); toast(e.message||'Assistant indisponible, réessayez.'); }
+  finally{ S.chat.busy=false; renderChat(); const i=$('#chatText'); if(i) i.focus(); }
+}
 async function chatSend(text){
-  const q=(text||$('#chatText')?.value||'').trim(); if(!q||!S.sample||S.chat.busy) return;
+  const q=(text||$('#chatText')?.value||'').trim(); if(!q||S.chat.busy) return; if(!S.sample&&S.mode==='db'){ chatSendServer(q); return; } if(!S.sample) return;
   S.chat.turns.push({role:'user',content:q}); S.chat.turns.push({role:'assistant',content:''}); S.chat.busy=true; renderChat();
   const rules=`Tu es l’assistant Repieces. Réponds en français, chaleureux et concret, 4 phrases maximum, sans inventer de référence, de prix ni de délai qui ne figurent pas ci-dessous. Si la question porte sur la compatibilité d’une pièce précise, rappelle le bouton « Un doute sur la compatibilité ? » de la fiche et le fait que le paiement est bloqué jusqu’à réception. Si l’utilisateur demande un humain : il peut écrire à un conseiller sur WhatsApp depuis sa commande une fois l’achat passé ; avant l’achat, tu réponds toi-même ou il écrit au vendeur.\n\n${faqText()}\n\nCONTEXTE :\n${chatContext()}`;
   const turns=S.chat.turns.slice(0,-1).slice(-10).filter(t=>t.content);
