@@ -2,18 +2,18 @@
   "crons": [
     { "path": "/api/keepalive", "schedule": "0 6 * * *" }
   ],
-  "rewrites": [
-    { "source": "/supabase.js", "has": [{ "type": "host", "value": "app.repieces.fr" }], "destination": "/app/supabase.js" },
-    { "source": "/", "has": [{ "type": "host", "value": "app.repieces.fr" }], "destination": "/app/index.html" }
-  ],
-  "headers": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(self), geolocation=()" }
-      ]
-    }
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()"
+      },
+      "continue": true
+    },
+    { "src": "/", "has": [{ "type": "host", "value": "app.repieces.fr" }], "dest": "/app/index.html" },
+    { "src": "/index.html", "has": [{ "type": "host", "value": "app.repieces.fr" }], "dest": "/app/index.html" },
+    { "handle": "filesystem" }
   ]
 }
