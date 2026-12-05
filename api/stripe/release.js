@@ -32,7 +32,7 @@ module.exports = C.handler(async (req, res) => {
   if (o.test || !(o.net > 0)) { /* commande test ou rien à verser */ }
   else if (!o.stripe || !o.stripe.paymentIntent) { payoutPending = true; payoutError = 'Paiement Stripe introuvable'; }
   else if (!seller || !seller.stripeAccountId || !seller.stripePayoutsOk) { payoutPending = true; payoutError = 'Le vendeur n’a pas encore activé ses virements Stripe'; }
-  else if (cfg.kycObligatoire && seller.kyc !== 'verified') { payoutPending = true; payoutError = 'Identité du vendeur non vérifiée'; }
+  else if (cfg.kycObligatoire && seller.kyc !== 'verified' && !seller.stripePayoutsOk) { payoutPending = true; payoutError = 'Identité du vendeur non vérifiée'; }
   else {
     try {
       const stripe = C.stripeClient();
