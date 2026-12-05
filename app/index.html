@@ -1080,8 +1080,17 @@ function viewCommandes(){
   </div>`;
 }
 function barcode(code){ let out=''; for(const ch of code){ const n=parseInt(ch,36)||0; out+=`<i style="flex:${1+(n%3)}"></i><i class="g" style="flex:${1+((n>>2)%2)}"></i>`; } return `<div class="barcode" aria-hidden="true">${out}</div>`; }
+async function openLabelDb(c){
+  const head=`<div class="sheet-title"><h2>Étiquette d’envoi</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>`;
+  const bx=c.boxtal||{};
+  if(bx.labelUrl){ setSheet(head+`<div class="note blue">${ico('print')}<div>Étiquette ${esc(c.carrier||'')} prête${bx.tracking&&bx.tracking.number?' · suivi '+esc(bx.tracking.number):''}.</div></div><a class="btn primary block" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener">${ico('print')} Ouvrir l’étiquette PDF</a>${c.status==='payee'?`<button class="btn ghost block" data-act="ship" data-id="${c.id}" style="margin-top:8px">${ico('truck')} Marquer expédié</button>`:''}`); return; }
+  if(bx.orderId){ setSheet(head+`<div class="note grey">${ico('info')}<div>Envoi ${esc(bx.orderId)} créé chez Boxtal. L’étiquette PDF arrive dans quelques instants par e-mail et ici.</div></div>`); return; }
+  setSheet(head+`<p class="help"><span class="spin"></span> Création de l’étiquette ${c.mode==='relay'?'Mondial Relay':'Colissimo'}…</p>`);
+  try{ const r=await apiCall('/boxtal',{action:'label',orderId:c.id}); c.boxtal=r.boxtal; setSheet(head+`<div class="note blue">${ico('check')}<div>Envoi créé chez Boxtal (${esc(r.boxtal.orderId||'')}). L’étiquette PDF vous est envoyée par e-mail dans quelques instants ; elle apparaîtra aussi ici.</div></div>`); }
+  catch(e){ setSheet(head+`<div class="note warn">${ico('info')}<div>${esc(e.message)}</div></div>`); }
+}
 function openLabel(id){
-  const c=S.commandes.find(x=>x.id===id); if(!c||!c.tracking) return;
+  const c=S.commandes.find(x=>x.id===id); if(!c) return; if(S.mode==='db'){ openLabelDb(c); return; } if(!c.tracking) return;
   const dest=c.mode==='relay'?`${esc(c.acheteurNom||'Client Repieces')}<br>Point relais ${esc(c.relais?.nom||'')}<br>${esc(c.relais?.adr||'')}`:`${esc(c.adresse?.nom||'')}<br>${esc(c.adresse?.rue||'')}<br>${esc(c.adresse?.cp||'')} ${esc(c.adresse?.ville||'')}`;
   const sh=SHIP_L[c.taille||'M'];
   setSheet(`<div class="sheet-title"><h2>Étiquette d’envoi</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
