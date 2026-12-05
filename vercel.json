@@ -14,6 +14,7 @@
     },
     { "src": "/", "has": [{ "type": "host", "value": "app.repieces.fr" }], "dest": "/app/index.html" },
     { "src": "/index.html", "has": [{ "type": "host", "value": "app.repieces.fr" }], "dest": "/app/index.html" },
+    { "src": "/api/v1/(.*)", "dest": "/api/pro?route=$1" },
     { "handle": "filesystem" }
   ]
 }
