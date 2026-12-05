@@ -42,3 +42,23 @@ from public.leads order by created_at desc;
 ## Modifier la page
 
 GitHub → `index.html` → crayon « Edit » → « Commit changes ». Vercel redéploie tout seul.
+
+## Application (app.repieces.fr)
+
+- `app/index.html` : l'application complète (une seule page). Servie sur https://app.repieces.fr (routage dans `vercel.json`) et https://repieces.fr/app/.
+- Sources de l'appli : dossier `app-src/` côté Claude (assemblage par `build-app.sh`) — modifier `app/index.html` directement sur GitHub fonctionne aussi.
+- Base : Supabase projet `repieces-prod` (tables `comptes`, `annonces`, `commandes`… en JSON, RLS activée). Comptes admin : contact@repieces.fr et espaceauto92000@gmail.com.
+- E-mails d'authentification (code à chiffres) : `api/auth-email.js` (hook Supabase « Send Email »).
+
+## Paiements Stripe (`api/stripe/*`, outils dans `lib/common.js`)
+
+| Fonction | Rôle |
+|---|---|
+| `checkout.js` | Crée la commande (statut `attente_paiement`) et la session Stripe Checkout ; prix recalculés côté serveur. |
+| `webhook.js` | Reçoit les événements Stripe : commande payée (+ stock, e-mails acheteur/vendeur), expiration, remboursement, statut du compte vendeur. |
+| `connect.js` | Compte Stripe Express du vendeur (inscription, statut, tableau de bord) pour recevoir ses virements. |
+| `release.js` | Libère les fonds au vendeur (réception confirmée, code de retrait, ou admin) : Stripe Transfer, commission déduite. |
+| `refund.js` | Rembourse l'acheteur (admin) et annule le virement vendeur si déjà fait. |
+
+Variables Vercel supplémentaires : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` (endpoint Stripe → https://repieces.fr/api/stripe/webhook), `SUPABASE_SERVICE_KEY` (clé secrète Supabase, jamais côté client).
+Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant le lancement : passer les clés Stripe en mode live et recréer le webhook en live.
