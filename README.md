@@ -84,3 +84,6 @@ Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant
 Chat « Une question ? » de l'app → `POST /api/assistant {messages, context}` → Claude Haiku (`claude-haiku-5-5`, 450 tokens max). Consignes fixées côté serveur, contexte de l'app traité comme données. Limite : 20 questions/jour/IP sans compte, 80 avec compte, illimité admin (compteurs dans la table `vehicules`). Variables : `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL` (optionnel).
 
 NB : le plan Vercel Hobby limite à 12 fonctions ; on y est (auth-email, keepalive, lead-notify, stripe ×5, pro, boxtal, vehicule, assistant). Toute nouvelle route doit être regroupée dans une fonction existante ou attendre le passage en Pro.
+
+
+<!-- Stripe live activé le 2026-12-05 -->
