@@ -745,7 +745,7 @@ const S = {
 try{ S.fav=new Set(JSON.parse(localStorage.getItem('rp2_fav')||'[]')); }catch{}
 try{ S.seen=JSON.parse(localStorage.getItem('rp2_seen')||'{}')||{}; }catch{}
 try{ S.cart=JSON.parse(localStorage.getItem('rp2_cart')||'[]')||[]; S.userCp=localStorage.getItem('rp2_cp')||''; S.parrainCode=localStorage.getItem('rp2_parrain')||''; }catch{}
-try{ const v=localStorage.getItem('rp2_veh'); if(v){ const vv=findVehicle(v); if(vv){S.veh=vv;S.plate=vv.plate;} } }catch{}
+try{ const v=localStorage.getItem('rp2_veh'); if(v){ let vv=findVehicle(v); if(!vv){ const o=JSON.parse(localStorage.getItem('rp2_vehobj')||'null'); if(o&&o.real&&normPlate(o.plate)===normPlate(v)) vv=o; } if(vv){S.veh=vv;S.plate=vv.plate;} } }catch{}
 
 /* ---- session & comptes ---- */
 const compteOf = id=>S.comptes.find(c=>c.id===id)||null;
@@ -867,6 +867,15 @@ function viewAcheter(){
       <div class="veh"><div class="ico">${ico('car')}</div><div class="grow"><div class="row between"><h2 class="ellip">${esc(v.marque)} ${esc(v.modele)}</h2><button class="btn ghost sm" data-act="change-veh">Changer</button></div><p class="small muted">${esc(v.motor)} · ${v.energie} · ${v.annee} · <span class="num">${esc(v.plate)}</span></p></div></div>
       <div class="row wrap" style="gap:6px"><span class="pill ok">${ico('check')} ${compatAll.length} pièce${compatAll.length>1?'s':''} compatible${compatAll.length>1?'s':''} en vente</span><span class="pill grey">VIN ${esc(v.vin)}</span></div>
     </section>`;
+    if(v.real){
+      const mk=normPlate(String(v.modele||'').split(/\s+/)[0]||'');
+      const cite=act.filter(a=>!matchPart(v,a)&&mk.length>=3&&normPlate((a.titre||'')+' '+(a.desc||'')).includes(mk));
+      out+=`<div class="note blue">${ico('info')}<div>Véhicule identifié par sa plaque${v.ktype?` (KType ${esc(v.ktype)})`:''}. La compatibilité exacte pièce par pièce arrive avec le catalogue constructeur ; en attendant, vérifiez la référence avec le vendeur ou demandez-la à Repieces.</div></div>`;
+      if(compatAll.length) out+=`<div class="section-h"><h2>Compatibles avec votre véhicule</h2><span class="xs muted">${compatAll.length}</span></div><div class="grid">${compatAll.sort(sorter()).map(cardItem).join('')}</div>`;
+      if(cite.length) out+=`<div class="section-h"><h2>Annonces qui citent votre ${esc(String(v.modele||'').split(/\s+/)[0])}</h2><span class="xs muted">à vérifier</span></div><div class="grid">${cite.sort(sorter()).map(cardItem).join('')}</div>`;
+      if(!compatAll.length&&!cite.length) out+=`<button class="band" data-act="demande-open" style="width:100%;text-align:left;background:var(--card);border-color:var(--line)"><div class="grow"><b>Aucune annonce pour votre ${esc(v.marque)} ${esc(v.modele)} pour l’instant</b><span>Postez « Je cherche » : les garages et magasins du secteur vous répondent.</span></div><span class="btn blue sm">Je cherche</span></button>`;
+      out+=`<div class="row between" style="margin-top:6px"><span class="small muted">Chercher autre chose ?</span><button class="btn ghost sm" data-act="change-veh">Parcourir sans véhicule</button></div>`;
+    } else {
     out+=`<div class="section-h"><h2>Pièces pour votre véhicule</h2><span class="xs muted">OEM + équivalences</span></div><section class="card parts">`;
     for(const [cat,list] of Object.entries(byCat)){
       out+=`<div class="cat-h">${CATS[cat]}</div>`;
@@ -888,6 +897,7 @@ function viewAcheter(){
     out+='</section>';
     if(compatAll.length) out+=`<div class="section-h"><h2>Toutes les offres compatibles</h2><span class="xs muted">${compatAll.length}</span></div><div class="grid">${compatAll.sort(sorter()).map(cardItem).join('')}</div>`;
     out+=`<div class="row between" style="margin-top:6px"><span class="small muted">Chercher autre chose ?</span><button class="btn ghost sm" data-act="change-veh">Parcourir sans véhicule</button></div>`;
+    }
   }
   if(!S.veh){
     const list=filtered(act);
@@ -1908,8 +1918,16 @@ async function deleteAccount(){ const c=myCompte(); if(!c) return; try{ for(cons
 /* ============ v13 : plaque/VIN, garage, retrait, factures, versements, exports, stats, promos, vacances, aide, e-mails ============ */
 /* ---- Plaque ou VIN ---- */
 function findVin(s){ const n=normPlate(s); if(n.length!==17) return null; for(const [k,v] of Object.entries(VEHICLES)){ const p=normPlate(v.vin).slice(0,10); if(p&&n.startsWith(p)) return {key:k,...v}; } return null; }
+async function findPlateReal(raw){
+  const n=normPlate(raw); if(n.length<7){ toast('Saisissez une plaque (AB-123-CD).'); return; }
+  S.plateBusy=true; render();
+  try{ const r=await apiCall('/vehicule',{plaque:n}); const v=r.veh; S.veh=v; S.plate=v.plate; S.openPart=null; S.cat='all'; try{ localStorage.setItem('rp2_veh',v.plate); localStorage.setItem('rp2_vehobj',JSON.stringify(v)); }catch{} if(isLogged()) garageAdd(v,true); }
+  catch(e){ toast(e.message||'Véhicule introuvable'); }
+  S.plateBusy=false; render(); window.scrollTo(0,0);
+}
 function findPlate(){
   const raw=S.plate||''; const v=findVehicle(raw)||findVin(raw);
+  if(!v&&S.mode==='db'&&!/^[A-HJ-NPR-Z0-9]{17}$/i.test(normPlate(raw))){ findPlateReal(raw); return; }
   if(!v){ const n=normPlate(raw); toast(n.length<7?'Saisissez une plaque (AB-123-CD) ou un VIN (17 caractères).':'Véhicule inconnu dans cette démo (en production : SIV / TecDoc). Essayez AB-123-CD.'); return; }
   S.veh=v; S.plate=v.plate; S.openPart=null; S.cat='all'; try{ localStorage.setItem('rp2_veh',v.plate); }catch{}
   if(isLogged()) garageAdd(v,true); render(); window.scrollTo(0,0);
@@ -1918,9 +1936,9 @@ function findPlate(){
 /* ---- Mon garage ---- */
 function garageList(){ const c=myCompte(); if(c&&Array.isArray(c.garage)) return c.garage; try{ return JSON.parse(localStorage.getItem('rp2_garage')||'[]')||[]; }catch{ return []; } }
 async function garageSave(list){ try{ localStorage.setItem('rp2_garage',JSON.stringify(list)); }catch{} if(isLogged()){ try{ await dbUpdate('comptes',S.me,{garage:list}); }catch{} } render(); }
-async function garageAdd(v,silent){ const list=garageList(); if(list.some(g=>g.key===v.key)) return; const g={key:v.key,plate:v.plate,label:`${v.marque} ${v.modele}`,nom:'',addedAt:Date.now()}; await garageSave([...list,g]); if(!silent) toast(`${g.label} ajoutée à votre garage`); }
+async function garageAdd(v,silent){ const list=garageList(); if(list.some(g=>g.key===v.key)) return; const g={key:v.key,plate:v.plate,label:`${v.marque} ${v.modele}`,nom:'',addedAt:Date.now(),...(v.real?{veh:v}:{})}; await garageSave([...list,g]); if(!silent) toast(`${g.label} ajoutée à votre garage`); }
 async function garageRemove(key){ await garageSave(garageList().filter(g=>g.key!==key)); toast('Véhicule retiré de votre garage'); }
-function garageVehicles(){ return garageList().map(g=>VEHICLES[g.key]?{key:g.key,...VEHICLES[g.key],nom:g.nom}:null).filter(Boolean); }
+function garageVehicles(){ return garageList().map(g=>VEHICLES[g.key]?{key:g.key,...VEHICLES[g.key],nom:g.nom}:(g.veh?{...g.veh,nom:g.nom}:null)).filter(Boolean); }
 function garageMatch(a){ for(const v of garageVehicles()){ if(matchPart(v,a)) return v; } return null; }
 function garageHtml(){
   const list=garageList(); const act=activeAnnonces();
@@ -2087,7 +2105,7 @@ function ensureCompte(id,data){ if(!compteOf(id)){ S.comptes.unshift({id,kyc:'no
 const ACT = {
   'demo-plate':el=>{ S.plate=el.dataset.plate; const pi=$('#plateIn'); if(pi) pi.value=S.plate; findPlate(); },
   'focus-search':(el,e)=>{ e.preventDefault(); const pi=$('#plateIn'); if(pi){ pi.focus(); pi.scrollIntoView({block:'center'}); } },
-  'change-veh':()=>{ S.veh=null; S.openPart=null; try{ localStorage.removeItem('rp2_veh'); }catch{} render(); window.scrollTo(0,0); },
+  'change-veh':()=>{ S.veh=null; S.openPart=null; try{ localStorage.removeItem('rp2_veh'); localStorage.removeItem('rp2_vehobj'); }catch{} render(); window.scrollTo(0,0); },
   'toggle-part':el=>{ S.openPart=S.openPart===el.dataset.pk?null:el.dataset.pk; render(); },
   'alert':async el=>{ if(!isLogged()){ requireAccount(null); return; } const pk=el.dataset.pk; const id=uid('al'); try{ await dbSet('alertes',id,{id,vk:S.veh.key,pk,userId:S.me,label:S.veh.parts[pk].l,createdAt:Date.now()}); toast('Alerte créée : vous serez prévenu'); }catch(e){ toast(writeErr(e)); } },
   'cat':el=>{ S.cat=el.dataset.cat; render(); },
@@ -2152,7 +2170,7 @@ const ACT = {
   'garage-add':()=>{ if(!isLogged()){ requireAccount(()=>openGarageAdd()); return; } openGarageAdd(); },
   'garage-save':()=>garageSaveFromForm(),
   'garage-del':el=>garageRemove(el.dataset.key),
-  'garage-use':el=>{ const v=VEHICLES[el.dataset.key]; if(!v) return; S.veh={key:el.dataset.key,...v}; S.plate=v.plate; S.openPart=null; S.cat='all'; try{ localStorage.setItem('rp2_veh',v.plate); }catch{} go('acheter'); window.scrollTo(0,0); },
+  'garage-use':el=>{ const gv=(garageList().find(g=>g.key===el.dataset.key)||{}).veh; const v=VEHICLES[el.dataset.key]||gv; if(!v) return; S.veh={key:el.dataset.key,...v}; if(gv){ try{ localStorage.setItem('rp2_vehobj',JSON.stringify(gv)); }catch{} } S.plate=v.plate; S.openPart=null; S.cat='all'; try{ localStorage.setItem('rp2_veh',v.plate); }catch{} go('acheter'); window.scrollTo(0,0); },
   'pickup-validate':el=>pickupValidate(el.dataset.id),
   'invoice':el=>openInvoice(el.dataset.id,el.dataset.kind),
   'invoice-pdf':()=>invoicePdf(),
