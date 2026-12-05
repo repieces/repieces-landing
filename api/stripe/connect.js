@@ -53,7 +53,7 @@ module.exports = C.handler(async (req, res) => {
     }
     const link = await v2('POST', '/v2/core/account_links', {
       account: acctId,
-      use_case: { type: 'account_onboarding', account_onboarding: { configurations: ['recipient'], refresh_url: `${C.APP_URL}/?stripe=refresh`, return_url: `${C.APP_URL}/?stripe=return` } },
+      use_case: { type: 'account_onboarding', account_onboarding: { refresh_url: `${C.APP_URL}/?stripe=refresh`, return_url: `${C.APP_URL}/?stripe=return` } },
     });
     return res.status(200).json({ url: link.url });
   }
