@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
       case 'account.updated': {
         const acct = ev.data.object;
         const compte = await C.findByPath(sb, 'comptes', 'data->>stripeAccountId', acct.id);
-        if (compte) await C.patchDoc(sb, 'comptes', compte.id, { stripePayoutsOk: !!acct.payouts_enabled, stripeDetailsSubmitted: !!acct.details_submitted });
+        if (compte) await C.patchDoc(sb, 'comptes', compte.id, { stripePayoutsOk: !!acct.payouts_enabled || !!(acct.capabilities && acct.capabilities.transfers === 'active'), stripeDetailsSubmitted: !!acct.details_submitted || !!(acct.capabilities && acct.capabilities.transfers === 'active') });
         break;
       }
       default: break;
