@@ -78,3 +78,9 @@ Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant
 ## Recherche par plaque (api/vehicule.js)
 
 `POST /api/vehicule {plaque}` → véhicule (marque, modèle, motorisation, VIN masqué, KType, CNIT) via RegCheck / immatriculationapi.com (0,15 £ la recherche). Cache permanent dans la table `vehicules` (accès serveur uniquement) : une plaque n'est payée qu'une fois. Limite : 5 nouvelles recherches/jour/IP sans compte, 30 avec compte, illimité admin. Variable : `REGCHECK_USERNAME`. Plaque de test gratuite : EG-258-MA.
+
+## Assistant IA (api/assistant.js)
+
+Chat « Une question ? » de l'app → `POST /api/assistant {messages, context}` → Claude Haiku (`claude-haiku-5-5`, 450 tokens max). Consignes fixées côté serveur, contexte de l'app traité comme données. Limite : 20 questions/jour/IP sans compte, 80 avec compte, illimité admin (compteurs dans la table `vehicules`). Variables : `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL` (optionnel).
+
+NB : le plan Vercel Hobby limite à 12 fonctions ; on y est (auth-email, keepalive, lead-notify, stripe ×5, pro, boxtal, vehicule, assistant). Toute nouvelle route doit être regroupée dans une fonction existante ou attendre le passage en Pro.
