@@ -665,9 +665,10 @@ async function waitForPaid(id){
 async function stripeCheckout(){
   const co=S.co; if(!co||co.paying) return;
   if(!isLogged()){ requireAccount(()=>stripeCheckout()); return; }
+  const nom=(co.nom||'').trim(); if(!((myCompte()||{}).nom)&&co.mode!=='dom'&&nom.length<2){ toast('Indiquez votre nom complet.'); return; }
   co.paying=true; renderCheckout();
   try{
-    const {url}=await apiCall('/stripe/checkout',{items:(co.items||[]).map(it=>({aid:it.aid,qte:it.qte||1})),mode:co.mode,cp:co.cp,relais:co.mode==='relay'?(relaisFor(co.cp).find(r=>r.id===co.relais)||null):null,adresse:co.mode==='dom'?co.adr:null,offerId:co.offerId||null,promoCode:co.promo?co.promo.code:null,pose:!!co.pose,client:co.client||null});
+    const {url}=await apiCall('/stripe/checkout',{nom,items:(co.items||[]).map(it=>({aid:it.aid,qte:it.qte||1})),mode:co.mode,cp:co.cp,relais:co.mode==='relay'?(relaisFor(co.cp).find(r=>r.id===co.relais)||null):null,adresse:co.mode==='dom'?co.adr:null,offerId:co.offerId||null,promoCode:co.promo?co.promo.code:null,pose:!!co.pose,client:co.client||null});
     if(!url) throw new Error('Pas d’URL de paiement');
     location.href=url;
   }catch(e){ co.paying=false; renderCheckout(); toast(e.message||'Paiement indisponible'); }
@@ -977,11 +978,12 @@ function renderCheckout(){
       ${recap}
       <div class="sticky-cta"><button class="btn primary block" data-act="co-next">Continuer vers le paiement</button></div>`);
   } else if(co.step===2&&S.mode==='db'){
-    const on=!!cfg().paiementsActifs;
+    const on=!!cfg().paiementsActifs, canPay=on||isAdmin(), needNom=!((myCompte()||{}).nom)&&co.mode!=='dom';
     setSheet(head+recap+promoHtml()+`<div class="stack" style="gap:8px"><h3>Paiement</h3>
       ${on?`<div class="note grey">${ico('shield')}<div>Paiement sécurisé par Stripe : l’argent est bloqué jusqu’à la réception de la pièce, puis reversé au vendeur.</div></div>`:`<div class="note warn">${ico('info')}<div><b>Les paiements ouvrent le jour du lancement.</b> En attendant, posez vos questions au vendeur depuis l’annonce : vous serez prévenu dès l’ouverture.</div></div>`}
-      ${isAdmin()?`<div class="note blue">${ico('shield')}<div>Mode admin : vous pouvez créer une commande de test, sans aucun débit.</div></div>`:''}</div>
-      <div class="sticky-cta">${on?`<button class="btn primary block" data-act="co-stripe" ${co.paying?'disabled':''}>${co.paying?'<span class="spin"></span> Redirection vers le paiement…':`Payer ${eur(total)} avec Stripe`}</button>`:isAdmin()?`<button class="btn primary block" data-act="co-pay-test" ${co.paying?'disabled':''}>${co.paying?'<span class="spin"></span> Création…':`Créer une commande test (${eur(total)})`}</button>`:`<button class="btn ghost block" data-act="close">Fermer</button>`}</div>`);
+      ${isAdmin()?`<div class="note blue">${ico('shield')}<div>Mode admin : paiement Stripe possible même avant l’ouverture (carte de test en sandbox), ou commande test sans Stripe.</div></div>`:''}
+      ${needNom?`<div class="field full"><label for="coNom">Votre nom complet <span class="muted" style="font-weight:400">(enregistré sur votre compte)</span></label><input class="input" id="coNom" value="${esc(co.nom||'')}" data-co="nom" autocomplete="name" placeholder="Prénom Nom"></div>`:''}</div>
+      <div class="sticky-cta">${canPay?`<button class="btn primary block" data-act="co-stripe" ${co.paying?'disabled':''}>${co.paying?'<span class="spin"></span> Redirection vers le paiement…':`Payer ${eur(total)} avec Stripe`}</button>${!on&&isAdmin()?`<button class="btn ghost block" data-act="co-pay-test" ${co.paying?'disabled':''} style="margin-top:8px">Commande test sans Stripe (${eur(total)})</button>`:''}`:`<button class="btn ghost block" data-act="close">Fermer</button>`}</div>`);
   } else if(co.step===2){
     const sc=myCompte().carte;
     setSheet(head+recap+promoHtml()+`
