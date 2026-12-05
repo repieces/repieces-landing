@@ -63,3 +63,14 @@ GitHub → `index.html` → crayon « Edit » → « Commit changes ». Vercel r
 Variables Vercel supplémentaires : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` (endpoint Stripe → https://repieces.fr/api/stripe/webhook), `SUPABASE_SERVICE_KEY` (clé secrète Supabase, jamais côté client).
 Ouverture des paiements : Admin → Réglages → « Paiements ouverts ». Avant le lancement : passer les clés Stripe en mode live et recréer le webhook en live.
 `SUPABASE_SERVICE_KEY` doit être la clé **secrète** `sb_secret_…` (Supabase → Settings → API Keys, icône copier), pas la clé legacy JWT.
+
+## Livraison Boxtal (api/boxtal.js)
+
+- Points relais Mondial Relay réels au paiement : `POST /api/boxtal {action:'relais', cp}`.
+- Étiquette : bouton « Étiquette » du vendeur sur une commande payée → `POST /api/boxtal {action:'label', orderId}` (offres MONR-CpourToi / POFR-ColissimoAccess). Envois facturés par Boxtal : activé par `BOXTAL_LABELS=on`. Le compte Boxtal doit être en paiement différé par prélèvement.
+- Webhooks Boxtal (DOCUMENT_CREATED, TRACKING_CHANGED) → `/api/boxtal?route=webhook`, abonnés via `{action:'subscribe'}` (admin), secret dérivé de `BOXTAL_SECRET_KEY`. L'étiquette PDF est envoyée au vendeur par e-mail, le suivi passe la commande en `expediee`.
+- Variables : `BOXTAL_ACCESS_KEY`, `BOXTAL_SECRET_KEY` (application « Repieces » API v3 sur developer.boxtal.com), `BOXTAL_LABELS`, `BOXTAL_ENV` (optionnel, `test` = api.boxtal.build).
+
+## API Pro v1 (api/pro.js)
+
+`https://repieces.fr/api/v1/{me,stock,search,orders,key}` — clé par magasin (Espace Pro → Intégrations), webhook `sale.created` signé. Spécification complète : document « API Repieces v1 — intégration Autodecision ».
