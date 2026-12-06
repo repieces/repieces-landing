@@ -14,13 +14,17 @@ module.exports = C.handler(async (req, res) => {
   const isBuyer = o.buyerId === user.id, isSeller = o.sellerId === user.id;
   if (!adm && !isBuyer && !isSeller) throw C.httpErr(403, 'Accès refusé.');
 
+  if (action === 'code') {
+    if (!isBuyer || o.mode !== 'retrait') throw C.httpErr(403, 'Accès refusé.');
+    return res.status(200).json({ code: await C.getRetraitCode(sb, o) });
+  }
   let how = null;
   if (action === 'payout') {
     if (!adm && !isSeller) throw C.httpErr(403, 'Accès refusé.');
     if (o.status !== 'terminee' || !o.payoutPending) throw C.httpErr(409, 'Aucun virement en attente sur cette commande.');
     how = 'payout';
   } else if (o.status === 'expediee' && (isBuyer || adm)) how = 'reception';
-  else if (o.status === 'payee' && o.mode === 'retrait' && ((isSeller && String(code || '').trim() === String(o.codeRetrait || '')) || adm)) how = 'retrait';
+  else if (o.status === 'payee' && o.mode === 'retrait' && ((isSeller && o.mode === 'retrait' && String(code || '').trim() !== '' && String(code || '').trim() === String(await C.getRetraitCode(sb, o) || '')) || adm)) how = 'retrait';
   else if (adm && ['payee', 'expediee', 'litige'].includes(o.status)) how = 'admin';
   else if (o.status === 'payee' && o.mode === 'retrait' && isSeller) throw C.httpErr(400, 'Code de retrait incorrect : demandez-le à l’acheteur.');
   else throw C.httpErr(409, 'Cette commande ne peut pas être clôturée maintenant.');
