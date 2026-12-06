@@ -9,6 +9,7 @@
 // Webhook sortant « sale.created » : envoyé par api/stripe/webhook.js (signature HMAC-SHA256 de webhookSecret).
 const crypto = require('crypto');
 const C = require('../lib/common');
+const STOCK = require('../lib/stock');
 
 const CATS = ['filtration', 'freinage', 'moteur', 'transmission', 'suspension', 'carrosserie', 'eclairage', 'electrique', 'autre'];
 const TAILLE_CAT = { filtration: 'S', freinage: 'M', moteur: 'M', transmission: 'M', suspension: 'L', carrosserie: 'L', eclairage: 'L', electrique: 'L', autre: 'M' };
@@ -68,56 +69,14 @@ async function routeStockPost(sb, req, seller) {
   if (!items) throw C.httpErr(400, 'Corps attendu : { "items": [ … ] }');
   if (items.length > MAX_ITEMS) throw C.httpErr(413, `Maximum ${MAX_ITEMS} références par appel.`);
   const source = str((req.json && req.json.source) || 'api', 30).toLowerCase() || 'api';
-  const now = Date.now();
-  const out = { created: 0, updated: 0, retired: 0, unchanged: 0, errors: [] };
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i] || {};
-    try {
-      const ref = str(it.ref, 60); const k = refKey(ref);
-      if (!k) throw new Error('ref manquante');
-      const id = 'ad_' + sha256(seller.id + ':' + k).slice(0, 20);
-      const cur = await C.getDoc(sb, 'annonces', id);
-      const qty = Math.max(0, Math.floor(num(it.qty)));
-      if (!Number.isFinite(qty)) throw new Error('qty invalide');
-      if (qty === 0) {
-        if (cur && cur.status === 'active') { await C.patchDoc(sb, 'annonces', id, { status: 'retiree', qte: 0, updatedAt: now }); out.retired++; } else out.unchanged++;
-        continue;
-      }
-      const price = Math.round(num(it.price) * 100) / 100;
-      if (!(price > 0) || price > 100000) throw new Error('price invalide');
-      const pub = num(it.public_price);
-      const cat = CATS.includes(it.category) ? it.category : (cur && cur.cat) || 'autre';
-      const etat = ETAT[it.condition] || (cur && cur.etat) || 'neuf-emballe';
-      const extraRefs = Array.isArray(it.refs) ? it.refs.map((r) => str(r, 60)).filter((r) => r && refKey(r) !== k).slice(0, 10) : [];
-      const photos = Array.isArray(it.photos) ? it.photos.map((u) => str(u, 500)).filter((u) => /^https:\/\//.test(u)).slice(0, 6) : null;
-      const base = {
-        titre: str(it.designation || it.title, 120) || (cur && cur.titre) || ref,
-        marque: str(it.brand, 60) || (cur && cur.marque) || '',
-        refs: [ref, ...extraRefs],
-        cat, etat, prix: price, prixRef: pub > price ? Math.round(pub * 100) / 100 : null, qte: qty,
-        taille: ['S', 'M', 'L'].includes(it.size) ? it.size : (cur && cur.taille) || TAILLE_CAT[cat] || 'M',
-        ean: str(it.ean, 20) || (cur && cur.ean) || '',
-        desc: str(it.description, 2000) || (cur && cur.desc) || `Stock ${seller.nom || 'magasin'}. Pièce neuve, disponible immédiatement.`,
-        retrait: it.pickup === undefined ? (cur ? !!cur.retrait : true) : !!it.pickup,
-        externalId: str(it.external_id, 80) || (cur && cur.externalId) || null,
-        status: 'active', source, updatedAt: now,
-      };
-      if (photos) base.photos = photos;
-      if (cur) {
-        const same = cur.status === 'active' && cur.qte === base.qte && cur.prix === base.prix && cur.titre === base.titre && (cur.prixRef || null) === base.prixRef;
-        await C.patchDoc(sb, 'annonces', id, base);
-        same ? out.unchanged++ : out.updated++;
-      } else {
-        await C.putDoc(sb, 'annonces', id, seller._owner || seller.id, {
-          ...base, id, motif: 'stock-dormant', prixSrc: '', photos: base.photos || [], compat: [], sellerId: seller.id,
-          vendeur: { nom: seller.nom || '', type: seller.type, ville: seller.ville || '', cp: seller.cp || '', ventes: 0, note: 0 },
-          verifie: false, boost: false, createdAt: now,
-        });
-        out.created++;
-      }
-    } catch (e) { out.errors.push({ index: i, ref: it && it.ref, error: e.message }); }
-  }
-  return out;
+  // Même moteur que l'import de fichier : identité vendeur + marque + référence, lecture et écriture groupées.
+  const rows = items.map((it, i) => ({ line: i, ref: it && it.ref, marque: it && it.brand, qty: it && it.qty, price: it && it.price, public_price: it && it.public_price,
+    designation: it && (it.designation || it.title), ean: it && it.ean, category: it && it.category, refs: it && it.refs, photos: it && it.photos, external_id: it && it.external_id }));
+  const cond = items.find((it) => it && it.condition) ;
+  let r;
+  try { r = await STOCK.upsertStock(sb, seller, rows, { mode: 'set', source, defaults: { allowNoBrand: true, keepEtat: true, etat: ETAT[cond && cond.condition] || 'neuf-emballe' } }); }
+  catch (e) { throw C.httpErr(e.status || 500, e.message); }
+  return { created: r.created, updated: r.updated, retired: r.retired, unchanged: r.unchanged, errors: r.errors.map((e) => ({ index: e.line, ref: e.ref, error: e.error })) };
 }
 
 async function routeStockGet(sb, req, seller) {
@@ -126,12 +85,12 @@ async function routeStockGet(sb, req, seller) {
   return { items: (data || []).map((r) => publicListing(r.data)) };
 }
 
-async function routeSearch(sb, req) {
+async function routeSearch(sb, req, seller) {
   const k = refKey(req.query.ref || '');
   if (!k) throw C.httpErr(400, 'Paramètre ref requis (la recherche par plaque arrive avec l’API plaque).');
   const { data, error } = await sb.from('annonces').select('data').eq('data->>status', 'active').limit(5000);
   if (error) throw C.httpErr(500, error.message);
-  const hits = (data || []).map((r) => r.data).filter((a) => (a.refs || []).some((r) => refKey(r) === k) && !a.test);
+  const hits = (data || []).map((r) => r.data).filter((a) => (a.refs || []).some((r) => refKey(r) === k) && !a.test && (a.visibilite !== 'pro' || C.isVerifiedPro(seller) || a.sellerId === seller.id));
   hits.sort((a, b) => a.prix - b.prix);
   return { ref: k, results: hits.slice(0, 50).map(publicListing) };
 }
@@ -164,7 +123,7 @@ module.exports = async (req, res) => {
     if (route === 'me' && req.method === 'GET') return send(req, res, 200, { seller_id: seller.id, name: seller.nom, type: seller.type, city: seller.ville || '', stripe_payouts: !!seller.stripePayoutsOk });
     if (route === 'stock' && req.method === 'POST') return send(req, res, 200, await routeStockPost(sb, req, seller));
     if (route === 'stock' && req.method === 'GET') return send(req, res, 200, await routeStockGet(sb, req, seller));
-    if (route === 'search' && req.method === 'GET') return send(req, res, 200, await routeSearch(sb, req));
+    if (route === 'search' && req.method === 'GET') return send(req, res, 200, await routeSearch(sb, req, seller));
     if (route === 'orders' && req.method === 'GET') return send(req, res, 200, await routeOrders(sb, req, seller));
     return send(req, res, 404, { error: `Route inconnue : ${req.method} /api/v1/${route}` });
   } catch (e) {
