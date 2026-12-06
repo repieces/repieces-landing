@@ -1424,6 +1424,23 @@ function viewAdmin(){
     <div class="seg scroll">${tabs.map(([k,l])=>`<button class="${S.adminTab===k?'on':''}" data-act="admin-tab" data-tab="${k}">${l}${k==='comptes'&&pendK?` <span class="pill warn" style="padding:0 6px">${pendK}</span>`:''}${k==='commandes'&&lit?` <span class="pill bad" style="padding:0 6px">${lit}</span>`:''}</button>`).join('')}</div>
     ${({dash:adminDash,comptes:adminComptes,annonces:adminAnnonces,commandes:adminCommandes,versements:adminVersements,promos:adminPromos,demande:adminDemande,mails:adminMails,reglages:adminReglages})[S.adminTab]()}</div>`;
 }
+function margeCard(){
+  if(S.mode!=='db') return '';
+  const m=S.marge; if(!m&&!S.margeBusy){ S.margeBusy=true; setTimeout(()=>ACT['marge-load'](),0); }
+  if(!m) return `<section class="card pad stack" style="gap:6px"><h3>${ico('shield')} Ma marge Repieces</h3><p class="small muted">${m===null?'Chargement…':'<span class="spin" style="width:14px;height:14px"></span> Chargement du solde Stripe…'}</p></section>`;
+  if(m.error) return `<section class="card pad stack" style="gap:6px"><h3>${ico('shield')} Ma marge Repieces</h3><p class="small" style="color:var(--bad)">${esc(m.error)}</p><button class="btn ghost sm" data-act="marge-load">Réessayer</button></section>`;
+  const r=m.reserve||{}; const manuel=m.calendrier==='manual';
+  return `<section class="card pad stack" style="gap:10px"><div class="row between"><h3>${ico('shield')} Ma marge Repieces</h3><button class="btn ghost sm" data-act="marge-load" ${S.margeBusy?'disabled':''}>Actualiser</button></div>
+    ${!m.live?`<div class="note warn">${ico('flag')}<div>Clé Stripe de test : ces montants ne sont pas réels.</div></div>`:''}
+    <div class="kv"><div><span>Solde Stripe de la plateforme</span><b class="num">${eur(r2(m.disponible+m.enAttente))}</b></div>
+    <div><span>dont disponible / en attente chez Stripe</span><b class="num">${eur(m.disponible)} · ${eur(m.enAttente)}</b></div>
+    <div><span>Argent des vendeurs (à ne pas toucher)</span><b class="num" style="color:var(--warn)">− ${eur(r.total||0)}</b></div>
+    <div class="xs muted" style="grid-column:1/-1">${r.nEnCours||0} commande${(r.nEnCours||0)>1?'s':''} en cours (${eur(r.enCours||0)}) · ${r.nAVerser||0} virement${(r.nAVerser||0)>1?'s':''} vendeur en attente (${eur(r.aVerser||0)})</div></div>
+    <div class="kpi hi"><span class="v num">${eur(m.virable)}</span><span class="l">ta marge, virable maintenant sur ton compte bancaire</span></div>
+    ${manuel?`<div class="row" style="gap:8px"><input class="input num grow" id="margeAmt" inputmode="decimal" value="${String(m.virable).replace('.',',')}" aria-label="Montant à virer"><button class="btn primary" data-act="marge-virer" ${m.virable<1||S.margeBusy?'disabled':''}>Virer ma marge</button></div>
+    <p class="help">Les frais de livraison encaissés sont inclus : garde de quoi couvrir le prélèvement Boxtal des étiquettes.${m.lastPayout?` Dernier virement : ${eur(m.lastPayout.amount)}, arrivée prévue le ${new Date(m.lastPayout.arrival*1000).toLocaleDateString('fr-FR')}.`:''}</p>`
+    :`<div class="note bad">${ico('flag')}<div><b>Virements Stripe en automatique.</b> Stripe vide le solde chaque jour vers ta banque, y compris l’argent des vendeurs : les paiements vendeurs échoueraient.</div></div><button class="btn primary block" data-act="marge-manuel" ${S.margeBusy?'disabled':''}>Passer les virements en manuel</button>`}</section>`;
+}
 function adminDash(){
   const act=activeAnnonces(); const ok=S.commandes.filter(c=>c.status!=='remboursee'); const gmv=ok.reduce((s,c)=>s+c.prix,0); const revProt=ok.reduce((s,c)=>s+c.fee,0), revLab=ok.reduce((s,c)=>s+(c.ship?(+cfg().labelMargin||0):0),0), revComm=ok.reduce((s,c)=>s+(c.commission||0),0), revBoost=S.boosts.reduce((s,b)=>s+(b.prix||0),0); const rev=revProt+revLab+revComm+revBoost;
   const days=[...Array(14)].map((_,i)=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-13+i); return d; });
@@ -1431,6 +1448,7 @@ function adminDash(){
   const pendK=S.comptes.filter(c=>c.kyc==='pending'), lit=S.litiges.filter(l=>l.status==='ouvert'), toShip=S.commandes.filter(c=>c.status==='payee');
   const topDem=demandGroups().slice(0,3);
   return `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="export-admin" data-k="commandes">${ico('box')} Export commandes</button><button class="btn ghost sm" data-act="export-admin" data-k="comptes">${ico('user')} Export comptes</button><button class="btn ghost sm" data-act="admin-tab" data-tab="versements">${ico('shield')} À verser : ${eur(r2(payoutRows().reduce((t,r)=>t+r.aVerser,0)))}</button></div><div class="kpis"><div class="kpi hi"><span class="v num">${eur(rev)}</span><span class="l">revenus Repieces · protection ${eur(revProt)} · étiquettes ${eur(revLab)} · commissions ${eur(revComm)} · boosts ${eur(revBoost)}</span></div><div class="kpi"><span class="v num">${eur(gmv)}</span><span class="l">volume de pièces vendues</span></div><div class="kpi"><span class="v num">${S.commandes.length}</span><span class="l">commandes</span></div><div class="kpi"><span class="v num">${act.length}</span><span class="l">annonces en ligne · ${eur(act.reduce((s,a)=>s+a.prix*(a.qte||1),0))}</span></div><div class="kpi"><span class="v num">${S.comptes.length}</span><span class="l">comptes · ${S.comptes.filter(c=>c.type!=='particulier').length} pros</span></div><div class="kpi"><span class="v num">${S.alertes.length}</span><span class="l">alertes acheteurs (demande non servie)</span></div></div>
+  ${margeCard()}
   <section class="card pad stack" style="gap:6px"><div class="row between"><h3>Volume encaissé · 14 jours</h3><span class="xs muted num">${eur(per.reduce((a,b)=>a+b,0))}</span></div><div class="bars">${per.map((v,i)=>`<div class="b"><i style="height:${Math.max(2,Math.round(v/mx*100))}%" title="${eur(v)}"></i><span>${i%2?'':days[i].getDate()}</span></div>`).join('')}</div></section>
   <section class="card pad stack" style="gap:8px"><h3>À traiter</h3>
     ${pendK.length?`<button class="opt" data-act="admin-tab" data-tab="comptes"><span class="pill warn">${pendK.length}</span><div><b>Vérifications d’identité en attente</b><span>${pendK.map(c=>esc(c.nom)).join(', ')}</span></div>${ico('chev')}</button>`:''}
@@ -2131,6 +2149,9 @@ const ACT = {
   'co-stripe':()=>stripeCheckout(),
   'stripe-onboard':async el=>{ el.disabled=true; try{ const {url}=await apiCall('/stripe/connect',{action:'onboard'}); location.href=url; }catch(e){ el.disabled=false; toast(e.message); } },
   'stripe-dash':async el=>{ el.disabled=true; try{ const {url}=await apiCall('/stripe/connect',{action:'dashboard'}); window.open(url,'_blank','noopener'); }catch(e){ toast(e.message); } el.disabled=false; },
+  'marge-load':async()=>{ S.margeBusy=true; try{ const r=await apiCall('/stripe/marge',{action:'info'}); S.marge={...(S.marge&&S.marge.lastPayout?{lastPayout:S.marge.lastPayout}:{}),...r}; }catch(e){ S.marge={error:e.message}; } S.margeBusy=false; render(); },
+  'marge-manuel':async()=>{ S.margeBusy=true; render(); try{ S.marge=await apiCall('/stripe/marge',{action:'manuel'}); toast(S.marge.calendrier==='manual'?'Virements passés en manuel':'Réglage envoyé à Stripe'); }catch(e){ toast(e.message); } S.margeBusy=false; render(); },
+  'marge-virer':async()=>{ const amt=parseFloat(String($('#margeAmt')?.value||'0').replace(',','.'))||0; if(!(amt>=1)){ toast('Montant minimum : 1 €'); return; } if(!confirm(`Virer ${eur(amt)} du solde Stripe Repieces vers ton compte bancaire ?`)) return; S.margeBusy=true; render(); try{ const r=await apiCall('/stripe/marge',{action:'virer',amount:amt}); S.marge={...r,lastPayout:r.payout}; toast(`${eur(amt)} en route vers ton compte bancaire`); }catch(e){ toast(e.message); } S.margeBusy=false; render(); },
   'stripe-status':()=>stripeConnectStatus(true),
   'payout-retry':async el=>{ el.disabled=true; try{ const o=await releaseOrder(el.dataset.id,null,'payout'); toast(o.payoutPending?('Toujours en attente : '+(o.payoutError||'')):'Virement envoyé au vendeur'); }catch(e){ toast(e.message); } el.disabled=false; },
   'cmd-tab':el=>{ S.cmdTab=el.dataset.tab; render(); },
