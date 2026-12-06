@@ -1767,6 +1767,22 @@ Question : ${d.q}`;
   finally{ d.busy=false; renderDoute(); }
 }
 
+/* ---------- IA côté serveur (app.repieces.fr) : même interface que l'IA de l'aperçu Claude ---------- */
+function imgToDataUrlHQ(file){ return new Promise((res,rej)=>{ const img=new Image(); const url=URL.createObjectURL(file); img.onload=()=>{ const sc=Math.min(1,1400/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); let q=0.82,d=cv.toDataURL('image/jpeg',q); while(d.length>1400000&&q>0.4){ q-=0.1; d=cv.toDataURL('image/jpeg',q); } URL.revokeObjectURL(url); res(d); }; img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('img')); }; img.src=url; }); }
+function serverSample(){
+  const call=async(input,opts={})=>{
+    if(!isLogged()) throw {code:'not_granted'};
+    const images=await Promise.all((opts.images||[]).slice(0,4).map(imgToDataUrlHQ));
+    const body=Array.isArray(input)?{messages:input}:{prompt:String(input)};
+    try{ const r=await apiCall('/ai',{...body,images,json:!!opts.json,tier:opts.modelTier==='default'?'default':'quick'}); if(opts.onText){ try{ opts.onText({text:r.text}); }catch{} } return {text:r.text||''}; }
+    catch(e){ const m=(e&&e.message)||''; throw {code:/limite/i.test(m)?'rate_limited':/connexion|session/i.test(m)?'not_granted':'err',message:m}; }
+  };
+  const s=(i,o)=>call(i,o);
+  s.json=async(p,o={})=>{ const {text}=await call(p,{...o,json:true}); const t=String(text).replace(/^```(?:json)?\s*|\s*```$/g,'').trim(); try{ return JSON.parse(t); }catch{ const m=t.match(/[\[{][\s\S]*[\]}]/); if(m){ try{ return JSON.parse(m[0]); }catch{} } throw {code:'bad_json'}; } };
+  s.limits=async()=>({images:true});
+  return s;
+}
+
 /* ---------- Assistant Repieces (bulle en bas à droite) ---------- */
 const hasOrdered=()=>isLogged()&&S.commandes.some(c=>c.buyerId===S.me);
 function waHuman(text){ const n=String(cfg().whatsapp||'').replace(/\D/g,''); return n?`https://wa.me/${n}?text=${encodeURIComponent(text)}`:null; }
@@ -1800,7 +1816,7 @@ async function chatSendServer(q){
   finally{ S.chat.busy=false; renderChat(); const i=$('#chatText'); if(i) i.focus(); }
 }
 async function chatSend(text){
-  const q=(text||$('#chatText')?.value||'').trim(); if(!q||S.chat.busy) return; if(!S.sample&&S.mode==='db'){ chatSendServer(q); return; } if(!S.sample) return;
+  const q=(text||$('#chatText')?.value||'').trim(); if(!q||S.chat.busy) return; if(S.mode==='db'){ chatSendServer(q); return; } if(!S.sample) return;
   S.chat.turns.push({role:'user',content:q}); S.chat.turns.push({role:'assistant',content:''}); S.chat.busy=true; renderChat();
   const rules=`Tu es l’assistant Repieces. Réponds en français, chaleureux et concret, 4 phrases maximum, sans inventer de référence, de prix ni de délai qui ne figurent pas ci-dessous. Si la question porte sur la compatibilité d’une pièce précise, rappelle le bouton « Un doute sur la compatibilité ? » de la fiche et le fait que le paiement est bloqué jusqu’à réception. Si l’utilisateur demande un humain : il peut écrire à un conseiller sur WhatsApp depuis sa commande une fois l’achat passé ; avant l’achat, tu réponds toi-même ou il écrit au vendeur.\n\n${faqText()}\n\nCONTEXTE :\n${chatContext()}`;
   const turns=S.chat.turns.slice(0,-1).slice(-10).filter(t=>t.content);
@@ -2322,7 +2338,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{ const t=e.target; if(t.id==='sort'){ S.sort=t.value; render(); } if(t.id==='stMotif'){ S.stock.motif=t.value; } if(t.id==='photoInput'){ addPhotos(t.files); t.value=''; } if(t.id==='kycInput'){ const f=t.files[0]; if(f){ S.kycFile=f.name; S.kycBlob=f; const n=$('#kycFileName'); if(n) n.textContent=f.name; const r=$('#kycRadio'); if(r) r.parentElement.classList.add('on'); } t.value=''; } if(t.id==='stRetrait'){ S.stock.retrait=t.checked; } if(t.dataset.st==='sel'){ const l=S.stock.lines[+t.dataset.i]; if(l){ l.sel=t.checked; render(); } } });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); if(f.dataset.form==='plate'){ S.plate=$('#plateIn').value; findPlate(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='lgEmail'||e.target.id==='lgPwd')) ACT['login-do'](); if(e.key==='Enter'&&(e.target.id==='suPwd2')) ACT['signup-do'](); if(e.key==='Enter'&&e.target.id==='msgText'){ e.preventDefault(); sendMessage(); } if(e.key==='Enter'&&e.target.id==='chatText'){ e.preventDefault(); chatSend(); } });
-boot().then(()=>{ if(typeof window.claude==='object'&&window.claude&&typeof window.claude.use==='function'){ window.claude.use('dictation').then(d=>{ S.dict=d||null; if(S.route==='stock') render(); }).catch(()=>{ S.dict=null; }); window.claude.use('downloads').then(d=>{ S.dl=d||null; }).catch(()=>{ S.dl=null; }); window.claude.use('sample').then(async s=>{ S.sample=s||null; if(s){ try{ const lim=await s.limits(); S.sampleImg=!!(lim&&lim.images); }catch{ S.sampleImg=false; } } if(['vendre','stock'].includes(S.route)) render(); }).catch(()=>{ S.sample=null; }); } else { S.dict=null; S.sample=null; } });
+boot().then(()=>{ if(typeof window.claude==='object'&&window.claude&&typeof window.claude.use==='function'){ window.claude.use('dictation').then(d=>{ S.dict=d||null; if(S.route==='stock') render(); }).catch(()=>{ S.dict=null; }); window.claude.use('downloads').then(d=>{ S.dl=d||null; }).catch(()=>{ S.dl=null; }); window.claude.use('sample').then(async s=>{ S.sample=s||null; if(s){ try{ const lim=await s.limits(); S.sampleImg=!!(lim&&lim.images); }catch{ S.sampleImg=false; } } if(['vendre','stock'].includes(S.route)) render(); }).catch(()=>{ S.sample=null; }); } else { S.dict=null; S.sample=S.mode==='db'?serverSample():null; S.sampleImg=!!S.sample; if(S.sample&&['vendre','stock'].includes(S.route)) render(); } });
 </script>
 </body>
 </html>
