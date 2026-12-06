@@ -941,7 +941,7 @@ function viewAcheter(){
     else out+=`<div class="grid">${list.map(cardItem).join('')}</div>`;
     if(S.stale) out+=`<div class="note warn">${ico('info')}<div>Connexion lente : les annonces affichées peuvent ne pas être à jour.</div></div>`;
   }
-  out+=`<div class="foot">${slog(S.veh?'repare':'perd')}${legalLinks()}<span class="demo" style="padding:0">Prototype Repieces · plaques, références et paiement en mode démonstration</span></div></div>`;
+  out+=`<div class="foot">${slog(S.veh?'repare':'perd')}${legalLinks()}${S.mode==='db'?'':'<span class="demo" style="padding:0">Prototype Repieces · plaques, références et paiement en mode démonstration</span>'}</div></div>`;
   return out;
 }
 
