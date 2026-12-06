@@ -2,7 +2,7 @@
 // GET  : vérification du webhook par Meta (hub.mode / hub.verify_token / hub.challenge).
 // POST : messages entrants → réponse de Claude envoyée sur WhatsApp.
 // Variables : WHATSAPP_TOKEN (jeton d'accès permanent), WHATSAPP_PHONE_ID (ID du numéro),
-//   WHATSAPP_VERIFY_TOKEN (facultatif, valeur par défaut ci-dessous, saisie aussi chez Meta), WHATSAPP_APP_SECRET (clé secrète de l'app Meta),
+//   WHATSAPP_VERIFY_TOKEN (obligatoire, même valeur que chez Meta), WHATSAPP_APP_SECRET (clé secrète de l'app Meta),
 //   ANTHROPIC_API_KEY, NOTIFY_TO (alerte quand un client demande un humain).
 // Historique : 10 derniers messages par numéro, gardés 48 h, dans la table « vehicules » (id wa:<numéro>).
 // « humain » / « conseiller » → l'IA se met en pause 24 h pour ce numéro et un e-mail part à NOTIFY_TO.
@@ -13,7 +13,7 @@ const MODEL = process.env.ASSISTANT_MODEL || 'claude-haiku-5-5';
 const GRAPH = `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v23.0'}`;
 const DAILY_LIMIT = 40;
 // Jeton de vérification du webhook (pas un secret : les messages entrants sont signés avec WHATSAPP_APP_SECRET).
-const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'rp-wa-ec2c8084e01ad3b2112b4581';
+const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || '';
 
 function pct(x) { return `${Math.round((+x || 0) * 100)} %`; }
 function faq(cfg) {
@@ -101,7 +101,7 @@ async function handleMessage(sb, cfg, m, contactName) {
 module.exports = async (req, res) => {
   if (req.method === 'GET') {
     const q = req.query || {};
-    if (q['hub.mode'] === 'subscribe' && q['hub.verify_token'] === VERIFY_TOKEN) {
+    if (q['hub.mode'] === 'subscribe' && VERIFY_TOKEN && q['hub.verify_token'] === VERIFY_TOKEN) {
       return res.status(200).send(String(q['hub.challenge'] || ''));
     }
     return res.status(403).send('forbidden');
