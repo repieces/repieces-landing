@@ -98,7 +98,17 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .plate input:focus{outline:none}
 .plate input::placeholder{color:#B8B8C4;letter-spacing:.06em}
 .hero{padding:18px 16px 16px}
-.hero-h1{white-space:nowrap;font-size:clamp(16px,5.15vw,26px);letter-spacing:-.02em;overflow:hidden}
+.hero-h1{font-size:clamp(24px,7.4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.hero.brandhero{background:var(--violet);color:#fff;border-color:var(--violet)}
+.brandhero .slog,.brandhero .slog b{color:#fff}.brandhero .hero-h1 .slog b{color:#4ADE80}
+.brandhero .lead{color:#E9DDFF;margin:6px 0 0;font-size:15px}.brandhero label,.brandhero .help{color:#E9DDFF!important}
+.brandhero .plate{border-color:#fff}.brandhero .btn.blue{background:#4ADE80;color:#0B3B22;border-color:#4ADE80}
+.brandhero .chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.paths{display:grid;gap:10px}@media(min-width:760px){.paths{grid-template-columns:repeat(3,1fr)}}
+.path{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;min-height:44px}
+.path .pi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--violet-soft);color:var(--violet)}
+.path.sell .pi{background:var(--ok-soft);color:var(--ok)}.path.pro{background:var(--ink);color:#fff;border-color:var(--ink)}.path.pro .pi{background:var(--blue);color:#fff}
+.path b{display:block}.path span.d{font-size:13px;color:var(--muted)}.path.pro span.d{color:#C7C5D6}
 .stack>*{min-width:0}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{display:grid;gap:6px;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);text-align:left;color:var(--ink)}
@@ -327,12 +337,29 @@ body.has-cookie .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .table tr:last-child td{border-bottom:0}
 .scrollx{overflow-x:auto}
+.imp-steps{display:flex;gap:6px;list-style:none;margin:6px 0 0;padding:0;flex-wrap:wrap}
+.imp-steps li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.imp-steps li span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px}
+.imp-steps li.on{color:var(--violet);border-color:var(--violet);background:var(--violet-soft)}.imp-steps li.on span{background:var(--violet);color:var(--on-violet)}
+.imp-steps li.done{color:var(--ok)}.imp-steps li.done span{background:var(--ok);color:#fff}.imp-steps li .i{width:12px;height:12px}
+.imp-grid{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:820px){.imp-grid{grid-template-columns:repeat(3,1fr)}}
+.imp-src{display:flex;flex-direction:column;gap:8px;text-align:left;align-items:flex-start;color:inherit;text-decoration:none;min-height:150px}
+button.imp-src:hover,a.imp-src:hover{border-color:var(--violet);box-shadow:var(--sh)}
+.imp-src textarea{width:100%}.imp-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--violet-soft);color:var(--violet)}
+.imp-map{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:720px){.imp-map{grid-template-columns:repeat(2,1fr)}}
+.req{color:var(--bad)}.imp-kpis{grid-template-columns:repeat(2,1fr)}@media(min-width:720px){.imp-kpis{grid-template-columns:repeat(4,1fr)}}
+.imp-cell{min-height:34px;padding:5px 8px;font-size:13px;font-family:ui-monospace,Menlo,monospace}.imp-cell.bad{border-color:var(--bad);background:var(--bad-soft)}
+.imp-table tr.is-err td{background:color-mix(in srgb,var(--bad-soft) 50%,transparent)}.imp-table tr.is-dup td{opacity:.7}
+.imp-opts summary{cursor:pointer;padding:8px 0}.progress{height:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .3s}
+.imp-wide{position:relative}@media(min-width:1000px){.imp-wide{width:min(1100px,calc(100vw - 64px));left:50%;transform:translateX(-50%)}}
+.imp-ok{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--ok-soft);color:var(--ok)}.imp-ok .i{width:32px;height:32px}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <a class="brand" href="#acheter">
-    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B21B6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="9" fill="url(#lg)"/><path d="M10.5 22.5V9.5h5.2a3.6 3.6 0 0 1 0 7.2h-5.2m5.2 0 3.8 5.8" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 10.6a8.2 8.2 0 0 1 .4 9.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity=".85"/><path d="M21.2 18.9l2.2 1.7 1.9-2.1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#5B21B6"/><path d="M10.5 22.5V9.5h5.2a3.6 3.6 0 0 1 0 7.2h-5.2m5.2 0 3.8 5.8" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 10.6a8.2 8.2 0 0 1 .4 9.6" fill="none" stroke="#4ADE80" stroke-width="2.1" stroke-linecap="round"/><path d="M21.2 18.9l2.2 1.7 1.9-2.1" fill="none" stroke="#4ADE80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><span class="word"><b>RE</b>pieces</span><span class="tag">La marketplace des pièces auto</span></span>
   </a>
   <div id="topright" class="row"></div>
@@ -567,7 +594,6 @@ const photoOrArt = (a,cls='')=> a.photos && a.photos[0] ? `<img src="${a.photos[
 /* ============ Supabase : auth + données (V1 prod) ============ */
 const SUPA_URL='https://pmxbuuenztamtojcnypp.supabase.co';
 const SUPA_KEY='sb_publishable_B2Erb3n8A7Yi5E2_G5cztA_L-HZl2km';
-const STRIPE_PK='pk_test_51UbpuUBr8GTFakWEf1xbxIiaiqMywzX2RRC2DIn9MT8hxxGhH9tJeq8olpD0JKPZsV4a3DYSPtu7PNFXUFlmmSuj0092q5N8yk';
 const API_BASE=/repieces\.fr$/.test(location.hostname)?'/api':'https://repieces.fr/api';
 const PUBLIC_COLS=['annonces','avis','boosts'];
 const PRIVATE_COLS=['commandes','messages','offres','litiges','signalements','demandes','alertes'];
@@ -733,6 +759,7 @@ async function authForgot(email){ const {error}=await sb.auth.resetPasswordForEm
 async function authSetPassword(password){ const {error}=await sb.auth.updateUser({password}); if(error) throw error; }
 async function authSignOut(){ try{ await sb.auth.signOut(); }catch{} }
 async function authToken(){ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }
+function notify(type,id){ if(S.mode!=='db'||!isLogged()||!id) return; apiCall('/notify',{type,id}).catch(()=>{}); }
 async function apiCall(path,body){ const tok=await authToken(); const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
 
 /* ============ État ============ */
@@ -766,7 +793,7 @@ function loadLocal(){
 /* boot / dbSet / dbUpdate / dbDelete / cfgSave / writeErr : voir p0-supa.js */
 
 /* ============ Routage ============ */
-const ROUTES = ['acheter','vendre','commandes','compte','annonces','admin','connexion','stock','pro','legal','aide'];
+const ROUTES = ['acheter','vendre','commandes','compte','annonces','admin','connexion','stock','import','pro','legal','aide'];
 function routeFromHash(){ const h=location.hash.replace('#',''); if(h.startsWith('annonce-')){ S.deepId=h.slice(8); return 'acheter'; } if(h.startsWith('shop-')){ S.deepShop=decodeURIComponent(h.slice(5)); return 'acheter'; } if(h.startsWith('parrain-')){ S.parrainCode=h.slice(8).toUpperCase(); try{ localStorage.setItem('rp2_parrain',S.parrainCode); }catch{} S.login={step:'form',tab:'signup',email:'',code:''}; return isLogged()?'compte':'connexion'; } return ROUTES.includes(h)?h:'acheter'; }
 const SHARE_BASE='https://app.repieces.fr/';
 window.addEventListener('hashchange',()=>{ S.route=routeFromHash(); closeSheet(); render(); window.scrollTo(0,0); });
@@ -783,14 +810,14 @@ function render(){
     let cnt=''; if(r==='commandes'){ const n=S.commandes.filter(c=>needsAction(c)).length; if(n) cnt=`<span class="cnt">${n}</span>`; }
     if(r==='compte'&&isLogged()){ const n=notifs().length; if(n) cnt=`<span class="cnt">${n}</span>`; }
     if(r==='admin'){ const n=S.comptes.filter(c=>c.kyc==='pending').length+S.litiges.filter(l=>l.status==='ouvert').length; if(n) cnt=`<span class="cnt">${n}</span>`; }
-    const on=S.route===r||(r==='compte'&&['annonces','connexion'].includes(S.route))||(r==='pro'&&['stock','vendre'].includes(S.route))||(r==='compte'&&!pro&&S.route==='stock');
+    const on=S.route===r||(r==='compte'&&['annonces','connexion'].includes(S.route))||(r==='pro'&&['stock','import','vendre'].includes(S.route))||(r==='compte'&&!pro&&S.route==='stock');
     return `<a class="tab ${on?'on':''}" href="#${r}">${ico(i)}<span>${l}</span>${cnt}</a>`; }).join('');
   const c=myCompte(); const nCart=cartItems().reduce((s,x)=>s+x.qte,0);
   $('#topright').innerHTML = (S.mode==='boot'?`<span class="pill grey"><span class="spin"></span></span>`:'') + `<button class="icon-btn cartbtn" data-act="cart-open" aria-label="Panier">${ico('box')}${nCart?`<span class="cnt">${nCart}</span>`:''}</button>` + (c?`<a href="#compte" class="avatar sm" style="text-decoration:none" aria-label="Mon compte">${esc(initials(c.nom))}</a>`:S.mode!=='boot'?`<a href="#connexion" class="btn ghost sm">Connexion</a>`:'');
   const ck=$('#cookie'); if(ck){ let ok=false; try{ ok=localStorage.getItem('rp2_cookie')==='1'; }catch{} ck.hidden=ok||S.mode==='boot'; document.body.classList.toggle('has-cookie',!ck.hidden); }
   if(S.loaded&&S.me&&!S.hkDone) setTimeout(housekeeping,1500);
   $('#banner').innerHTML = cfg().banner?`<div class="banner">${esc(cfg().banner)}</div>`:'';
-  $('#view').innerHTML = ({acheter:viewAcheter,vendre:viewVendre,commandes:viewCommandes,compte:viewCompte,annonces:viewAnnonces,admin:viewAdmin,connexion:viewConnexion,stock:viewStock,pro:viewPro,legal:viewLegal,aide:viewAide})[S.route]();
+  $('#view').innerHTML = ({acheter:viewAcheter,vendre:viewVendre,commandes:viewCommandes,compte:viewCompte,annonces:viewAnnonces,admin:viewAdmin,connexion:viewConnexion,stock:viewStock,import:viewImport,pro:viewPro,legal:viewLegal,aide:viewAide})[S.route]();
   if(S.route==='acheter'){ const pi=$('#plateIn'); if(pi) pi.value=S.plate; }
   if(S.deepId&&S.loaded){ const id=S.deepId; S.deepId=null; if(S.annonces.find(a=>a.id===id)) setTimeout(()=>openAnnonce(id),100); }
   if(S.deepShop&&S.loaded){ const id=S.deepShop; S.deepShop=null; setTimeout(()=>openShop(id),100); }
@@ -835,17 +862,20 @@ function viewAcheter(){
   if(!S.veh){
     const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
     const nbVend=new Set(act.map(a=>a.sellerId)).size; const nbVeh=Object.keys(VEHICLES).length;
-    out+=`<section class="card hero stack">
-      <div><h1 class="hero-h1">${slog('main')}</h1><p style="margin-top:4px">${slog('chance','quiet')}</p></div>
+    out+=`<section class="card hero brandhero stack">
+      <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">Pièces auto neuves, jamais montées, vendues par des particuliers, garages et magasins. Moins cher qu’en boutique.</p></div>
       <form class="stack" data-form="plate" style="gap:10px">
         <label class="small muted" for="plateIn" style="font-weight:600">Votre plaque : on trouve les pièces compatibles</label>
         <div class="plate"><span class="eu"><i></i>F</span><input id="plateIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" maxlength="9" aria-label="Plaque d'immatriculation"></div>
         <button class="btn blue block" type="submit">${ico('car')} Trouver les pièces de ma voiture</button>
-        <p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>
+        ${S.mode==='db'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
       </form>
-      <div class="bigcta"><a class="bigbtn" href="#acheter" data-act="focus-search">${ico('search')}<span class="lbl">J’achète</span></a><a class="bigbtn" href="#vendre">${ico('plus')}<span class="lbl">Je <b class="re">RE</b>vends</span></a></div>
-      <p class="small muted" style="text-align:center">Une plaque pour acheter, une photo pour vendre.</p>
     </section>
+    <div class="paths">
+      <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Neuve, compatible, payée seulement à la réception.</span></span></a>
+      <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit. Vos pièces dorment ? Faites-les repartir.</span></span></a>
+      <a class="path pro" href="#import"><span class="pi">${ico('store')}</span><span><b>Déstocker en pro</b><span class="d">Votre stock dormant. Leur prochaine vente. Import Excel en 2 minutes.</span></span></a>
+    </div>
     <div class="trust">${[['car','Compatibilité vérifiée par plaque'],['shield','Paiement bloqué jusqu’à réception'],['truck','Étiquette d’envoi générée'],['check','Vendeurs à identité vérifiée']].map(([i,t])=>`<span class="tchip">${ico(i)}${t}</span>`).join('')}</div>
     ${boosted.length?`<div class="section-h"><h2>★ Sélection du moment</h2><span class="xs muted">${boosted.length}</span></div><div class="hscroll">${boosted.map(a=>`<div class="hcard">${cardItem(a)}</div>`).join('')}</div>`:''}
     <div class="section-h"><h2>Parcourir par catégorie</h2></div>
@@ -926,6 +956,7 @@ function openAnnonce(id){
     <div class="sheet-title"><div class="row">${etatPill(a)}${isBoosted(a)?`<span class="pill">★ Boosté${a.boostUntil?' jusqu’au '+new Date(a.boostUntil).toLocaleDateString('fr-FR'):''}</span>`:''}${a.verifie===false?`<span class="pill warn">compat. à vérifier</span>`:''}</div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="gallery">${(a.photos&&a.photos.length?a.photos.map(p=>`<div class="g"><img src="${p}" alt=""></div>`):[`<div class="g">${art(a.cat)}</div>`]).join('')}</div>
     <div><h2>${esc(a.titre)}</h2><div class="row between" style="margin-top:6px"><span class="row" style="gap:8px;flex-wrap:wrap"><span class="price-big num">${eur(a.prix)}</span>${a.prixRef>a.prix?`<span class="strike num" style="font-size:15px">${eur(a.prixRef)}</span><span class="off">-${Math.round((1-a.prix/a.prixRef)*100)} % vs prix magasin</span>`:''}</span>${a.qte>1?`<span class="pill grey">${a.qte} disponibles</span>`:''}</div></div>
+    ${proCondHtml(a)}
     ${!mine&&!sold?`<button class="btn soft block" data-act="doute" data-id="${a.id}">${ico('shield')} Un doute sur la compatibilité ? Vérifiez avant d’acheter</button>`:''}
     ${!mine&&!sold?(()=>{ const o=myOfferOn(a.id); return `<div class="row"><button class="btn ghost grow sm" data-act="cart-add" data-id="${a.id}">${ico('box')} Ajouter au panier</button>${o&&o.status==='en_attente'?`<button class="btn ghost grow sm" disabled>Offre ${eur(o.prix)} en attente</button>`:o&&o.status==='acceptee'&&!o.used?`<button class="btn okb grow sm" data-act="offer-buy" data-id="${o.id}">${ico('check')} Acheter à ${eur(o.prix)}</button>`:o&&o.status==='contre'&&!o.used?`<button class="btn soft grow sm" data-act="offer-buyer" data-id="${o.id}">Contre-offre ${eur(o.contre)}</button>`:`<button class="btn ghost grow sm" data-act="offer-open" data-id="${a.id}">${ico('tag')} Proposer un prix</button>`}</div>`; })():''}
     ${mine?`<div class="row wrap xs muted" style="gap:10px"><span>${ico('search')} ${a.vues||0} vue${(a.vues||0)>1?'s':''}</span><span>${S.offres.filter(o=>o.aid===a.id&&o.status==='en_attente').length} offre${S.offres.filter(o=>o.aid===a.id&&o.status==='en_attente').length>1?'s':''} en attente</span>${toConfirm(a)||isExpired(a)?`<span style="color:var(--warn)">à confirmer</span>`:''}</div>`:''}
@@ -965,7 +996,7 @@ function startCheckout(id,opts={}){
 }
 function relaisFor(cp){ if(S.mode==='db'){ const k=String(cp||''); const hit=S.relaisCache&&S.relaisCache[k]; if(hit) return hit; if(/^\d{5}$/.test(k)) loadRelais(k); return []; } const c=(cp||'').padEnd(5,'0'); const n=parseInt(c.slice(2,5))||0; const names=[['Tabac Presse du Centre','ouvert jusqu’à 19h30'],['Carrefour City','ouvert 7j/7'],['Pressing Lav’Express','fermé le dimanche']]; return names.map(([nm,h],i)=>({id:'R'+c+i,nom:nm,dist:(0.3+((n+i*7)%9)/10).toFixed(1),h,adr:`${12+((n+i*13)%80)} ${['rue de la République','avenue Jean-Jaurès','boulevard Victor-Hugo'][i]}, ${c}`})); }
 async function loadRelais(cp){ S.relaisCache=S.relaisCache||{}; S.relaisLoading=S.relaisLoading||{}; if(S.relaisLoading[cp]) return; S.relaisLoading[cp]=true; try{ const r=await apiCall('/boxtal',{action:'relais',cp}); S.relaisCache[cp]=r.relais||[]; }catch(e){ S.relaisCache[cp]=[]; S.relaisErr=e.message; } S.relaisLoading[cp]=false; if(S.co&&S.co.cp===cp&&S.co.step===1) renderCheckout(); }
-function coItems(){ return (S.co.items||[]).map(it=>{ const a=S.annonces.find(x=>x.id===it.aid); const prix=(S.co.offerPrice&&it.aid===S.co.aid)?S.co.offerPrice:(a?a.prix:0); return {...it,a,prix,qte:it.qte||1}; }).filter(x=>x.a); }
+function coItems(){ return (S.co.items||[]).map(it=>{ const a=S.annonces.find(x=>x.id===it.aid); const qte=it.qte||1; const prix=(S.co.offerPrice&&it.aid===S.co.aid)?S.co.offerPrice:(a?unitPriceOf(a,qte):0); return {...it,a,prix,qte}; }).filter(x=>x.a); }
 function coTotals(){ const items=coItems(); const a=S.annonces.find(x=>x.id===S.co.aid); const sub=r2(items.reduce((s,x)=>s+x.prix*x.qte,0)); const order=['S','M','L']; const taille=items.reduce((t,x)=>order.indexOf(x.a.taille||'M')>order.indexOf(t)?(x.a.taille||'M'):t,'S'); const ship=shipPrice(taille,S.co.mode); const f=fee(sub); const remise=S.co.promo?Math.min(S.co.promo.remise,sub):0; return {a,items,sub,taille,ship,f,remise,total:r2(sub+ship+f-remise)}; }
 function renderCheckout(){
   const co=S.co; if(!co) return; const {a,items,sub,taille,ship,f,remise,total}=coTotals(); const sh=SHIP_L[taille||'M']; const v=a.vendeur||{};
@@ -1041,7 +1072,7 @@ function orderCard(c,adminView){
   const buyer=c.buyerId===S.me, seller=c.sellerId===S.me||adminView; const sc=compteOf(c.sellerId);
   let actions='';
   if(c.status==='payee'){
-    if(c.mode==='retrait'){ if(buyer) actions+=`<div class="note blue">${ico('pin')}<div>Code de retrait : <b class="amount" style="font-size:22px;letter-spacing:.14em">${esc(c.codeRetrait)}</b><br>À présenter chez ${esc(c.vendeur.nom)}, ${esc(c.vendeur.ville)}${sc&&sc.adresseMag?' · '+esc(sc.adresseMag):''}${sc&&sc.horaires?'<br>Horaires : '+esc(sc.horaires):''}</div></div>`; if(seller&&!buyer) actions+=`<div class="row" style="gap:8px"><input class="input num grow" id="pk-${c.id}" inputmode="numeric" maxlength="4" placeholder="Code de retrait de l’acheteur"><button class="btn primary" data-act="pickup-validate" data-id="${c.id}">${ico('check')} Remettre</button></div><p class="help">Saisissez le code à 4 chiffres que l’acheteur vous présente : la remise libère vos fonds.</p>`; }
+    if(c.mode==='retrait'){ if(buyer) actions+=`<div class="note blue">${ico('pin')}<div>Code de retrait : <b class="amount" id="rc-${c.id}" style="font-size:22px;letter-spacing:.14em">${esc(retraitCodeOf(c))}</b><br>À présenter chez ${esc(c.vendeur.nom)}, ${esc(c.vendeur.ville)}${sc&&sc.adresseMag?' · '+esc(sc.adresseMag):''}${sc&&sc.horaires?'<br>Horaires : '+esc(sc.horaires):''}</div></div>`; if(seller&&!buyer) actions+=`<div class="row" style="gap:8px"><input class="input num grow" id="pk-${c.id}" inputmode="numeric" maxlength="4" placeholder="Code de retrait de l’acheteur"><button class="btn primary" data-act="pickup-validate" data-id="${c.id}">${ico('check')} Remettre</button></div><p class="help">Saisissez le code à 4 chiffres que l’acheteur vous présente : la remise libère vos fonds.</p>`; }
     else { if(seller) actions+=`<div class="row"><button class="btn ghost grow" data-act="label" data-id="${c.id}">${ico('print')} Étiquette</button><button class="btn primary grow" data-act="ship" data-id="${c.id}">${ico('truck')} Marquer expédié</button></div>`; else actions+=`<p class="small muted">Le vendeur prépare votre colis. Vous recevrez le suivi dès l’expédition.</p>`; }
   } else if(c.status==='expediee'){
     actions+=`<div class="note blue">${ico('truck')}<div>${esc(c.carrier)} · suivi <b class="num">${esc(c.tracking)}</b></div></div>`;
@@ -1137,7 +1168,7 @@ async function sendMessage(){
   const t=S.msgThread; const inp=$('#msgText'); const text=(inp?.value||'').trim(); if(!t||!text) return; if(text.length>1000){ toast('Message trop long.'); return; }
   const a=S.annonces.find(x=>x.id===t.aid); const o=t.orderId?S.commandes.find(x=>x.id===t.orderId):null; const me=myCompte();
   const m={id:uid('m'),thread:t.thread,aid:t.aid,orderId:t.orderId||null,from:S.me,to:t.other,fromNom:me?me.nom:'',titre:o?o.titre:(a?a.titre:''),text,createdAt:Date.now()};
-  inp.value=''; try{ await dbSet('messages',m.id,m); S.seen[seenKey(t.thread)]=Date.now(); const th=$('#thread'); if(th){ th.innerHTML=threadHtml(t); th.scrollTop=th.scrollHeight; } }catch(e){ inp.value=text; toast(writeErr(e)); }
+  inp.value=''; try{ await dbSet('messages',m.id,m); notify('message',m.id); S.seen[seenKey(t.thread)]=Date.now(); const th=$('#thread'); if(th){ th.innerHTML=threadHtml(t); th.scrollTop=th.scrollHeight; } }catch(e){ inp.value=text; toast(writeErr(e)); }
 }
 function openAvis(orderId,type='vendeur'){
   const c=S.commandes.find(x=>x.id===orderId); if(!c) return; S.avisStar=5; S.avisType=type;
@@ -1155,6 +1186,9 @@ async function sendAvis(orderId){
 /* ---------- Boost (payé par le vendeur) ---------- */
 function openBoost(id){
   const a=S.annonces.find(x=>x.id===id); if(!a) return; const c=cfg();
+  if(S.mode==='db'){ setSheet(`<div class="sheet-title"><div><h2>Booster l’annonce</h2><div class="small muted">${esc(a.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+    <div class="note">${ico('star')}<div><b>Le Boost arrive très bientôt.</b> Pour ${eur(c.boostPrix)}, votre annonce passera ${c.boostJours} jours en tête du catalogue et des recherches par plaque, avec le badge ★ Boosté. Paiement sécurisé par Stripe.</div></div>
+    <button class="btn ghost block" data-act="close">J’ai compris</button>`); return; }
   setSheet(`<div class="sheet-title"><div><h2>Booster l’annonce</h2><div class="small muted">${esc(a.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="note">${ico('star')}<div><b>${eur(c.boostPrix)} pour ${c.boostJours} jours.</b> Votre annonce passe en tête du catalogue, des recherches par plaque et du sourcing pro, avec le badge ★ Boosté.</div></div>
     <div class="stack" style="gap:8px"><h3>Carte bancaire</h3>
@@ -1171,6 +1205,7 @@ async function payBoost(id){
   const until=Date.now()+(+c.boostJours||7)*864e5; const b={id:uid('b'),aid:a.id,sellerId:S.me,prix:+c.boostPrix||0,jours:+c.boostJours||7,createdAt:Date.now(),until};
   try{ await dbSet('boosts',b.id,b); await dbUpdate('annonces',a.id,{boost:true,boostUntil:until,boostBy:'vendeur'}); closeSheet(); toast(`Annonce boostée pour ${b.jours} jours`); }catch(e){ toast(writeErr(e)); }
 }
+function retraitCodeOf(c){ if(c.codeRetrait) return c.codeRetrait; S.rcodes=S.rcodes||{}; if(S.rcodes[c.id]) return S.rcodes[c.id]; if(S.mode==='db'&&!S.rcodes['_'+c.id]){ S.rcodes['_'+c.id]=1; apiCall('/stripe/release',{orderId:c.id,action:'code'}).then(r=>{ if(r&&r.code){ S.rcodes[c.id]=r.code; const el=document.getElementById('rc-'+c.id); if(el) el.textContent=r.code; } }).catch(()=>{ delete S.rcodes['_'+c.id]; }); } return '····'; }
 
 /* ---------- VENDRE ---------- */
 function newSell(){ const c=myCompte()||{}; const pro=c.type&&c.type!=='particulier'; return {photos:[],ref:'',noRef:false,lk:null,checked:false,titre:'',marque:'',cat:'',etat:'neuf-emballe',qte:1,prix:'',prixRef:'',motif:'',ia:null,iaBusy:false,ean:'',taille:'M',ville:c.ville||'',cp:c.cp||'',retrait:!!pro,desc:'',busy:false}; }
@@ -1229,7 +1264,7 @@ async function publish(){
   const a={id,titre:f.titre.trim(),marque:f.marque.trim(),refs,cat:f.cat,etat:f.etat,motif:f.motif||'',prixSrc:f.ia?'ia':'',ean:f.ean||'',prix:r2(prix),prixRef:pr>prix?r2(pr):null,qte:Math.max(1,parseInt(f.qte)||1),taille:f.taille,compat:f.lk?f.lk.vehicles:[],desc:f.desc.trim(),photos:f.photos,retrait:c.type!=='particulier'&&!!f.retrait,status:'active',sellerId:S.me,vendeur:{nom:c.nom,type:c.type,ville:f.ville.trim(),cp:f.cp.trim(),ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!f.lk,boost:false,createdAt:Date.now()};
   let size=JSON.stringify(a).length; while(size>240000&&a.photos.length){ a.photos.pop(); size=JSON.stringify(a).length; toast('Photo retirée : annonce trop lourde.'); }
   f.busy=true; render();
-  try{ await dbSet('annonces',id,a); const waiting=f.lk? S.alertes.filter(al=>f.lk.parts.some(h=>h.vk===al.vk&&h.pk===al.pk)).length:0; S.sell=null; go('annonces'); toast(waiting?`Annonce publiée · ${waiting} acheteur${waiting>1?'s':''} prévenu${waiting>1?'s':''}`:'Annonce publiée · '+SLOGANS.perd); setTimeout(()=>openAnnonce(id),250); }
+  try{ await dbSet('annonces',id,a); notify('annonce',id); const waiting=f.lk? S.alertes.filter(al=>f.lk.parts.some(h=>h.vk===al.vk&&h.pk===al.pk)).length:0; S.sell=null; go('annonces'); toast(waiting?`Annonce publiée · ${waiting} acheteur${waiting>1?'s':''} prévenu${waiting>1?'s':''}`:'Annonce publiée · '+SLOGANS.perd); setTimeout(()=>openAnnonce(id),250); }
   catch(e){ f.busy=false; render(); toast(writeErr(e)); }
 }
 function addPhotos(files){
@@ -1355,19 +1390,20 @@ function viewStock(){
   const pub=S.annonces.filter(a=>a.sellerId===S.me&&a.source==='stock'&&a.status==='active');
   const sel=st.lines.filter(l=>l.sel&&l.prix>0); const val=sel.reduce((s,l)=>s+l.qte*l.prix*(1-st.remise/100),0); const reco=sel.filter(l=>l.lk).length;
   return `<div class="stack"><div class="row between"><div class="row"><a class="icon-btn" href="#compte" aria-label="Retour">${ico('back')}</a><div><h1>Mon stock</h1><p class="small">${slog('perd','quiet')}</p></div></div></div>
+    <a class="card pad row imp-cta" href="#import" style="gap:14px;text-decoration:none;color:inherit;border-color:var(--violet)"><span class="imp-ic">${ico('box')}</span><div class="grow"><b>Importer un fichier ou coller depuis Excel</b><div class="small muted">Des centaines de références d’un coup : colonnes reconnues, erreurs signalées, mise à jour sans doublon.</div></div>${ico('chev')}</a>
     <section class="card pad stack" style="${proOk?'':'opacity:.5;pointer-events:none'}">
-    <div class="row between"><h3>1 · Inventaire</h3><div class="row" style="gap:6px"><button class="icon-btn" data-act="scan" data-target="stock" aria-label="Scanner un code-barres" title="Scanner un code-barres">${ico('scan')}</button><button class="btn ghost sm" data-act="stock-file" ${st.importing?'disabled':''}>${st.importing?'<span class="spin" style="width:14px;height:14px"></span>':ico('box')} Excel · PDF · CSV</button><button class="btn ${st.listening?'danger':'ghost'} sm" data-act="stock-mic" id="micBtn" ${S.dict===null?'disabled':''}>${ico('mic')} ${st.listening?'Stop':'Dicter'}</button></div></div>
+    <div class="row between"><h3>Saisie libre, dictée ou PDF</h3><div class="row" style="gap:6px"><button class="icon-btn" data-act="scan" data-target="stock" aria-label="Scanner un code-barres" title="Scanner un code-barres">${ico('scan')}</button><button class="btn ghost sm" data-act="stock-file" ${st.importing?'disabled':''}>${st.importing?'<span class="spin" style="width:14px;height:14px"></span>':ico('box')} Excel · PDF · CSV</button><button class="btn ${st.listening?'danger':'ghost'} sm" data-act="stock-mic" id="micBtn" ${S.dict===null?'disabled':''}>${ico('mic')} ${st.listening?'Stop':'Dicter'}</button></div></div>
     <textarea class="input" id="stRaw" style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px" placeholder="Une pièce par ligne : référence ; désignation ; quantité ; prix&#10;402064151R ; Disques AV Clio IV ; 2 ; 54,90&#10;Purflux LS933 ; ; 12 ; 6,90&#10;Dictée : « référence 410605536R quantité 3 prix 29 90 »">${esc(st.raw)}</textarea>
     ${st.listening?`<div class="note blue">${ico('mic')}<div>J’écoute… dites « référence …, quantité …, prix … » puis marquez une pause. <span id="micPartial" class="muted"></span></div></div>`:''}
     <div class="row"><button class="btn blue grow" data-act="stock-parse">Analyser ${st.raw.split(/\n/).filter(x=>x.trim()).length||''} ligne${st.raw.split(/\n/).filter(x=>x.trim()).length>1?'s':''}</button><button class="btn ghost" data-act="stock-demo">Exemple</button></div>
     <p class="help">Importez n’importe quel fichier de stock : export Excel de votre logiciel, inventaire PDF d’un fournisseur (même scanné, lu par IA), CSV. Les colonnes référence / désignation / quantité / prix sont reconnues automatiquement, puis chaque référence est rapprochée du catalogue.</p></section>
   ${st.lines.length?`<section class="card pad stack">
-    <div class="row between"><h3>2 · Vérification</h3><div class="row" style="gap:6px"><span class="pill ${reco===sel.length?'ok':'warn'}">${reco}/${st.lines.length} reconnues</span><button class="btn soft sm" data-act="ai-price-stock" ${st.iaBusy?'disabled':''}>${st.iaBusy?'<span class="spin" style="width:14px;height:14px"></span>':ico('bolt')} Prix cassés IA</button></div></div>
+    <div class="row between"><h3>Vérification</h3><div class="row" style="gap:6px"><span class="pill ${reco===sel.length?'ok':'warn'}">${reco}/${st.lines.length} reconnues</span><button class="btn soft sm" data-act="ai-price-stock" ${st.iaBusy?'disabled':''}>${st.iaBusy?'<span class="spin" style="width:14px;height:14px"></span>':ico('bolt')} Prix cassés IA</button></div></div>
     <p class="help">« Prix cassés IA » estime le prix public moyen de chaque référence, le met en prix magasin (barré) et règle la remise à -${S.cassePct} %. Vos prix déjà saisis sont conservés si vous les retapez ensuite.</p>
     <div class="scrollx"><table class="table"><thead><tr><th></th><th>Référence</th><th>Désignation</th><th>Qté</th><th>Prix magasin</th><th>Statut</th></tr></thead><tbody>
     ${st.lines.map((l,i)=>`<tr style="${l.sel?'':'opacity:.45'}"><td><input type="checkbox" data-st="sel" data-i="${i}" ${l.sel?'checked':''}></td><td class="num" style="font-family:ui-monospace,Menlo,monospace;white-space:nowrap">${esc(l.ref)}</td><td><input class="input" style="min-height:36px;padding:6px 8px;min-width:160px" value="${esc(l.titre)}" data-st="titre" data-i="${i}" placeholder="Désignation"></td><td><input class="input num" style="min-height:36px;padding:6px 8px;width:58px" value="${l.qte}" data-st="qte" data-i="${i}" inputmode="numeric"></td><td><input class="input num" style="min-height:36px;padding:6px 8px;width:80px" value="${l.prix}" data-st="prix" data-i="${i}" inputmode="decimal" placeholder="€">${l.ia?`<div class="xs muted" title="achat pro estimé">IA${l.ia.achat?' · achat ~'+eur(l.ia.achat):''}</div>`:l.achat?`<div class="xs muted">PA ${eur(l.achat)}</div>`:''}</td><td>${l.lk?`<span class="pill ok" style="padding:2px 8px">${ico('check')} ${l.lk.vehicles.length} véh.</span>`:`<span class="pill warn" style="padding:2px 8px">à vérifier</span>`}</td></tr>`).join('')}
     </tbody></table></div></section>
-  <section class="card pad stack"><h3>3 · Conditions de vente</h3>
+  <section class="card pad stack"><h3>Conditions de vente</h3>
     <div class="field"><label for="stMotif">Pourquoi ces pièces sont en vente</label><select class="input" id="stMotif">${Object.entries(MOTIFS).map(([k,l])=>`<option value="${k}" ${st.motif===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>État des pièces</label><div class="seg">${Object.entries(ETATS).map(([k,l])=>`<button type="button" class="${st.etat===k?'on':''}" data-act="st-etat" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="field"><label for="stRemise">Remise sur les prix saisis (le prix magasin reste affiché barré)</label><div class="row"><input class="input num" id="stRemise" type="range" min="0" max="60" step="5" value="${st.remise}" style="padding:0;min-height:0;height:30px"><b class="num" style="width:52px;text-align:right">-${st.remise} %</b></div></div>
@@ -1375,8 +1411,7 @@ function viewStock(){
     <div class="kv"><div><span>Annonces à publier</span><b>${sel.length}</b></div><div><span>Pièces (quantités)</span><b class="num">${sel.reduce((s,l)=>s+l.qte,0)}</b></div><div><span>Valeur mise en vente</span><b class="num">${eur(val)}</b></div><div><span>Vous recevez net</span><b class="num" style="color:var(--ok)">${eur(val-commOf(val,c.type))} · ${commTxt(c.type).split(' pendant')[0]}</b></div></div>
     <button class="btn primary block" data-act="stock-publish" ${st.busy||!sel.length?'disabled':''}>${st.busy?`<span class="spin"></span> Publication ${st.done}/${sel.length}…`:`${ico('plus')} Publier ${sel.length} annonce${sel.length>1?'s':''}`}</button>
     ${sel.length<st.lines.length?`<p class="help">${st.lines.length-sel.length} ligne${st.lines.length-sel.length>1?'s':''} ignorée${st.lines.length-sel.length>1?'s':''} (décochée${st.lines.length-sel.length>1?'s':''} ou sans prix).</p>`:''}</section>`:''}
-  <div class="section-h"><h2>Stock en ligne</h2><span class="xs muted">${pub.length} référence${pub.length>1?'s':''} · ${pub.reduce((s,a)=>s+(a.qte||0),0)} pièces · ${eur(pub.reduce((s,a)=>s+(a.qte||0)*a.prix,0))}</span></div>
-  ${pub.length?`<section class="card">${pub.map(a=>`<div class="li" style="align-items:center"><button class="ph" data-act="open" data-id="${a.id}">${photoOrArt(a)}</button><div class="grow"><div style="font-weight:600;line-height:1.3">${esc(a.titre)}</div><div class="xs muted num">${esc((a.refs||[])[0]||'')} · ${a.qte} en stock · ${eur(a.prix)}${a.verifie===false?' · <span style="color:var(--warn)">compat. à vérifier</span>':''}</div></div><button class="icon-btn" data-act="stock-retire" data-id="${a.id}" aria-label="Retirer">${ico('x')}</button></div>`).join('')}</section>`:`<div class="card empty">${ico('store')}<h3>Aucune pièce de stock en ligne</h3><p class="muted small">Collez votre inventaire ci-dessus, ou dictez-le en vous baladant dans le magasin.</p></div>`}
+  ${stockOnlineHtml()}
   <div class="foot">${slog('repart')}</div>
   <div class="note blue">${ico('store')}<div><b>Distributeurs, grossistes, fournisseurs :</b> envoyez-nous votre liste de stock mort (Excel ou PDF), nous la mettons en ligne pour vous et vous ne payez que la commission à la vente.</div></div>
   <div class="note grey">${ico('info')}<div>Magasins Autodecision : en production, le stock dormant remonte automatiquement depuis le logiciel (référence, quantité, prix d’achat), sans ressaisie.</div></div></div>`;
@@ -1856,7 +1891,7 @@ function openFilters(){ const act=activeAnnonces(); const marques=[...new Set(ac
 
 /* ---- panier ---- */
 function cartSave(){ try{ localStorage.setItem('rp2_cart',JSON.stringify(S.cart)); }catch{} }
-function cartAdd(aid,q=1){ const a=S.annonces.find(x=>x.id===aid); if(!a) return; const it=S.cart.find(x=>x.aid===aid); const max=a.qte||1; if(it) it.qte=Math.min(max,it.qte+q); else S.cart.push({aid,qte:Math.min(max,q)}); cartSave(); render(); toast('Ajouté au panier'); }
+function cartAdd(aid,q=1){ const a=S.annonces.find(x=>x.id===aid); if(!a) return; q=Math.max(q,+a.minQte||1); const it=S.cart.find(x=>x.aid===aid); const max=a.qte||1; if(it) it.qte=Math.min(max,it.qte+q); else S.cart.push({aid,qte:Math.min(max,q)}); cartSave(); render(); toast('Ajouté au panier'); }
 function cartItems(){ return S.cart.map(it=>({...it,a:S.annonces.find(x=>x.id===it.aid)})).filter(x=>x.a&&x.a.status==='active'&&!isExpired(x.a)); }
 function openCart(){
   const items=cartItems(); if(!items.length){ setSheet(`<div class="sheet-title"><h2>Panier</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div class="empty">${ico('box')}<h3>Panier vide</h3><p class="muted small">Ajoutez plusieurs pièces d’un même vendeur : un seul envoi, une seule protection.</p></div>`); return; }
@@ -1877,27 +1912,27 @@ function openOffer(aid){ const a=S.annonces.find(x=>x.id===aid); if(!a) return; 
     <button class="btn primary block" data-act="offer-send" data-id="${a.id}">Envoyer l’offre</button>`); }
 async function sendOffer(aid){ const a=S.annonces.find(x=>x.id===aid); if(!a) return; const p=parseFloat(String($('#ofPrix')?.value||'').replace(',','.')); if(!(p>=r2(a.prix*0.6))){ toast(`Offre minimum : ${eur(r2(a.prix*0.6))}`); return; } if(p>=a.prix){ toast('Au prix affiché, achetez directement.'); return; }
   const o={id:uid('o'),aid,titre:a.titre,buyerId:S.me,buyerNom:myCompte().nom,sellerId:a.sellerId,prixInitial:a.prix,prix:r2(p),msg:($('#ofMsg')?.value||'').trim(),status:'en_attente',createdAt:Date.now(),expireAt:Date.now()+2*DAY};
-  try{ await dbSet('offres',o.id,o); mailLog('offre',a.sellerId,{prix:p,titre:a.titre}); closeSheet(); toast('Offre envoyée au vendeur'); }catch(e){ toast(writeErr(e)); } }
+  try{ await dbSet('offres',o.id,o); mailLog('offre',a.sellerId,{prix:p,titre:a.titre}); notify('offre',o.id); closeSheet(); toast('Offre envoyée au vendeur'); }catch(e){ toast(writeErr(e)); } }
 function openOfferSeller(oid){ const o=S.offres.find(x=>x.id===oid); if(!o) return; const a=S.annonces.find(x=>x.id===o.aid); const br=buyerRating(o.buyerId);
   setSheet(`<div class="sheet-title"><div><h2>Offre reçue</h2><div class="small muted">${esc(o.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="card pad stack" style="gap:6px"><div class="row between"><span class="muted">Prix affiché</span><b class="num">${eur(o.prixInitial)}</b></div><div class="row between"><span class="muted">Offre de ${esc(o.buyerNom||'un acheteur')}${br.n?' · '+starsHtml(br.avg,br.n):''}</span><b class="num" style="font-size:22px;font-family:var(--display)">${eur(o.prix)}</b></div>${o.msg?`<p class="small">« ${esc(o.msg)} »</p>`:''}${o.status!=='en_attente'?`<span class="pill ${o.status==='acceptee'?'ok':o.status==='refusee'?'bad':'warn'}">${o.status==='acceptee'?'Acceptée':o.status==='refusee'?'Refusée':'Contre-proposition '+eur(o.contre)}</span>`:''}</div>
     ${o.status==='en_attente'?`<div class="row"><button class="btn danger grow" data-act="offer-set" data-id="${o.id}" data-v="refusee">Refuser</button><button class="btn okb grow" data-act="offer-set" data-id="${o.id}" data-v="acceptee">Accepter ${eur(o.prix)}</button></div>
     <div class="row"><input class="input grow num" id="ofContre" inputmode="decimal" placeholder="Contre-proposer, ex. ${String(r2((o.prix+o.prixInitial)/2)).replace('.',',')}"><button class="btn ghost" data-act="offer-contre" data-id="${o.id}">Proposer</button></div>`:''}
     ${a&&a.status!=='active'?`<p class="help">L’annonce n’est plus en ligne.</p>`:''}`); }
-async function offerSet(oid,status,extra={}){ try{ await dbUpdate('offres',oid,{status,...extra,updatedAt:Date.now()}); if(status==='acceptee'){ const o=S.offres.find(x=>x.id===oid); if(o) mailLog('offre_ok',o.buyerId,{prix:o.prix,titre:o.titre}); } closeSheet(); toast(status==='acceptee'?'Offre acceptée : l’acheteur est prévenu':status==='refusee'?'Offre refusée':'Contre-proposition envoyée'); }catch(e){ toast(writeErr(e)); } }
+async function offerSet(oid,status,extra={}){ try{ await dbUpdate('offres',oid,{status,...extra,updatedAt:Date.now()}); notify('offre_reponse',oid); if(status==='acceptee'){ const o=S.offres.find(x=>x.id===oid); if(o) mailLog('offre_ok',o.buyerId,{prix:o.prix,titre:o.titre}); } closeSheet(); toast(status==='acceptee'?'Offre acceptée : l’acheteur est prévenu':status==='refusee'?'Offre refusée':'Contre-proposition envoyée'); }catch(e){ toast(writeErr(e)); } }
 function myOfferOn(aid){ return S.offres.filter(o=>o.aid===aid&&o.buyerId===S.me).sort((a,b)=>b.createdAt-a.createdAt)[0]||null; }
 
 /* ---- annulation / retour ---- */
-async function cancelOrder(c,by){ try{ await dbUpdate('commandes',c.id,{status:'annulee',annulePar:by,updatedAt:Date.now()}); mailLog('annule',c.buyerId,{no:invoiceNo(c),total:c.total}); for(const it of (c.items&&c.items.length?c.items:[{aid:c.aid,qte:1}])){ const a=S.annonces.find(x=>x.id===it.aid); if(a) await dbUpdate('annonces',a.id,{qte:(a.qte||0)+(it.qte||1),status:'active'}).catch(()=>{}); } toast(by==='auto'?'Commande annulée automatiquement (non expédiée sous 5 jours), acheteur remboursé':'Commande annulée, acheteur remboursé'); }catch(e){ toast(writeErr(e)); } }
-async function housekeeping(){ if(S.hkDone||!S.loaded||!S.me) return; S.hkDone=true; const late=S.commandes.filter(c=>c.status==='payee'&&c.mode!=='retrait'&&Date.now()-c.createdAt>5*DAY&&(c.buyerId===S.me||c.sellerId===S.me||isAdmin())); for(const c of late.slice(0,5)) await cancelOrder(c,'auto'); }
+async function cancelOrder(c,by){ if(S.mode==='db'){ if(isAdmin()){ try{ await refundOrder(c.id,'Annulation de la commande',true); toast('Commande annulée et acheteur remboursé'); }catch(e){ toast(e.message||writeErr(e)); } } else toast('Pour annuler une commande payée, écrivez au vendeur ou signalez un problème : Repieces rembourse sous 48 h.'); return; } try{ await dbUpdate('commandes',c.id,{status:'annulee',annulePar:by,updatedAt:Date.now()}); mailLog('annule',c.buyerId,{no:invoiceNo(c),total:c.total}); for(const it of (c.items&&c.items.length?c.items:[{aid:c.aid,qte:1}])){ const a=S.annonces.find(x=>x.id===it.aid); if(a) await dbUpdate('annonces',a.id,{qte:(a.qte||0)+(it.qte||1),status:'active'}).catch(()=>{}); } toast(by==='auto'?'Commande annulée automatiquement (non expédiée sous 5 jours), acheteur remboursé':'Commande annulée, acheteur remboursé'); }catch(e){ toast(writeErr(e)); } }
+async function housekeeping(){ if(S.mode==='db'||S.hkDone||!S.loaded||!S.me) return; S.hkDone=true; const late=S.commandes.filter(c=>c.status==='payee'&&c.mode!=='retrait'&&Date.now()-c.createdAt>5*DAY&&(c.buyerId===S.me||c.sellerId===S.me||isAdmin())); for(const c of late.slice(0,5)) await cancelOrder(c,'auto'); }
 const canReturn=c=>c.status==='terminee'&&c.buyerId===S.me&&sellerPro({sellerId:c.sellerId,vendeur:c.vendeur})&&(myCompte()||{}).type==='particulier'&&Date.now()-(c.updatedAt||c.createdAt)<14*DAY;
 function openRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return; if(!canReturn(c)){ toast('Rétractation impossible sur cette commande.'); return; }
   setSheet(`<div class="sheet-title"><div><h2>Retourner la pièce</h2><div class="small muted">Droit de rétractation 14 jours · vendeur professionnel</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="note">${ico('shield')}<div>Pièce neuve, non montée, dans son emballage d’origine. Les frais de retour (${eur(shipPrice(c.taille,'relay'))}) sont déduits du remboursement, sauf si la pièce n’est pas conforme : utilisez alors « Signaler un problème ».</div></div>
     <div class="field"><label for="rtMotif">Motif</label><select class="input" id="rtMotif"><option>Je n’en ai plus besoin</option><option>Commandée en double</option><option>Changement d’avis</option><option>Autre</option></select></div>
     <button class="btn primary block" data-act="retour-send" data-id="${c.id}">Générer l’étiquette de retour</button>`); }
-async function sendRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!canReturn(c)) return; const tracking='RR'+String(Math.floor(1e9+Math.random()*9e9)); const frais=shipPrice(c.taille,'relay'); try{ await dbUpdate('commandes',c.id,{status:'retour',retour:{motif:$('#rtMotif')?.value||'',tracking,frais,createdAt:Date.now()},updatedAt:Date.now()}); mailLog('retour',c.buyerId,{no:invoiceNo(c)}); closeSheet(); toast('Étiquette de retour générée : déposez le colis sous 7 jours'); }catch(e){ toast(writeErr(e)); } }
-function openReturnLabel(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!c.retour) return; const sh=SHIP_L[c.taille||'M'];
+async function sendRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!canReturn(c)) return; const tracking='RR'+String(Math.floor(1e9+Math.random()*9e9)); const frais=shipPrice(c.taille,'relay'); try{ await dbUpdate('commandes',c.id,{status:'retour',retour:{motif:$('#rtMotif')?.value||'',tracking,frais,createdAt:Date.now()},updatedAt:Date.now()}); mailLog('retour',c.buyerId,{no:invoiceNo(c)}); notify('retour',c.id); closeSheet(); toast(S.mode==='db'?'Retour enregistré : Repieces vous envoie l’étiquette par e-mail sous 24 h ouvrées':'Étiquette de retour générée : déposez le colis sous 7 jours'); }catch(e){ toast(writeErr(e)); } }
+function openReturnLabel(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!c.retour) return; if(S.mode==='db'){ toast('Votre étiquette de retour vous est envoyée par e-mail par Repieces.'); return; } const sh=SHIP_L[c.taille||'M'];
   setSheet(`<div class="sheet-title"><h2>Étiquette de retour</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="label"><div class="hd"><b>Mondial Relay · RETOUR</b><span style="font-size:12px">Rétractation 14 j</span></div><div class="cols"><div><b>Expéditeur</b>${esc(c.acheteurNom||'Client Repieces')}<br>via Repieces</div><div><b>Destinataire</b>${esc(c.vendeur.nom)}<br>${esc(c.vendeur.cp)} ${esc(c.vendeur.ville)}</div></div>${barcode(c.retour.tracking)}<div class="track">${esc(c.retour.tracking)}</div><div class="foot" style="display:flex;padding:8px 0 0"><span>${sh.l}</span><span>Repieces · ${SLOGANS.repart}</span><span>Cmd ${esc(c.id.slice(1,9).toUpperCase())}</span></div></div>
     <button class="btn ghost block" data-act="copy" data-text="${esc(c.retour.tracking)}">${ico('copy')} Copier le n° de suivi</button>`); }
@@ -1915,7 +1950,7 @@ const reportsFor=aid=>S.signalements.filter(s=>s.aid===aid&&s.status==='ouvert')
 function buyerRating(bid){ const l=S.avis.filter(a=>a.type==='acheteur'&&a.buyerId===bid); if(!l.length) return {n:0,avg:0}; return {n:l.length,avg:Math.round(l.reduce((s,a)=>s+a.note,0)/l.length*10)/10}; }
 
 /* ---- vues ---- */
-async function countView(a){ if(!a||a.sellerId===S.me||S.viewed.has(a.id)) return; S.viewed.add(a.id); try{ await dbUpdate('annonces',a.id,{vues:(a.vues||0)+1}); }catch{} }
+async function countView(a){ if(!a||a.sellerId===S.me||S.viewed.has(a.id)) return; S.viewed.add(a.id); try{ if(S.mode==='db'){ await sb.rpc('annonce_vue',{p_id:a.id}); a.vues=(a.vues||0)+1; } else await dbUpdate('annonces',a.id,{vues:(a.vues||0)+1}); }catch{} }
 
 /* ---- parrainage ---- */
 const refCode=id=>'RP-'+(hashId(String(id)).replace(/\W/g,'').slice(-6).toUpperCase());
@@ -1938,7 +1973,7 @@ function openDemande(vk,pk){ if(!isLogged()){ requireAccount(()=>openDemande(vk,
     <button class="btn primary block" data-act="demande-send" data-vk="${esc(v?(v.key||vk||''):'')}" data-pk="${esc(pk||'')}">Diffuser ma demande</button>
     <p class="help">Les pros répondent par message ou publient la pièce : vous êtes prévenu dans Activité. Gratuit.</p>`); }
 async function sendDemande(vk,pk){ const plaque=($('#dmPlaque')?.value||'').trim(), label=($('#dmLabel')?.value||'').trim(), texte=($('#dmTexte')?.value||'').trim(); if(!label){ toast('Indiquez la pièce recherchée.'); return; } const v=findVehicle(plaque); const d={id:uid('d'),userId:S.me,nom:myCompte().nom,vk:v?v.key:(vk||''),pk:pk||'',veh:v?vehLabel(v)+' '+v.annee:'',plaque:fmtPlate(plaque),label,texte,status:'ouverte',createdAt:Date.now()};
-  try{ await dbSet('demandes',d.id,d); mailLog('demande','pros@repieces.fr',{label}); if(v&&pk){ await dbSet('alertes',uid('al'),{id:uid('al'),vk:v.key,pk,userId:S.me,label,createdAt:Date.now()}).catch(()=>{}); } closeSheet(); toast('Demande diffusée aux pros'); }catch(e){ toast(writeErr(e)); } }
+  try{ await dbSet('demandes',d.id,d); mailLog('demande','pros@repieces.fr',{label}); notify('demande',d.id); if(v&&pk){ await dbSet('alertes',uid('al'),{id:uid('al'),vk:v.key,pk,userId:S.me,label,createdAt:Date.now()}).catch(()=>{}); } closeSheet(); toast('Demande diffusée aux pros'); }catch(e){ toast(writeErr(e)); } }
 function demandesHtml(forPro){ const list=S.demandes.filter(d=>d.status==='ouverte').sort((a,b)=>b.createdAt-a.createdAt); if(!list.length) return `<div class="card empty">${ico('bell')}<h3>Aucune demande ouverte</h3><p class="muted small">Les demandes « Je cherche » des acheteurs apparaîtront ici.</p></div>`;
   return `<section class="card">${list.map(d=>{ const mine=d.userId===S.me; const v=VEHICLES[d.vk]; const p=v&&d.pk?v.parts[d.pk]:null; return `<div class="li" style="flex-direction:column;gap:6px"><div class="row" style="width:100%"><div class="grow"><b>${esc(d.label)}</b><div class="xs muted">${esc(d.veh||d.plaque||'véhicule non précisé')}${p&&p.oem[0]?' · OEM '+esc(p.oem[0]):''} · ${timeAgo(d.createdAt)} · ${esc(d.nom||'')}</div>${d.texte?`<div class="small" style="margin-top:3px">« ${esc(d.texte)} »</div>`:''}</div></div>
     <div class="row wrap" style="gap:6px;width:100%">${mine?`<button class="btn ghost sm" data-act="demande-close" data-id="${d.id}">J’ai trouvé, clôturer</button>`:`<button class="btn ghost sm" data-act="msg-open" data-thread="d:${d.id}:${esc(S.me||'')}" data-aid="${esc(d.id)}" data-other="${esc(d.userId)}">${ico('chat')} Répondre</button>${forPro?`<button class="btn soft sm" data-act="demande-sell" data-vk="${esc(d.vk)}" data-pk="${esc(d.pk)}" data-label="${esc(d.label)}">Je l’ai : publier</button>`:''}`}</div></div>`; }).join('')}</section>`; }
@@ -2172,10 +2207,10 @@ const ACT = {
   'payout-retry':async el=>{ el.disabled=true; try{ const o=await releaseOrder(el.dataset.id,null,'payout'); toast(o.payoutPending?('Toujours en attente : '+(o.payoutError||'')):'Virement envoyé au vendeur'); }catch(e){ toast(e.message); } el.disabled=false; },
   'cmd-tab':el=>{ S.cmdTab=el.dataset.tab; render(); },
   'label':el=>openLabel(el.dataset.id),
-  'ship':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(c.mode==='retrait'&&S.mode==='db'){ toast('Saisissez le code de retrait présenté par l’acheteur pour clôturer.'); return; } if(c.mode==='retrait'){ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.prix)} libérés`); } else { await dbUpdate('commandes',c.id,{status:'expediee',expedieAt:Date.now(),updatedAt:Date.now()}); mailLog('expedie',c.buyerId,{tracking:c.tracking}); toast('Colis marqué expédié, acheteur prévenu'); } closeSheet(); }catch(e){ toast(writeErr(e)); } },
+  'ship':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(c.mode==='retrait'&&S.mode==='db'){ toast('Saisissez le code de retrait présenté par l’acheteur pour clôturer.'); return; } if(c.mode==='retrait'){ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.prix)} libérés`); } else { await dbUpdate('commandes',c.id,{status:'expediee',expedieAt:Date.now(),updatedAt:Date.now()}); mailLog('expedie',c.buyerId,{tracking:c.tracking}); notify('expedie',c.id); toast('Colis marqué expédié, acheteur prévenu'); } closeSheet(); }catch(e){ toast(writeErr(e)); } },
   'receive':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(S.mode==='db'){ const o=await releaseOrder(c.id); toast(o.payoutPending?`Merci ! ${eur(c.net!=null?c.net:c.prix)} seront versés au vendeur dès l’activation de ses virements.`:`Merci ! ${eur(c.net!=null?c.net:c.prix)} versés au vendeur.`); return; } await dbUpdate('commandes',c.id,{status:'terminee',termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Merci ! ${eur(c.prix)} versés au vendeur.`); }catch(e){ toast(writeErr(e)); } },
   'litige':el=>openLitige(el.dataset.id),
-  'litige-send':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); const motif=($('#litMotif')?.value||'').trim(); if(!c) return; if(motif.length<10){ toast('Décrivez le problème en quelques mots.'); return; } const id=uid('l'); try{ await dbSet('litiges',id,{id,orderId:c.id,buyerId:S.me,sellerId:c.sellerId,motif,status:'ouvert',createdAt:Date.now()}); await dbUpdate('commandes',c.id,{status:'litige',updatedAt:Date.now()}); closeSheet(); toast('Litige ouvert, fonds bloqués. Réponse sous 48 h.'); }catch(e){ toast(writeErr(e)); } },
+  'litige-send':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); const motif=($('#litMotif')?.value||'').trim(); if(!c) return; if(motif.length<10){ toast('Décrivez le problème en quelques mots.'); return; } const id=uid('l'); try{ await dbSet('litiges',id,{id,orderId:c.id,buyerId:S.me,sellerId:c.sellerId,motif,status:'ouvert',createdAt:Date.now()}); await dbUpdate('commandes',c.id,{status:'litige',updatedAt:Date.now()}); notify('litige',c.id); closeSheet(); toast('Litige ouvert, fonds bloqués. Réponse sous 48 h.'); }catch(e){ toast(writeErr(e)); } },
   'litige-resolve':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); try{ if(S.mode==='db'){ if(el.dataset.v==='rembourser') await refundOrder(c.id,'Litige tranché en faveur de l’acheteur',false); else await releaseOrder(c.id); } else await dbUpdate('commandes',c.id,{status:el.dataset.v==='rembourser'?'remboursee':'terminee',updatedAt:Date.now()}); if(l) await dbUpdate('litiges',l.id,{status:'resolu',decision:el.dataset.v,resolvedAt:Date.now()}); toast(el.dataset.v==='rembourser'?'Acheteur remboursé':'Fonds libérés au vendeur'); }catch(e){ toast(writeErr(e)); } },
   'copy':async el=>{ try{ await navigator.clipboard.writeText(el.dataset.text); toast('Copié'); }catch{ toast(el.dataset.text); } },
   'delete-annonce':async el=>{ const id=el.dataset.id; if(!S.annonces.find(x=>x.id===id)) return; if(!el.dataset.sure){ el.dataset.sure='1'; el.classList.add('danger'); toast('Appuyez encore pour confirmer la suppression'); setTimeout(()=>{ delete el.dataset.sure; },3000); return; } try{ await dbDelete('annonces',id); closeSheet(); toast('Annonce supprimée'); }catch(e){ toast(writeErr(e)); } },
@@ -2230,7 +2265,7 @@ const ACT = {
   'aide-open':el=>{ S.aideOpen=S.aideOpen===+el.dataset.i?-1:+el.dataset.i; render(); },
   'cart-add':el=>cartAdd(el.dataset.id,1),
   'cart-open':()=>openCart(),
-  'cart-qte':el=>{ const it=S.cart.find(x=>x.aid===el.dataset.id); const a=S.annonces.find(x=>x.id===el.dataset.id); if(!it) return; it.qte+= +el.dataset.d; if(it.qte<=0) S.cart=S.cart.filter(x=>x!==it); else if(a) it.qte=Math.min(a.qte||1,it.qte); cartSave(); openCart(); render(); },
+  'cart-qte':el=>{ const it=S.cart.find(x=>x.aid===el.dataset.id); const a=S.annonces.find(x=>x.id===el.dataset.id); if(!it) return; it.qte+= +el.dataset.d; if(it.qte<=0||(a&&it.qte<(+a.minQte||1))) S.cart=S.cart.filter(x=>x!==it); else if(a) it.qte=Math.min(a.qte||1,it.qte); cartSave(); openCart(); render(); },
   'cart-checkout':el=>{ const its=cartItems().filter(x=>x.a.sellerId===el.dataset.sid); if(!its.length) return; startCheckout(its[0].aid,{items:its.map(x=>({aid:x.aid,qte:x.qte}))}); },
   'offer-open':el=>openOffer(el.dataset.id),
   'offer-send':el=>sendOffer(el.dataset.id),
@@ -2339,6 +2374,301 @@ document.addEventListener('change',e=>{ const t=e.target; if(t.id==='sort'){ S.s
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); if(f.dataset.form==='plate'){ S.plate=$('#plateIn').value; findPlate(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='lgEmail'||e.target.id==='lgPwd')) ACT['login-do'](); if(e.key==='Enter'&&(e.target.id==='suPwd2')) ACT['signup-do'](); if(e.key==='Enter'&&e.target.id==='msgText'){ e.preventDefault(); sendMessage(); } if(e.key==='Enter'&&e.target.id==='chatText'){ e.preventDefault(); chatSend(); } });
 boot().then(()=>{ if(typeof window.claude==='object'&&window.claude&&typeof window.claude.use==='function'){ window.claude.use('dictation').then(d=>{ S.dict=d||null; if(S.route==='stock') render(); }).catch(()=>{ S.dict=null; }); window.claude.use('downloads').then(d=>{ S.dl=d||null; }).catch(()=>{ S.dl=null; }); window.claude.use('sample').then(async s=>{ S.sample=s||null; if(s){ try{ const lim=await s.limits(); S.sampleImg=!!(lim&&lim.images); }catch{ S.sampleImg=false; } } if(['vendre','stock'].includes(S.route)) render(); }).catch(()=>{ S.sample=null; }); } else { S.dict=null; S.sample=S.mode==='db'?serverSample():null; S.sampleImg=!!S.sample; if(S.sample&&['vendre','stock'].includes(S.route)) render(); } });
+/* ---------- IMPORT PRO : fichier Excel / CSV ou copier-coller → colonnes → vérification → publication ---------- */
+const IMP_FIELDS=[
+  {k:'marque',l:'Marque',req:true,syn:['marque','brand','fabricant','equipementier','manufacturer','constructeur','mrq']},
+  {k:'ref',l:'Référence',req:true,syn:['reference','ref','refference','code article','code produit','article','part number','partnumber','pn','sku','ref fabricant','ref fournisseur','numero','code']},
+  {k:'qty',l:'Quantité',req:true,syn:['quantite','qte','qty','quantity','stock','dispo','disponible','qt','nb','nombre']},
+  {k:'price',l:'Prix de vente TTC',req:true,syn:['prix vente','prix de vente','pv','pv ttc','prix ttc','prix','tarif','price','prix net','prix unitaire','pu']},
+  {k:'designation',l:'Désignation',syn:['designation','libelle','description','nom','produit','intitule','article libelle']},
+  {k:'public_price',l:'Prix public (barré)',syn:['prix public','ppc','pvc','prix catalogue','prix conseille','pvp','prix public ttc','tarif public']},
+  {k:'ean',l:'EAN / code-barres',syn:['ean','ean13','gtin','code barre','code barres','codebarre','upc']},
+  {k:'achat',l:'Prix d’achat (privé, contrôle de marge)',syn:['prix achat','prix d achat','pa','pa ht','cout','cump','prix revient']}
+];
+const IMP_CHUNK=500;
+const normH=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const impBrandKey=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+const impRefKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function impNum(v){ let s=String(v==null?'':v).replace(/[€\s  ]/g,'').replace(/(HT|TTC)$/i,''); if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s=s.replace(/,/g,''); else s=s.replace(',','.'); return s===''?NaN:Number(s); }
+
+/* lecture CSV / texte collé (guillemets, séparateur détecté) */
+function impParseDelimited(text){
+  text=String(text||'').replace(/^﻿/,'').replace(/\r\n?/g,'\n');
+  const first=text.split('\n').slice(0,20).join('\n');
+  const cnt=c=>(first.match(new RegExp(c==='|'?'\\|':c,'g'))||[]).length;
+  const d=cnt('\t')?'\t':(cnt(';')>=cnt(',')&&cnt(';')?';':(cnt(',')?',':(cnt('|')?'|':'\t')));
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=ch; continue; }
+    if(ch==='"'&&f==='') { q=true; continue; }
+    if(ch===d){ row.push(f); f=''; continue; }
+    if(ch==='\n'){ row.push(f); rows.push(row); row=[]; f=''; continue; }
+    f+=ch; }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(c=>c!==''));
+}
+async function impReadFile(file){
+  const name=file.name||'fichier', ext=(name.split('.').pop()||'').toLowerCase();
+  if(file.size>25*1024*1024) throw new Error('Fichier trop lourd (25 Mo maximum).');
+  if(['xlsx','xls','xlsm','ods'].includes(ext)){
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellText:true,cellDates:false});
+    let best=null; for(const sn of wb.SheetNames){ const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:'',blankrows:false}).map(r=>r.map(c=>String(c==null?'':c).trim())).filter(r=>r.some(c=>c)); if(!best||rows.length>best.rows.length) best={rows,sheet:sn}; }
+    return best?best.rows:[];
+  }
+  if(['csv','txt','tsv','tab'].includes(ext)||/text/.test(file.type)){
+    const buf=await file.arrayBuffer(); let t=new TextDecoder('utf-8').decode(buf); if((t.match(/�/g)||[]).length>3) t=new TextDecoder('windows-1252').decode(buf);
+    return impParseDelimited(t);
+  }
+  throw new Error('Format non pris en charge : utilisez .xlsx, .xls, .ods, .csv ou .txt (PDF : utilisez « Saisie libre »).');
+}
+function impHeaderRow(rows){
+  let best=-1, score=0;
+  for(let i=0;i<Math.min(15,rows.length);i++){ const hs=rows[i].map(normH); let s=0; for(const f of IMP_FIELDS) if(hs.some(h=>h&&f.syn.some(x=>h===x||h.startsWith(x+' ')||h.endsWith(' '+x)))) s++; if(s>score){ score=s; best=i; } }
+  return score>=2?best:-1;
+}
+function impGuessMap(headers,sample){
+  const hs=headers.map(normH), map={}, used=new Set();
+  const order=['public_price','achat','ean','designation','marque','qty','ref','price'];
+  for(const k of order){ const f=IMP_FIELDS.find(x=>x.k===k);
+    let j=hs.findIndex((h,i)=>!used.has(i)&&h&&f.syn.includes(h)); if(j<0) j=hs.findIndex((h,i)=>!used.has(i)&&h&&f.syn.some(x=>h.startsWith(x+' ')||h.endsWith(' '+x)||(x.length>3&&h.includes(x))));
+    if(j>=0){ map[k]=j; used.add(j); } }
+  // sans en-têtes reconnus : on devine d'après le contenu des colonnes
+  const col=i=>sample.map(r=>r[i]||'').filter(Boolean);
+  for(let i=0;i<headers.length;i++){ if(used.has(i)) continue; const v=col(i); if(!v.length) continue;
+    const all=re=>v.every(x=>re.test(x));
+    if(map.ean==null&&all(/^\d{12,14}$/)){ map.ean=i; used.add(i); }
+    else if(map.qty==null&&all(/^\d{1,5}$/)){ map.qty=i; used.add(i); }
+    else if(map.price==null&&all(/^\d+([.,]\d{1,2})?\s*€?$/)){ map.price=i; used.add(i); }
+    else if(map.ref==null&&all(/^[A-Z0-9][A-Z0-9 .\-\/]{2,}$/i)&&v.some(x=>/\d/.test(x))){ map.ref=i; used.add(i); }
+    else if(map.designation==null&&v.some(x=>x.length>12&&/\s/.test(x))){ map.designation=i; used.add(i); } }
+  return map;
+}
+function impSig(headers){ return headers.map(normH).join('|'); }
+function impSavedMaps(){ try{ return JSON.parse(localStorage.getItem('rp2_impmaps')||'{}')||{}; }catch{ return {}; } }
+function impSaveMap(headers,map){ try{ const m=impSavedMaps(); m[impSig(headers)]=map; localStorage.setItem('rp2_impmaps',JSON.stringify(m)); }catch{} }
+
+function impStart(rows,fileName){
+  if(!rows.length){ toast('Aucune donnée trouvée.'); return; }
+  const h=impHeaderRow(rows); const width=Math.max(...rows.slice(0,50).map(r=>r.length));
+  const headers=h>=0?rows[h].map((x,i)=>x||`Colonne ${String.fromCharCode(65+i)}`):[...Array(width)].map((_,i)=>`Colonne ${String.fromCharCode(65+(i%26))}${i>=26?Math.floor(i/26):''}`);
+  const body=rows.slice(h+1);
+  const saved=impSavedMaps()[impSig(headers)];
+  S.imp={step:'map',fileName:fileName||'Copier-coller',headers,body,map:saved?{...saved}:impGuessMap(headers,body.slice(0,30)),fromSaved:!!saved,
+    defaults:{marque:'',etat:'neuf-emballe',visibilite:'public',remise:0,retrait:true,motif:'stock-dormant'},mode:'set',lines:[],filter:'all',edits:{}};
+  go('import');
+}
+function impBuild(){
+  const im=S.imp, m=im.map, d=im.defaults; const mine=new Map();
+  for(const a of S.annonces) if(a.sellerId===S.me) mine.set(impBrandKey(a.marque)+'|'+impRefKey((a.refs||[])[0]),a);
+  const seen=new Map(); const lines=[];
+  im.body.forEach((r,i)=>{ const e=im.edits[i]||{}; const g=k=>e[k]!=null?e[k]:(m[k]!=null?String(r[m[k]]??'').trim():'');
+    const L={i,line:i+1,marque:g('marque')||d.marque,ref:g('ref'),qty:g('qty'),price:g('price'),designation:g('designation'),public_price:g('public_price'),ean:g('ean'),achat:g('achat'),err:'',warn:[]};
+    if(!L.ref&&!L.marque&&!L.qty&&!L.price) return; // ligne vide
+    const q=impNum(L.qty), p=impNum(L.price), pub=impNum(L.public_price), pa=impNum(L.achat);
+    if(!impRefKey(L.ref)) L.err='Référence manquante';
+    else if(!impBrandKey(L.marque)) L.err='Marque manquante';
+    else if(!Number.isFinite(q)||q<0||Math.floor(q)!==q) L.err='Quantité invalide';
+    else if(q>100000) L.err='Quantité incohérente';
+    else if(q>0&&!(p>0)) L.err='Prix manquant ou invalide';
+    else if(p>100000) L.err='Prix incohérent';
+    if(!L.err){ if(pub>0&&p>pub) L.warn.push('prix supérieur au prix public'); if(pa>0&&p<pa) L.warn.push('vendu sous le prix d’achat'); if(q>1000) L.warn.push('quantité élevée'); if(!L.designation) L.warn.push('désignation générée automatiquement'); if(/^\d+$/.test(L.ref)&&L.ref.length<4) L.warn.push('référence très courte');
+      const key=impBrandKey(L.marque)+'|'+impRefKey(L.ref); if(seen.has(key)){ L.dup=seen.get(key); } else seen.set(key,L.line);
+      const ex=mine.get(key); L.exists=!!ex; L.status=!ex?'creer':(im.mode==='create'?'ignorer':(q===0?'retirer':'maj')); if(!ex&&q===0) L.status='rien'; }
+    lines.push(L); });
+  im.lines=lines; return lines;
+}
+function impStats(){ const l=S.imp.lines; return {total:l.length,err:l.filter(x=>x.err).length,dup:l.filter(x=>x.dup).length,warn:l.filter(x=>!x.err&&x.warn.length).length,
+  creer:l.filter(x=>!x.err&&!x.dup&&x.status==='creer').length,maj:l.filter(x=>!x.err&&!x.dup&&x.status==='maj').length,retirer:l.filter(x=>!x.err&&!x.dup&&x.status==='retirer').length,ignorer:l.filter(x=>!x.err&&!x.dup&&x.status==='ignorer').length}; }
+
+function viewImport(){
+  if(!isLogged()) return `<div class="stack"><h1>Importer mon stock</h1>${loginCard('Connectez-vous avec votre compte professionnel pour importer votre stock.')}</div>`;
+  const c=myCompte(); if(c.type==='particulier'&&!isAdmin()) return `<div class="stack"><h1>Importer mon stock</h1><div class="note">${ico('store')}<div>L’import en volume est réservé aux professionnels (garage, magasin, distributeur, fournisseur). Passez votre compte en pro depuis <a href="#compte">Mon compte</a>.</div></div></div>`;
+  const im=S.imp;
+  const steps=['Importer','Colonnes','Vérifier','Publier']; const cur={source:0,map:1,check:2,publish:3,done:3}[im?im.step:'source'];
+  const head=`<div class="row"><a class="icon-btn" href="#stock" aria-label="Retour">${ico('back')}</a><div><h1>Importer mon stock</h1><p class="small muted">Des centaines de références en ligne en quelques minutes. Vos pièces dorment ? Faites-les REpartir.</p></div></div>
+    <ol class="imp-steps" aria-label="Étapes">${steps.map((s,i)=>`<li class="${i<cur?'done':i===cur?'on':''}" ${i===cur?'aria-current="step"':''}><span>${i<cur?ico('check'):i+1}</span>${s}</li>`).join('')}</ol>`;
+  if(!im) return `<div class="stack imp-wide">${head}${impSourceHtml()}${impHistoryHtml()}</div>`;
+  if(im.step==='map') return `<div class="stack imp-wide">${head}${impMapHtml()}</div>`;
+  if(im.step==='check'||im.step==='publish') return `<div class="stack imp-wide">${head}${impCheckHtml()}</div>`;
+  return `<div class="stack imp-wide">${head}${impDoneHtml()}${impHistoryHtml()}</div>`;
+}
+function impSourceHtml(){
+  return `<div class="imp-grid">
+    <button class="card pad imp-src" data-act="imp-file"><span class="imp-ic">${ico('box')}</span><b>Importer un fichier</b><span class="small muted">Excel (.xlsx, .xls), LibreOffice (.ods), CSV ou TXT. L’export de votre logiciel convient tel quel.</span></button>
+    <div class="card pad imp-src"><span class="imp-ic">${ico('copy')}</span><b>Coller depuis Excel</b><span class="small muted">Sélectionnez vos lignes dans Excel (avec la ligne de titres), copiez, collez ici.</span>
+      <textarea class="input" id="impPaste" rows="5" placeholder="Marque&#9;Référence&#9;Quantité&#9;Prix&#10;Bosch&#9;0 986 479 R56&#9;2&#9;54,90" style="font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+      <button class="btn primary" data-act="imp-paste">Analyser le tableau</button></div>
+    <a class="card pad imp-src" href="#vendre"><span class="imp-ic">${ico('scan')}</span><b>Ajouter une pièce</b><span class="small muted">Photo de la boîte ou scan du code-barres : marque et référence sont lues, vous confirmez avant de publier.</span></a></div>
+    <div class="note grey">${ico('info')}<div><b>Indispensable par ligne :</b> marque, référence, quantité et prix de vente TTC. Désignation, prix public et EAN sont facultatifs. Les références sont conservées exactement (zéros de tête compris). Relancer un import met à jour vos annonces existantes au lieu de créer des doublons.</div></div>
+    <div class="row wrap" style="gap:8px"><button class="btn ghost sm" data-act="imp-template">${ico('box')} Télécharger le modèle CSV</button><button class="btn ghost sm" data-act="imp-demo">Essayer avec un exemple</button></div>`;
+}
+function impMapHtml(){
+  const im=S.imp; const opts=sel=>`<option value="">— Aucune —</option>`+im.headers.map((h,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(h)}</option>`).join('');
+  const sample=im.body.slice(0,4);
+  const missing=IMP_FIELDS.filter(f=>f.req&&im.map[f.k]==null&&!(f.k==='marque'&&im.defaults.marque));
+  return `<section class="card pad stack" style="gap:12px">
+    <div class="row between wrap"><h3>Associez vos colonnes</h3><span class="pill ${im.fromSaved?'ok':'blue'}">${im.fromSaved?'Réglage mémorisé appliqué':'Colonnes reconnues automatiquement'}</span></div>
+    <p class="small muted">${esc(im.fileName)} · ${im.body.length} ligne${im.body.length>1?'s':''}. Vérifiez la correspondance : elle sera mémorisée pour vos prochains fichiers au même format.</p>
+    <div class="imp-map">${IMP_FIELDS.map(f=>{ const j=im.map[f.k]; const ex=j!=null?sample.map(r=>r[j]).filter(Boolean).slice(0,3).join(' · '):''; return `<div class="field"><label for="map-${f.k}">${f.l}${f.req?' <span class="req" aria-label="obligatoire">*</span>':''}</label><select class="input" id="map-${f.k}" data-imp-map="${f.k}">${opts(j)}</select>${ex?`<p class="help num">ex. ${esc(ex)}</p>`:''}</div>`; }).join('')}</div>
+    ${im.map.marque==null?`<div class="field"><label for="impMarque">Marque pour tout le fichier (si une seule marque)</label><input class="input" id="impMarque" value="${esc(im.defaults.marque)}" placeholder="ex. Bosch"></div>`:''}
+    ${missing.length?`<div class="note warn">${ico('info')}<div>À renseigner : ${missing.map(f=>f.l).join(', ')}.</div></div>`:''}
+    <div class="row"><button class="btn ghost" data-act="imp-reset">Changer de fichier</button><button class="btn primary grow" data-act="imp-check" ${missing.length?'disabled':''}>Vérifier les lignes</button></div></section>`;
+}
+function impCheckHtml(){
+  const im=S.imp; const st=impStats(); const d=im.defaults; const busy=im.step==='publish';
+  const valid=st.creer+st.maj+st.retirer;
+  const list=im.lines.filter(l=>im.filter==='err'?l.err:im.filter==='dup'?l.dup:im.filter==='warn'?(!l.err&&l.warn.length):true);
+  const shown=list.slice(0,150);
+  const cell=(l,k,w)=>`<input class="input imp-cell${l.err&&((k==='ref'&&/R[ée]f/.test(l.err))||(k==='marque'&&/Marque/.test(l.err))||(k==='qty'&&/Quantit/.test(l.err))||(k==='price'&&/Prix/.test(l.err)))?' bad':''}" style="width:${w}" data-imp-edit="${l.i}" data-k="${k}" value="${esc(l[k])}" aria-label="${k} ligne ${l.line}" ${busy?'disabled':''}>`;
+  const badge=l=>l.err?`<span class="pill bad">${esc(l.err)}</span>`:l.dup?`<span class="pill warn">Doublon de la ligne ${l.dup}</span>`:({creer:'<span class="pill ok">Nouvelle</span>',maj:'<span class="pill blue">Mise à jour</span>',retirer:'<span class="pill grey">Retirée (qté 0)</span>',ignorer:'<span class="pill grey">Déjà en ligne, ignorée</span>',rien:'<span class="pill grey">Qté 0, rien à faire</span>'}[l.status]||'')+(l.warn.length?` <span class="pill warn" title="${esc(l.warn.join(', '))}">${ico('info')} ${l.warn.length}</span>`:'');
+  return `<section class="card pad stack" style="gap:12px">
+    <div class="kpis imp-kpis"><div class="kpi"><span class="v num">${st.total}</span><span class="l">lignes lues</span></div><div class="kpi"><span class="v num" style="color:var(--ok)">${st.creer}</span><span class="l">nouvelles annonces</span></div><div class="kpi"><span class="v num">${st.maj}</span><span class="l">mises à jour</span></div><div class="kpi"><span class="v num" style="color:${st.err?'var(--bad)':'inherit'}">${st.err}</span><span class="l">erreurs à corriger</span></div></div>
+    <div class="field"><label>Que faire des références déjà en ligne ?</label><div class="seg" role="radiogroup">${[['set','Remplacer les quantités'],['add','Ajouter aux quantités'],['create','Créer uniquement les nouvelles']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${im.mode===k}" class="${im.mode===k?'on':''}" data-act="imp-mode" data-v="${k}" ${busy?'disabled':''}>${l}</button>`).join('')}</div>
+      <p class="help">${im.mode==='set'?'La quantité du fichier devient la quantité en ligne ; une quantité 0 retire l’annonce.':im.mode==='add'?'La quantité du fichier s’ajoute à celle déjà en ligne (réassort).':'Les références déjà publiées ne sont pas modifiées.'}</p></div>
+    <details class="imp-opts"><summary><b>Conditions pour tout le fichier</b> <span class="small muted">· ${ETATS[d.etat]} · ${d.visibilite==='pro'?'Réservé aux pros':'Visible par tous'}${d.remise?` · −${d.remise} %`:''}${d.retrait?' · retrait magasin':''}</span></summary>
+      <div class="stack" style="gap:10px;margin-top:10px">
+      <div class="field"><label>État</label><div class="seg">${Object.entries(ETATS).map(([k,l])=>`<button type="button" class="${d.etat===k?'on':''}" data-act="imp-def" data-k="etat" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Visibilité</label><div class="seg"><button type="button" class="${d.visibilite==='public'?'on':''}" data-act="imp-def" data-k="visibilite" data-v="public">Particuliers et pros</button><button type="button" class="${d.visibilite==='pro'?'on':''}" data-act="imp-def" data-k="visibilite" data-v="pro">Professionnels vérifiés uniquement</button></div></div>
+      <div class="field"><label for="impRemise">Remise appliquée aux prix du fichier (le prix d’origine s’affiche barré)</label><div class="row"><input id="impRemise" type="range" min="0" max="70" step="5" value="${d.remise}" data-imp-def="remise" style="flex:1"><b class="num" style="width:52px;text-align:right">−${d.remise} %</b></div></div>
+      <label class="row small" style="gap:8px"><input type="checkbox" data-imp-def="retrait" ${d.retrait?'checked':''}> Retrait possible au magasin (gratuit pour l’acheteur)</label></div></details>
+    <div class="seg scroll" role="tablist">${[['all',`Toutes (${st.total})`],['err',`Erreurs (${st.err})`],['dup',`Doublons (${st.dup})`],['warn',`À vérifier (${st.warn})`]].map(([k,l])=>`<button role="tab" aria-selected="${im.filter===k}" class="${im.filter===k?'on':''}" data-act="imp-filter" data-v="${k}">${l}</button>`).join('')}</div>
+    ${list.length?`<div class="scrollx"><table class="table imp-table"><thead><tr><th>Ligne</th><th>Marque</th><th>Référence</th><th>Désignation</th><th>Qté</th><th>Prix TTC</th><th>Statut</th></tr></thead><tbody>
+      ${shown.map(l=>`<tr class="${l.err?'is-err':l.dup?'is-dup':''}"><td class="num muted">${l.line}</td><td>${cell(l,'marque','110px')}</td><td>${cell(l,'ref','140px')}</td><td class="small" style="min-width:160px">${esc(l.designation||'')}</td><td>${cell(l,'qty','64px')}</td><td>${cell(l,'price','84px')}</td><td>${badge(l)}</td></tr>`).join('')}
+    </tbody></table></div>${list.length>shown.length?`<p class="help">${list.length-shown.length} autres lignes non affichées. Corrigez dans votre fichier et réimportez, ou publiez les lignes valides.</p>`:''}`:`<div class="empty small">${im.filter==='err'?'Aucune erreur. Tout est prêt.':'Rien à afficher ici.'}</div>`}
+    ${st.dup?`<p class="help">${ico('info')} Les doublons (même marque et même référence) sont regroupés : leurs quantités s’additionnent sur une seule annonce.</p>`:''}
+    ${busy?`<div class="stack" style="gap:6px"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${im.progress.total}" aria-valuenow="${im.progress.done}"><i style="width:${Math.round(100*im.progress.done/Math.max(1,im.progress.total))}%"></i></div><p class="small muted">Publication ${im.progress.done}/${im.progress.total} lignes… vous pouvez rester sur cette page.</p></div>`:
+    `<div class="row wrap" style="gap:8px">${st.err?`<button class="btn ghost" data-act="imp-errcsv">${ico('box')} Rapport des erreurs (CSV)</button>`:''}<button class="btn ghost" data-act="imp-back-map">Colonnes</button><button class="btn primary grow" data-act="imp-publish" ${valid?'':'disabled'}>${ico('plus')} Publier ${valid} ligne${valid>1?'s':''} valide${valid>1?'s':''}${st.err?` (${st.err} ignorée${st.err>1?'s':''})`:''}</button></div>`}
+  </section>`;
+}
+function impDoneHtml(){
+  const r=S.imp.result||{}; const nerr=(r.errors||[]).length;
+  return `<section class="card pad stack" style="gap:12px;text-align:center"><div class="imp-ok">${ico('check')}</div><h2>Stock en ligne</h2><p class="muted">Vos pièces repartent. Les acheteurs qui les cherchaient sont prévenus.</p>
+    <div class="kpis imp-kpis"><div class="kpi"><span class="v num" style="color:var(--ok)">${r.created||0}</span><span class="l">annonces créées</span></div><div class="kpi"><span class="v num">${r.updated||0}</span><span class="l">mises à jour</span></div><div class="kpi"><span class="v num">${(r.retired||0)}</span><span class="l">retirées</span></div><div class="kpi"><span class="v num">${(r.unchanged||0)+(r.skipped||0)}</span><span class="l">inchangées</span></div></div>
+    ${nerr?`<div class="note warn">${ico('info')}<div>${nerr} ligne${nerr>1?'s':''} refusée${nerr>1?'s':''} par le serveur. <button class="btn ghost sm" data-act="imp-errcsv">Télécharger le rapport</button></div></div>`:''}
+    <div class="row"><a class="btn ghost grow" href="#stock">Voir mon stock en ligne</a><button class="btn primary grow" data-act="imp-reset">Nouvel import</button></div></section>`;
+}
+function impHistoryHtml(){
+  const h=S.impHistory; if(S.mode!=='db') return '';
+  if(!h){ if(!S.impHistLoading){ S.impHistLoading=true; apiCall('/stock-import',{action:'history'}).then(r=>{ S.impHistory=r.imports||[]; }).catch(()=>{ S.impHistory=[]; }).finally(()=>{ S.impHistLoading=false; if(S.route==='import') render(); }); } return ''; }
+  if(!h.length) return '';
+  return `<div class="section-h"><h2>Historique des imports</h2></div><section class="card">${h.slice(0,10).map(x=>`<div class="li" style="align-items:center"><div class="grow"><b class="small">${esc(x.file||'Import')}</b><div class="xs muted">${new Date(x.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})} · ${x.created} créées · ${x.updated} mises à jour · ${x.retired||0} retirées${x.nErrors?` · <span style="color:var(--bad)">${x.nErrors} erreurs</span>`:''}</div></div>${x.doneAt?'<span class="pill ok">Terminé</span>':'<span class="pill warn">Interrompu</span>'}</div>`).join('')}</section>`;
+}
+function impDownload(name,text){ const blob=new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+const csvCell=v=>{ const s=String(v==null?'':v); return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+async function impPublish(){
+  const im=S.imp; impBuild(); const st=impStats(); if(!(st.creer+st.maj+st.retirer)) return;
+  // fusion des doublons sur le fichier entier (avant découpage en lots)
+  const byKey=new Map();
+  for(const l of im.lines){ if(l.err||(im.mode==='create'&&l.exists)) continue; const k=impBrandKey(l.marque)+'|'+impRefKey(l.ref);
+    const row={line:l.line,marque:l.marque,ref:l.ref,qty:impNum(l.qty),price:l.price,designation:l.designation,public_price:l.public_price,ean:l.ean};
+    const p=byKey.get(k); if(p){ p.qty+=row.qty; if(row.price) p.price=row.price; } else byKey.set(k,row); }
+  const rows=[...byKey.values()]; const importId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  im.step='publish'; im.progress={done:0,total:rows.length}; render();
+  const tot={created:0,updated:0,retired:0,unchanged:0,skipped:0,errors:[]};
+  try{
+    for(let i=0;i<rows.length;i+=IMP_CHUNK){ const chunk=rows.slice(i,i+IMP_CHUNK); let r;
+      for(let attempt=0;;attempt++){ try{ r=await apiCall('/stock-import',{action:'batch',importId,rows:chunk,mode:im.mode,defaults:im.defaults,last:i+IMP_CHUNK>=rows.length,meta:{file:im.fileName,total:rows.length}}); break; }catch(e){ if(attempt>=2) throw e; await new Promise(r=>setTimeout(r,1500*(attempt+1))); } }
+      for(const k of ['created','updated','retired','unchanged','skipped']) tot[k]+=r[k]||0; tot.errors.push(...(r.errors||[]));
+      im.progress.done=Math.min(rows.length,i+IMP_CHUNK); render(); }
+    im.result=tot; im.step='done'; S.impHistory=null; impSaveMap(im.headers,im.map);
+    try{ const {data}=await sb.from('annonces').select('id,data').eq('data->>sellerId',S.me).limit(5000); for(const d of rowsToDocs(data||[])) localUpsert('annonces',d); }catch{}
+    render(); toast(`${tot.created} créées · ${tot.updated} mises à jour`);
+  }catch(e){ im.step='check'; render(); toast('Import interrompu : '+(e.message||'erreur réseau')+'. Relancez : les lignes déjà publiées ne seront pas dupliquées.'); }
+}
+Object.assign(ACT,{
+  'imp-file':()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.xlsx,.xls,.xlsm,.ods,.csv,.txt,.tsv,text/csv,text/plain'; i.onchange=async()=>{ const f=i.files[0]; if(!f) return; try{ toast('Lecture du fichier…'); impStart(await impReadFile(f),f.name); }catch(e){ toast(e.message||'Fichier illisible'); } }; i.click(); },
+  'imp-paste':()=>{ const t=$('#impPaste')?.value||''; if(!t.trim()){ toast('Collez d’abord vos lignes copiées depuis Excel.'); return; } impStart(impParseDelimited(t),'Copier-coller'); },
+  'imp-demo':()=>impStart(impParseDelimited('Marque;Référence;Désignation;Quantité;Prix TTC;Prix public\nBosch;0 986 479 R56;Disques de frein avant;2;54,90;89,90\nPurflux;LS933;Filtre à huile;12;6,90;11,50\nValeo;00123;Balais d\'essuie-glace;3;9,90;\nBosch;0986479R56;Disques de frein avant;1;54,90;\nTRW;GDB1330;Plaquettes avant;4;;39,90\n;402064151R;Disques Renault;2;48,00;'),'exemple.csv'),
+  'imp-template':()=>impDownload('modele-import-repieces.csv','Marque;Référence;Désignation;Quantité;Prix TTC;Prix public;EAN\nBosch;0 986 479 R56;Disques de frein avant;2;54,90;89,90;4047025230716\n'),
+  'imp-reset':()=>{ S.imp=null; render(); },
+  'imp-check':()=>{ const im=S.imp; const mk=$('#impMarque'); if(mk) im.defaults.marque=mk.value.trim(); impBuild(); im.step='check'; im.filter=impStats().err?'err':'all'; render(); },
+  'imp-back-map':()=>{ S.imp.step='map'; render(); },
+  'imp-mode':el=>{ S.imp.mode=el.dataset.v; impBuild(); render(); },
+  'imp-def':el=>{ S.imp.defaults[el.dataset.k]=el.dataset.v; render(); },
+  'imp-filter':el=>{ S.imp.filter=el.dataset.v; render(); },
+  'imp-publish':()=>impPublish(),
+  'imp-errcsv':()=>{ const im=S.imp; const rows=(im.result&&im.result.errors&&im.result.errors.length)?im.result.errors.map(e=>[e.line,'',e.ref,'','',e.error]):im.lines.filter(l=>l.err).map(l=>[l.line,l.marque,l.ref,l.qty,l.price,l.err]); impDownload('erreurs-import-repieces.csv','Ligne;Marque;Référence;Quantité;Prix;Erreur\n'+rows.map(r=>r.map(csvCell).join(';')).join('\n')); }
+});
+document.addEventListener('change',e=>{ const t=e.target; if(!S.imp) return;
+  if(t.dataset&&t.dataset.impMap){ const v=t.value; if(v==='') delete S.imp.map[t.dataset.impMap]; else S.imp.map[t.dataset.impMap]=+v; S.imp.fromSaved=false; setTimeout(render,0); }
+  else if(t.dataset&&t.dataset.impEdit!=null){ const i=+t.dataset.impEdit; (S.imp.edits[i]=S.imp.edits[i]||{})[t.dataset.k]=t.value; impBuild(); setTimeout(render,0); }
+  else if(t.dataset&&t.dataset.impDef){ S.imp.defaults[t.dataset.impDef]=t.type==='checkbox'?t.checked:+t.value; if(t.type!=='checkbox') setTimeout(render,0); }
+});
+document.addEventListener('input',e=>{ const t=e.target; if(S.imp&&t.dataset&&t.dataset.impDef==='remise'){ const b=t.parentElement&&t.parentElement.querySelector('b'); if(b) b.textContent='−'+t.value+' %'; } });
+/* ---------- DÉSTOCKAGE PRO : paliers, minimum de commande, HT/TTC, offres réservées aux pros, édition groupée, tableau de bord ---------- */
+function unitPriceOf(a,q){ const base=+a.prix||0; let pct=0; for(const p of (Array.isArray(a.paliers)?a.paliers:[])) if(q>=(+p.min||Infinity)&&(+p.pct||0)>pct) pct=Math.min(80,+p.pct); return r2(base*(1-pct/100)); }
+function isProViewer(){ const c=myCompte(); return !!c&&c.type&&c.type!=='particulier'; }
+const ht=v=>r2(v/1.2);
+function proCondHtml(a){
+  const pal=(Array.isArray(a.paliers)?a.paliers:[]).filter(p=>+p.min>1&&+p.pct>0&&+p.min<=(+a.qte||1)).sort((x,y)=>x.min-y.min);
+  const sellerPro=(a.vendeur&&a.vendeur.type&&a.vendeur.type!=='particulier');
+  const bits=[];
+  if(a.visibilite==='pro') bits.push(`<span class="pill blue">${ico('shield')} Offre réservée aux professionnels</span>`);
+  if(+a.minQte>1) bits.push(`<span class="pill grey">Minimum ${+a.minQte} pièces</span>`);
+  if(+a.lot>1) bits.push(`<span class="pill grey">Conditionnement par ${+a.lot}</span>`);
+  if(!bits.length&&!pal.length&&!(isProViewer()&&sellerPro)) return '';
+  return `<div class="stack" style="gap:8px">${bits.length?`<div class="row wrap" style="gap:6px">${bits.join('')}</div>`:''}
+    ${isProViewer()&&sellerPro?`<p class="small muted num">Soit <b>${eur(ht(a.prix))} HT</b> l’unité (TVA 20 % récupérable, facture au nom de votre société).</p>`:''}
+    ${pal.length?`<div class="card pad" style="padding:10px 12px"><b class="small">Prix dégressifs</b><div class="kv" style="margin-top:6px">${[{min:Math.max(1,+a.minQte||1),pct:0},...pal].map(p=>`<div><span>Dès ${p.min} pièce${p.min>1?'s':''}</span><b class="num">${eur(unitPriceOf(a,p.min))}${isProViewer()&&sellerPro?` <span class="xs muted">(${eur(ht(unitPriceOf(a,p.min)))} HT)</span>`:''}${p.pct?` <span class="pill ok" style="padding:0 6px">−${p.pct} %</span>`:''}</b></div>`).join('')}</div></div>`:''}</div>`;
+}
+function stockDashHtml(mine){
+  const now=Date.now(), DAYMS=864e5; const act=mine.filter(a=>a.status==='active');
+  const sales=S.commandes.filter(c=>c.sellerId===S.me&&!['attente_paiement','remboursee','annulee'].includes(c.status));
+  const s30=sales.filter(c=>now-(c.createdAt||0)<30*DAYMS);
+  const sold=new Set(sales.flatMap(c=>(c.items&&c.items.length?c.items.map(i=>i.aid):[c.aid])));
+  const dormant=act.filter(a=>now-(a.createdAt||now)>60*DAYMS&&!sold.has(a.id));
+  const val=act.reduce((s,a)=>s+(a.qte||0)*a.prix,0);
+  return `<div class="kpis"><div class="kpi hi"><span class="v num">${eur(val)}</span><span class="l">valeur en ligne · ${act.length} réf. · ${act.reduce((s,a)=>s+(a.qte||0),0)} pièces</span></div>
+    <div class="kpi"><span class="v num">${eur(s30.reduce((s,c)=>s+(c.net!=null?c.net:c.prix),0))}</span><span class="l">vendus sur 30 jours · ${s30.length} commande${s30.length>1?'s':''}</span></div>
+    <div class="kpi"><span class="v num">${act.reduce((s,a)=>s+(a.vues||0),0)}</span><span class="l">vues de vos annonces</span></div>
+    <div class="kpi"><span class="v num" style="color:${dormant.length?'var(--warn)':'inherit'}">${dormant.length}</span><span class="l">réf. sans vente depuis 60 j</span></div></div>
+    ${dormant.length?`<div class="note warn">${ico('info')}<div><b>${dormant.length} référence${dormant.length>1?'s':''} ne trouve${dormant.length>1?'nt':''} pas preneur.</b> Une remise de 15 à 20 % ou des prix dégressifs pour les pros relancent souvent la vente. <button class="btn ghost sm" data-act="stk-sel-dormant">Sélectionner ces références</button></div></div>`:''}`;
+}
+function stockOnlineHtml(){
+  const mine=S.annonces.filter(a=>a.sellerId===S.me&&['active','masquee'].includes(a.status));
+  S.stkSel=S.stkSel||new Set(); const sel=S.stkSel; const q=(S.stkQ||'').trim().toLowerCase();
+  const list=mine.filter(a=>!q||(a.titre+' '+(a.marque||'')+' '+(a.refs||[]).join(' ')).toLowerCase().includes(q));
+  const shown=list.slice(0,200); const nSel=[...sel].filter(id=>mine.some(a=>a.id===id)).length;
+  return `<div class="section-h"><h2>Stock en ligne</h2><a class="btn ghost sm" href="#import">${ico('plus')} Importer</a></div>
+    ${stockDashHtml(mine)}
+    ${mine.length?`<section class="card pad stack" style="gap:10px">
+      <div class="row wrap" style="gap:8px"><input class="input grow" id="stkQ" placeholder="Rechercher une référence, une marque…" value="${esc(S.stkQ||'')}" aria-label="Rechercher dans mon stock"><label class="row small" style="gap:6px"><input type="checkbox" data-act="stk-all" ${nSel&&nSel===list.length?'checked':''}> Tout (${list.length})</label></div>
+      ${nSel?`<div class="stk-bulk card pad" style="padding:10px 12px;border-color:var(--violet)"><b class="small">${nSel} sélectionnée${nSel>1?'s':''}</b>
+        <div class="row wrap" style="gap:6px;margin-top:8px">
+          <button class="btn ghost sm" data-act="stk-bulk" data-op="remise" data-v="10">−10 %</button><button class="btn ghost sm" data-act="stk-bulk" data-op="remise" data-v="20">−20 %</button>
+          <button class="btn ghost sm" data-act="stk-bulk" data-op="paliers" data-v="std">Prix dégressifs pros (−5 % dès 5, −10 % dès 10)</button><button class="btn ghost sm" data-act="stk-bulk" data-op="paliers" data-v="none">Sans dégressif</button>
+          <button class="btn ghost sm" data-act="stk-bulk" data-op="minQte" data-v="ask">Minimum de commande…</button>
+          <button class="btn ghost sm" data-act="stk-bulk" data-op="visibilite" data-v="pro">Réserver aux pros</button><button class="btn ghost sm" data-act="stk-bulk" data-op="visibilite" data-v="public">Ouvrir à tous</button>
+          <button class="btn danger sm" data-act="stk-bulk" data-op="retirer" data-v="1">Retirer de la vente</button></div></div>`:''}
+      <div class="stk-list">${shown.map(a=>`<label class="li" style="align-items:center;gap:10px"><input type="checkbox" data-stk="${a.id}" ${sel.has(a.id)?'checked':''} aria-label="Sélectionner ${esc(a.titre)}"><span class="ph" style="width:44px;height:44px">${photoOrArt(a)}</span><span class="grow"><span style="font-weight:600;line-height:1.3;display:block">${esc(a.titre)}</span><span class="xs muted num">${esc(a.marque||'')} ${esc((a.refs||[])[0]||'')} · ${a.qte} en stock · ${eur(a.prix)}${a.prixRef>a.prix?` <s>${eur(a.prixRef)}</s>`:''}${+a.minQte>1?` · min. ${a.minQte}`:''}${(a.paliers||[]).length?' · dégressif':''}${a.visibilite==='pro'?' · <b style="color:var(--blue)">pros</b>':''}${a.status==='masquee'?' · <b style="color:var(--bad)">masquée par la modération</b>':''}</span></span><button class="icon-btn" data-act="open" data-id="${a.id}" aria-label="Voir">${ico('chev')}</button></label>`).join('')}</div>
+      ${list.length>shown.length?`<p class="help">${list.length-shown.length} autres références : affinez la recherche.</p>`:''}</section>`
+    :`<div class="card empty">${ico('store')}<h3>Votre stock dormant attend ses acheteurs</h3><p class="muted small">Importez votre fichier Excel ou collez vos lignes : en quelques minutes, vos références sont en vente auprès des particuliers et des pros.</p><a class="btn primary" href="#import">Importer mon stock</a></div>`}`;
+}
+async function stkBulk(op,v){
+  const ids=[...(S.stkSel||[])]; if(!ids.length) return;
+  let patch={};
+  if(op==='remise') patch={remisePct:+v};
+  else if(op==='paliers') patch={paliers:v==='std'?[{min:5,pct:5},{min:10,pct:10}]:[]};
+  else if(op==='minQte'){ const n=parseInt(prompt('Quantité minimale par commande (1 = aucune) :','1')||'',10); if(!(n>=1)) return; patch={minQte:n}; }
+  else if(op==='visibilite') patch={visibilite:v};
+  else if(op==='retirer'){ if(!confirm(`Retirer ${ids.length} annonce${ids.length>1?'s':''} de la vente ?`)) return; patch={status:'retiree'}; }
+  try{
+    let n=0;
+    if(S.mode!=='db'){ for(const id of ids){ const a=S.annonces.find(x=>x.id===id&&x.sellerId===S.me&&x.status==='active'); if(!a) continue;
+        if('remisePct' in patch){ const base=+a.prixRef>+a.prix?+a.prixRef:+a.prix; a.prix=r2(base*(1-patch.remisePct/100)); a.prixRef=patch.remisePct?base:null; }
+        if('paliers' in patch) a.paliers=patch.paliers; if('minQte' in patch) a.minQte=patch.minQte; if('visibilite' in patch) a.visibilite=patch.visibilite; if(patch.status) a.status=patch.status; a.updatedAt=Date.now(); n++; } persistLocal(); }
+    else for(let i=0;i<ids.length;i+=500){ const r=await apiCall('/stock-import',{action:'bulk',ids:ids.slice(i,i+500),patch}); n+=r.updated||0; for(const d of (r.docs||[])) localUpsert('annonces',d); }
+    if(op==='retirer') S.stkSel=new Set(); render(); toast(`${n} annonce${n>1?'s':''} mise${n>1?'s':''} à jour`);
+  }catch(e){ toast(e.message||'Modification impossible'); }
+}
+Object.assign(ACT,{
+  'stk-bulk':el=>stkBulk(el.dataset.op,el.dataset.v),
+  'stk-all':el=>{ const mine=S.annonces.filter(a=>a.sellerId===S.me&&['active','masquee'].includes(a.status)); const q=(S.stkQ||'').trim().toLowerCase(); const list=mine.filter(a=>!q||(a.titre+' '+(a.marque||'')+' '+(a.refs||[]).join(' ')).toLowerCase().includes(q)); S.stkSel=el.checked?new Set(list.map(a=>a.id)):new Set(); render(); },
+  'stk-sel-dormant':()=>{ const now=Date.now(); const sold=new Set(S.commandes.filter(c=>c.sellerId===S.me).flatMap(c=>(c.items||[]).map(i=>i.aid).concat(c.aid))); S.stkSel=new Set(S.annonces.filter(a=>a.sellerId===S.me&&a.status==='active'&&now-(a.createdAt||now)>60*864e5&&!sold.has(a.id)).map(a=>a.id)); render(); }
+});
+document.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.stk){ S.stkSel=S.stkSel||new Set(); t.checked?S.stkSel.add(t.dataset.stk):S.stkSel.delete(t.dataset.stk); setTimeout(render,0); } });
+document.addEventListener('input',e=>{ const t=e.target; if(t.id==='stkQ'){ S.stkQ=t.value; clearTimeout(S._stkT); S._stkT=setTimeout(()=>{ const pos=t.selectionStart; render(); const n=$('#stkQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch{} } },250); } });
 </script>
 </body>
 </html>
