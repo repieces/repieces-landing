@@ -93,8 +93,9 @@ async function onPaid(sb, stripe, s) {
   const btn = (t) => `<p><a href="${link}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">${t}</a></p>`;
   const row = (k, v, bold) => `<tr><td style="padding:3px 14px 3px 0;color:${bold ? '#17152A' : '#6E6C82'}">${bold ? '<b>' + k + '</b>' : k}</td><td style="padding:3px 0;text-align:right">${bold ? '<b>' + v + '</b>' : v}</td></tr>`;
   const recap = `<table style="border-collapse:collapse;margin:8px 0">${(o.items || []).map((x) => row(C.esc(x.titre) + (x.qte > 1 ? ' × ' + x.qte : ''), C.eur(x.prix * x.qte))).join('')}${o.ship ? row('Livraison', C.eur(o.ship)) : ''}${row('Protection Repieces', C.eur(o.fee))}${o.remise ? row('Code ' + C.esc(o.promo), '− ' + C.eur(o.remise)) : ''}${row('Total payé', C.eur(o.total), true)}</table>`;
+  const codeR = o.mode === 'retrait' ? await C.getRetraitCode(sb, o) : null;
   const modeTxt = o.mode === 'retrait'
-    ? `Retrait en magasin chez <b>${C.esc(o.vendeur.nom)}</b>${seller && seller.adresseMag ? ` — ${C.esc(seller.adresseMag)}, ${C.esc(seller.cp || '')} ${C.esc(seller.ville || '')}` : ''}.<br>Votre code de retrait : <b style="font-size:22px;letter-spacing:.15em">${C.esc(o.codeRetrait)}</b><br><span style="color:#6E6C82;font-size:13px">Ne le donnez au vendeur qu'au moment où il vous remet la pièce : c'est ce code qui libère son paiement.</span>`
+    ? `Retrait en magasin chez <b>${C.esc(o.vendeur.nom)}</b>${seller && seller.adresseMag ? ` — ${C.esc(seller.adresseMag)}, ${C.esc(seller.cp || '')} ${C.esc(seller.ville || '')}` : ''}.<br>Votre code de retrait : <b style="font-size:22px;letter-spacing:.15em">${C.esc(codeR)}</b><br><span style="color:#6E6C82;font-size:13px">Ne le donnez au vendeur qu'au moment où il vous remet la pièce : c'est ce code qui libère son paiement.</span>`
     : o.mode === 'dom' ? `Livraison Colissimo à domicile : ${C.esc(o.adresse.nom)}, ${C.esc(o.adresse.rue)}, ${C.esc(o.adresse.cp)} ${C.esc(o.adresse.ville)}.`
     : `Livraison en point relais : ${C.esc(o.relais.nom)}, ${C.esc(o.relais.adr)}.`;
 
