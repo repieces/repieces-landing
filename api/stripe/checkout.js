@@ -22,7 +22,7 @@ module.exports = C.handler(async (req, res) => {
   const mode = ['relay', 'dom', 'retrait'].includes(b.mode) ? b.mode : null;
   if (!mode) throw C.httpErr(400, 'Mode de livraison invalide.');
   const items = (Array.isArray(b.items) ? b.items : []).filter((x) => x && x.aid)
-    .map((x) => ({ aid: String(x.aid), qte: Math.max(1, Math.min(99, parseInt(x.qte, 10) || 1)) }));
+    .map((x) => ({ aid: String(x.aid), qte: Math.max(1, Math.min(10000, parseInt(x.qte, 10) || 1)) }));
   if (!items.length) throw C.httpErr(400, 'Panier vide.');
 
   const ann = [];
@@ -31,6 +31,8 @@ module.exports = C.handler(async (req, res) => {
     if (!a || a.status !== 'active') throw C.httpErr(409, `« ${a ? a.titre : 'Cette pièce'} » n'est plus disponible.`);
     if ((a.qte || 1) < it.qte) throw C.httpErr(409, `Il ne reste que ${a.qte || 1} exemplaire(s) de « ${a.titre} ».`);
     if (a.sellerId === user.id) throw C.httpErr(400, 'Vous ne pouvez pas acheter votre propre pièce.');
+    if (a.visibilite === 'pro' && !C.isVerifiedPro(buyer) && !C.isAdminUser(user, buyer)) throw C.httpErr(403, `« ${a.titre} » est réservée aux professionnels vérifiés.`);
+    if ((+a.minQte || 1) > it.qte) throw C.httpErr(400, `« ${a.titre} » se commande par ${+a.minQte} minimum.`);
     ann.push({ ...it, a });
   }
   const sellerId = ann[0].a.sellerId;
@@ -42,12 +44,12 @@ module.exports = C.handler(async (req, res) => {
   if (b.offerId) {
     offer = await C.getDoc(sb, 'offres', String(b.offerId));
     const okStatus = offer && ['acceptee', 'contre'].includes(offer.status);
-    if (!offer || offer.buyerId !== user.id || offer.used || !okStatus || !ann.some((x) => x.aid === offer.aid)) throw C.httpErr(400, 'Offre invalide ou expirée.');
+    if (!offer || offer.buyerId !== user.id || offer.sellerId !== sellerId || offer.used || !okStatus || !ann.some((x) => x.aid === offer.aid)) throw C.httpErr(400, 'Offre invalide ou expirée.');
   }
   const offerPrice = offer ? C.r2(offer.status === 'acceptee' ? +offer.prix : +offer.contre) : null;
   if (offer && !(offerPrice > 0)) throw C.httpErr(400, 'Offre invalide.');
 
-  const lines = ann.map((x) => ({ aid: x.aid, titre: x.a.titre, prix: (offer && x.aid === offer.aid) ? offerPrice : C.r2(+x.a.prix || 0), qte: x.qte }));
+  const lines = ann.map((x) => ({ aid: x.aid, titre: x.a.titre, prix: (offer && x.aid === offer.aid) ? offerPrice : C.unitPrice(x.a, x.qte), qte: x.qte }));
   const sub = C.r2(lines.reduce((s, x) => s + x.prix * x.qte, 0));
   if (!(sub > 0)) throw C.httpErr(400, 'Montant invalide.');
   const order = ['S', 'M', 'L'];
@@ -90,10 +92,11 @@ module.exports = C.handler(async (req, res) => {
     vendeur: { nom: (seller && seller.nom) || (a0.vendeur && a0.vendeur.nom) || '', ville: (seller && seller.ville) || (a0.vendeur && a0.vendeur.ville) || '', cp: (seller && seller.cp) || (a0.vendeur && a0.vendeur.cp) || '' },
     acheteurNom: mode === 'dom' ? sl(adr.nom, 80) : buyer.nom,
     status: 'attente_paiement', carrier: mode === 'relay' ? 'Mondial Relay' : mode === 'dom' ? 'Colissimo' : null, tracking: null,
-    codeRetrait: mode === 'retrait' ? String(Math.floor(1000 + Math.random() * 9000)) : null,
+    codeRetrait: null, retraitCode: mode === 'retrait',
     taille, createdAt: now, updatedAt: now, stripe: {},
   };
   await C.putDoc(sb, 'commandes', id, user.id, doc);
+  if (mode === 'retrait') await C.setRetraitCode(sb, id, user.id);
 
   const line_items = lines.map((x) => {
     const a = ann.find((y) => y.aid === x.aid).a; const img = a.photos && a.photos[0];
