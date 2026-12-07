@@ -359,6 +359,114 @@ button.imp-src:hover,a.imp-src:hover{border-color:var(--violet);box-shadow:var(-
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .3s}
 .imp-wide{position:relative}@media(min-width:1000px){.imp-wide{width:min(1100px,calc(100vw - 64px));left:50%;transform:translateX(-50%)}}
 .imp-ok{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--ok-soft);color:var(--ok)}.imp-ok .i{width:32px;height:32px}
+
+/* ===== Administration ===== */
+main:has(.adm){max-width:1320px;padding-left:12px;padding-right:12px}
+.adm{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.adm-side{display:none}
+.adm-main{min-width:0;display:grid;gap:14px}
+.adm-h1{font-size:22px;margin:2px 0 0}
+.adm-h2{font-size:16px;margin:10px 0 -4px}
+.adm-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm-search{position:relative;flex:1 1 320px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;box-shadow:var(--sh)}
+.adm-search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.adm-search input{border:0;outline:0;background:transparent;font:inherit;padding:11px 0;width:100%;color:var(--ink)}
+.adm-gres:empty{display:none}
+.adm-gres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(23,21,42,.35);z-index:40;max-height:60vh;overflow:auto;padding:6px}
+.adm-gh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 8px 4px;font-weight:700}
+.adm-gi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:9px}
+.adm-gi:hover,.adm-gi:focus{background:var(--violet-soft);outline:0}
+.adm-gi svg{width:16px;height:16px;color:var(--violet);flex:none}
+.adm-gi span{display:grid;min-width:0}.adm-gi i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-gempty{padding:12px;color:var(--muted);font-size:13px}
+.adm-per{flex:none}.adm-per button{padding:8px 12px;white-space:nowrap}
+body:has(.adm) .fab{display:none}
+.adm-fd>summary{display:none}
+@media(max-width:719px){.adm-fd>summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none}.adm-fd>summary::-webkit-details-marker{display:none}.adm-f{min-width:0;flex:1 1 calc(50% - 8px)}.adm-f.grow{flex-basis:100%}}
+.adm-mnav{display:flex}.adm-mnav button{flex:none;padding:8px 12px;white-space:nowrap}
+.adm-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;margin-left:6px}
+.adm-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adm-kpis.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adm-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:grid;gap:3px;text-align:left;transition:transform .12s,box-shadow .12s,border-color .12s;min-width:0}
+.adm-kpi:not([disabled]):hover{transform:translateY(-1px);box-shadow:var(--sh);border-color:#d8d2ee;cursor:pointer}
+.adm-kpi .v{font:800 22px/1.1 var(--display);letter-spacing:-.02em}.adm-kpis.sm .adm-kpi .v{font-size:17px}
+.adm-kpi .l{font-size:13px;font-weight:600;color:var(--ink)}
+.adm-kpi .s{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.adm-kpi.hi{background:linear-gradient(135deg,var(--violet),#3b1a86);border-color:transparent;color:#fff}.adm-kpi.hi .l,.adm-kpi.hi .s{color:rgba(255,255,255,.85)}
+.adm-kpi.ok .v{color:var(--ok)}.adm-kpi.bad{border-color:#f1c4c4;background:var(--bad-soft)}.adm-kpi.bad .v{color:var(--bad)}.adm-kpi.warn{border-color:#f3dbb5;background:var(--warn-soft)}.adm-kpi.warn .v{color:var(--warn)}
+.dl{font-weight:700}.dl.up{color:var(--ok)}.dl.down{color:var(--bad)}.adm-kpi.hi .dl{color:#bbf7d0}.adm-kpi.hi .dl.down{color:#fecaca}
+.adm-grid2{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.adm-prio{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.adm-prio:hover{border-color:#d8d2ee;background:#fcfbff}
+.adm-prio>div{display:grid;flex:1;min-width:0}.adm-prio>div span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-prio>svg{width:16px;height:16px;color:var(--muted);flex:none}
+.adm-prio .pill{min-width:92px;justify-content:center}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.adm-spark{width:100%;height:130px;display:block}
+.lg{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:3px}.lg.v{background:var(--violet)}.lg.p{background:var(--line)}
+.adm-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.adm-f{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600;min-width:130px}.adm-f.grow{flex:1 1 220px}
+.adm-f select,.adm-f input{font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--field);min-height:38px}
+.adm-views{display:flex;gap:6px;flex-wrap:wrap;width:100%}.adm-views .chip{padding:5px 10px;font-size:12px;color:var(--violet);border-color:#ddd3f5;background:var(--violet-soft)}.adm-views .chip.ghost{background:transparent;color:var(--muted);border-color:var(--line)}.adm-views .chip svg{width:13px;height:13px;vertical-align:-2px}
+.adm-bulk{position:sticky;top:8px;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;box-shadow:var(--sh)}.adm-bulk .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+.adm-tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+.adm-table{width:100%;border-collapse:collapse;font-size:14px}
+.adm-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);background:#fbfbfd;position:sticky;top:0;white-space:nowrap}
+.adm-table th .th{font:inherit;color:inherit;padding:0}.adm-table th .th:hover{color:var(--violet)}
+.adm-table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm-table tr:last-child td{border-bottom:0}
+.adm-table tr.click{cursor:pointer}.adm-table tr.click:hover td{background:#faf8ff}.adm-table tr.on td{background:var(--violet-soft)}
+.adm-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm-table .ck{width:34px}.adm-table input[type=checkbox]{width:16px;height:16px;accent-color:var(--violet)}
+.adm-table td .pill{font-size:11px;padding:2px 8px;margin:1px 0}
+.adm-who{display:flex;gap:10px;align-items:center;min-width:0}.adm-who>span:last-child{display:grid;min-width:0}.adm-who i{font-style:normal;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:280px}
+.adm-th{width:40px;height:40px;border-radius:9px;overflow:hidden;flex:none;background:var(--bg);display:grid;place-items:center}.adm-th>*{width:100%;height:100%;object-fit:cover}.adm-th.lg{width:64px;height:64px;border-radius:12px}
+.adm-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px 2px}.adm-pager span{margin-right:auto}
+.adm-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:36px 16px;background:var(--card);border:1px dashed #d9d6e6;border-radius:14px;color:var(--muted)}.adm-empty.sm{padding:16px;border:0;background:transparent}
+.adm-empty svg{width:28px;height:28px;color:var(--violet)}.adm-empty b{color:var(--ink)}.adm-empty span{font-size:13px;max-width:420px}
+.adm-line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.adm-line:last-of-type{border-bottom:0}.adm-line .grow{min-width:0}
+.adm-split{display:flex;height:54px;border-radius:12px;overflow:hidden;gap:2px}
+.adm-split-i{display:grid;align-content:center;padding:0 10px;min-width:0;color:#fff;overflow:hidden}.adm-split-i b{font-size:13px}.adm-split-i span{font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-split-i.v{background:#8d86a6}.adm-split-i.c{background:var(--violet)}.adm-split-i.p{background:var(--blue)}.adm-split-i.l{background:var(--ok)}.adm-split-i.b{background:var(--warn)}
+.adm-int{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.adm-int>div{display:grid}.adm-int span{font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.adm-qr{display:grid;place-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:12px}.adm-qr svg,.adm-qr img{width:180px;height:180px}
+.adm-preview{display:grid;gap:8px;pointer-events:none}
+.adm-dback{position:fixed;inset:0;background:rgba(23,21,42,.28);z-index:34;animation:fadein .15s}
+.adm-drawer{grid-auto-rows:max-content;position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:var(--bg);z-index:35;overflow:auto;padding:20px 18px 40px;box-shadow:-20px 0 60px -20px rgba(23,21,42,.4);display:grid;gap:14px;align-content:start;animation:slidein .18s ease-out}
+.adm-dclose{position:absolute;top:12px;right:12px}
+.adm-dh{display:flex;gap:12px;align-items:flex-start;padding-right:40px}.adm-dh h2{font-size:19px;margin:0;line-height:1.25}.adm-dh .avatar{flex:none;display:grid;place-items:center}.adm-dh .avatar svg{width:20px;height:20px;color:#fff}
+.adm-dtabs button{flex:none;white-space:nowrap;padding:8px 10px}
+.adm-mini{display:grid;gap:6px}
+.adm-mi{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;background:var(--card);border:1px solid var(--line);border-radius:10px;width:100%}
+.adm-mi span{font-size:12px;color:var(--muted);white-space:pre-wrap}.adm-mi.me{background:var(--violet-soft)}.adm-mi.note-i{background:#fffbea;border-color:#f3e3a6}
+button.adm-mi:hover{border-color:#d8d2ee}
+.adm-supplier{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.adm-tl{list-style:none;margin:0;padding:0 0 0 6px;display:grid;gap:0}
+.adm-tl li{position:relative;padding:0 0 14px 22px;display:grid;color:var(--muted)}
+.adm-tl li:before{content:'';position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid #cfcbe0;background:var(--bg)}
+.adm-tl li:after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:2px;background:#e4e1ef}.adm-tl li:last-child:after{display:none}
+.adm-tl li.done{color:var(--ink)}.adm-tl li.done:before{background:var(--violet);border-color:var(--violet)}
+.adm-tl li.bad:before{background:var(--bad);border-color:var(--bad)}.adm-tl li.warn:before{background:var(--warn);border-color:var(--warn)}
+.adm-tl li span{font-size:12px;color:var(--muted)}
+.linkbtn{color:var(--violet);font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:0;font:inherit}
+@keyframes slidein{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media(max-width:719px){.adm-table .hm{display:none}.adm-kpi .v{font-size:19px}}
+@media(min-width:720px){.adm-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.adm-kpis.sm{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1000px){
+ .adm{grid-template-columns:248px minmax(0,1fr)}
+ .adm-side{display:grid;gap:14px;position:sticky;top:12px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;max-height:calc(100vh - 110px);overflow:auto}
+ .adm-brand{display:grid;gap:8px;padding:0 6px}.adm-brand b{font:800 20px var(--display);letter-spacing:-.02em}.adm-brand b span{color:var(--ok)}.adm-brand .pill{justify-self:start}
+ .adm-side nav{display:grid;gap:2px}
+ .adm-nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-align:left;font-weight:600;font-size:14px;color:var(--muted);width:100%}
+ .adm-nav svg{width:18px;height:18px;flex:none}.adm-nav span:not(.adm-badge){flex:1}
+ .adm-nav:hover{background:var(--bg);color:var(--ink)}.adm-nav.on{background:var(--violet-soft);color:var(--violet)}
+ .adm-side-foot{padding:8px 6px 0;border-top:1px solid var(--line)}
+ .adm-mnav{display:none}
+ .adm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .adm-grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -805,7 +913,7 @@ window.addEventListener('hashchange',()=>{ S.route=routeFromHash(); closeSheet()
 function go(r){ if(location.hash!=='#'+r) location.hash=r; else { S.route=r; render(); } }
 
 /* ============ Rendu ============ */
-function render(){
+function render(){ if(typeof applyContenus==='function') applyContenus();
   S.route=routeFromHash();
   if(S.route==='admin'&&S.loaded&&!isAdmin()) S.route='compte';
   const pro=isLogged()&&myCompte().type!=='particulier';
@@ -868,7 +976,7 @@ function viewAcheter(){
     const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
     const nbVend=new Set(act.map(a=>a.sellerId)).size; const nbVeh=Object.keys(VEHICLES).length;
     out+=`<section class="card hero brandhero stack">
-      <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">Pièces auto neuves, jamais montées, vendues par des particuliers, garages et magasins. Moins cher qu’en boutique.</p></div>
+      <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">${esc(typeof heroLead==='function'?heroLead():'Pièces auto neuves, jamais montées, vendues par des particuliers, garages et magasins. Moins cher qu’en boutique.')}</p></div>
       <form class="stack" data-form="plate" style="gap:10px">
         <label class="small muted" for="plateIn" style="font-weight:600">Votre plaque : on trouve les pièces compatibles</label>
         <div class="plate"><span class="eu"><i></i>F</span><input id="plateIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" maxlength="9" aria-label="Plaque d'immatriculation"></div>
@@ -2963,6 +3071,484 @@ function exportDac7(annee){ annee=annee||new Date().getFullYear()-1; const T=t=>
     rows.push([c.nom,TYPES[c.type]||c.type,decl?'oui':'non (sous les seuils)',f.prenom||'',f.naissance||'',f.adresse||'',f.nif||'',c.siret||'',c.email||'',c.stripeAccountId?'oui':'non',v.length,tot,...q.map(r2),fr,fiscManque(c).join(' ; ')]); }
   downloadText(`repieces-dac7-${annee}.csv`,csvOf(rows)); toast(rows.length>1?`${rows.length-1} vendeur${rows.length>2?'s':''} exporté${rows.length>2?'s':''} (${annee})`:`Aucune vente en ${annee}`); }
 Object.assign(ACT,{'fisc-open':()=>openFisc(),'fisc-save':()=>saveFisc(),'export-dac7':el=>exportDac7(+el.dataset.y||undefined)});
+/* =====================================================================
+   ADMINISTRATION REpieces — cockpit (barre latérale, recherche globale, tableaux,
+   panneaux de détail). Les droits réels sont appliqués par la base (RLS + triggers,
+   supabase/admin_v1.sql) et par le serveur (/api/admin, /api/stripe/*) :
+   l'interface ne fait qu'afficher ce que l'admin a le droit de voir et de faire.
+   ===================================================================== */
+Object.assign(ICONS,{
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.5a3 3 0 010 6M21 20c0-2.6-1.6-4.6-4-5.3"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+  euro:'<path d="M17 6.5A6.5 6.5 0 007 12a6.5 6.5 0 0010 5.5"/><path d="M4 10h9M4 14h9"/>',
+  gavel:'<path d="M14 4l6 6M11 7l6 6M8 10l3-3M14 16l3-3M3 21l7-7"/>',
+  rocket:'<path d="M5 15c-1 1-2 5-2 5s4-1 5-2M9 13l2 2M14 4c3 0 6 3 6 6l-7 7-6-6 7-7z"/><circle cx="15" cy="9" r="1.5"/>',
+  brush:'<path d="M20 4L9 15M7 15c-2 0-3 2-3 5 3 0 5-1 5-3"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  alert:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/>',
+  sort:'<path d="M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7"/>'
+});
+const ADM_SECS=[
+  {k:'vue',l:'Vue d’ensemble',i:'home'},
+  {k:'users',l:'Utilisateurs et entreprises',i:'users',p:'support'},
+  {k:'annonces',l:'Annonces et stocks',i:'box',p:'catalogue'},
+  {k:'imports',l:'Imports',i:'upload',p:'catalogue'},
+  {k:'commandes',l:'Commandes et livraison',i:'truck',p:'support'},
+  {k:'paiements',l:'Paiements et commissions',i:'euro',p:'finance'},
+  {k:'litiges',l:'Litiges et modération',i:'gavel',p:'support'},
+  {k:'croissance',l:'Croissance et ventes',i:'rocket'},
+  {k:'contenus',l:'Contenus et identité',i:'brush',p:'owner'},
+  {k:'params',l:'Paramètres et sécurité',i:'lock'}
+];
+const ADM_PERM_L={owner:'Propriétaire',support:'Support',catalogue:'Catalogue',finance:'Finance'};
+const ADM_PER=[[7,'7 j'],[30,'30 j'],[90,'90 j'],[365,'12 mois']];
+function A(){ if(!S.adm) S.adm={sec:'vue',per:30,f:{},sort:{},page:{},sel:{},perms:null,drawer:null,gq:''}; return S.adm; }
+function admPerms(){ const a=A(); if(S.mode!=='db') return ['owner']; return a.perms||[]; }
+function admCan(p){ const ps=admPerms(); return ps.includes('owner')||(p?ps.includes(p):true); }
+function admLoadPerms(){ const a=A(); if(S.mode!=='db'||a.permsBusy||a.perms) return; a.permsBusy=true;
+  apiCall('/admin',{action:'whoami'}).then(r=>{ a.perms=r.perms||[]; a.mfa=!!r.mfa; a.aal=r.aal; a.permsBusy=false; render(); })
+  .catch(e=>{ a.permsBusy=false; a.permsErr=e.message||'Accès refusé'; a.perms=[]; render(); }); }
+const DAY_A=864e5;
+const okOrder=c=>!['attente_paiement','annulee','remboursee'].includes(c.status);
+const qteOf=c=>(c.items&&c.items.length?c.items.reduce((s,i)=>s+(+i.qte||1),0):(+c.qte||1));
+const gmvOf=c=>+c.prix*((c.items&&c.items.length)?1:(+c.qte||1))||0;
+const revOf=c=>(+c.fee||0)+(c.ship?(+cfg().labelMargin||0):0)+(+c.commission||0);
+function inWin(t,from,to){ return t>=from&&t<to; }
+function admWin(){ const p=A().per*DAY_A, now=Date.now(); return {from:now-p,to:now,pfrom:now-2*p,pto:now-p}; }
+function delta(cur,prev){ if(!prev&&!cur) return ''; if(!prev) return `<span class="dl up">nouveau</span>`; const d=Math.round((cur-prev)/prev*100); return `<span class="dl ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)} %</span>`; }
+function sellerOf(id){ return compteOf(id)||{nom:'Compte supprimé',type:'particulier'}; }
+function lateOrders(){ const now=Date.now(); return S.commandes.filter(c=>(c.status==='payee'&&c.mode!=='retrait'&&now-c.createdAt>2*DAY_A)||(c.status==='expediee'&&now-(c.expedieAt||c.createdAt)>8*DAY_A)); }
+function payAnomalies(){ return S.commandes.filter(c=>(c.status==='terminee'&&c.payoutPending&&!c.test)||c.payoutError||(c.refund&&c.refund.error)); }
+function prosPending(){ return S.comptes.filter(c=>c.type!=='particulier'&&c.kyc!=='verified'&&!c.proVerifie&&c.statut!=='bloque'); }
+function dormant(days=60){ return activeAnnonces().filter(a=>Date.now()-(a.createdAt||Date.now())>days*DAY_A&&annStats(a).ventes===0); }
+function topSearched(){ const m={}; for(const al of S.alertes){ if(String(al.id||'').startsWith('suivi_')) continue; const k=al.label||al.pk||al.ref||'?'; m[k]=(m[k]||0)+1; } for(const d of S.demandes){ if(d.status!=='ouverte') continue; const k=d.ref||d.piece||d.titre||'?'; m[k]=(m[k]||0)+1; } return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function dupGroups(){ const m={}; for(const a of S.annonces){ if(a.status!=='active') continue; for(const r of (a.refs||[]).slice(0,1)){ const k=a.sellerId+'|'+refKey(r); (m[k]=m[k]||[]).push(a); } } return Object.values(m).filter(g=>g.length>1); }
+function admAnnFlags(a){ const f=[]; if(ficheScore(a)<70) f.push(['incomplete','Fiche incomplète','warn']); if(a.verifie===false) f.push(['compat','Compatibilité à vérifier','warn']); if(reportsFor(a.id)) f.push(['signal','Signalée','bad']); if(dupIds().has(a.id)) f.push(['doublon','Doublon possible','warn']); if(a.status==='active'&&Date.now()-(a.createdAt||0)>60*DAY_A&&annStats(a).ventes===0) f.push(['dormant','Stock dormant','grey']); return f; }
+let _dupCache=null,_dupAt=0; function dupIds(){ if(_dupCache&&Date.now()-_dupAt<3000) return _dupCache; _dupCache=new Set(dupGroups().flat().map(a=>a.id)); _dupAt=Date.now(); return _dupCache; }
+
+/* ---------- priorités ---------- */
+function admPriorities(){
+  const P=[]; const lit=S.litiges.filter(l=>l.status==='ouvert');
+  for(const l of lit){ const c=S.commandes.find(x=>x.id===l.orderId); const h=Math.round((Date.now()-l.createdAt)/36e5); P.push({sev:h>36?0:1,t:`Litige ${h>36?'à trancher aujourd’hui':'ouvert'} · ${c?esc(c.titre):''}`,d:`« ${esc(l.motif||'')} » · ouvert il y a ${h} h (engagement : 48 h)`,sec:'litiges',id:l.orderId,kind:'cmd'}); }
+  for(const c of payAnomalies()) P.push({sev:0,t:`Paiement en anomalie · ${esc(c.titre)}`,d:esc(c.payoutError||(c.refund&&c.refund.error)||'Virement vendeur en attente'),sec:'paiements',id:c.id,kind:'cmd'});
+  for(const c of lateOrders()) P.push({sev:c.status==='payee'&&Date.now()-c.createdAt>4*DAY_A?0:1,t:`${c.status==='payee'?'Pas encore expédiée':'Livraison anormalement longue'} · ${esc(c.titre)}`,d:`${esc(sellerOf(c.sellerId).nom)} · commande du ${dateFr(c.createdAt)}${c.status==='payee'?' · annulation automatique à J+5':''}`,sec:'commandes',id:c.id,kind:'cmd'});
+  const sig=S.signalements.filter(s=>s.status==='ouvert'); if(sig.length) P.push({sev:1,t:`${sig.length} signalement${sig.length>1?'s':''} d’annonce à examiner`,d:[...new Set(sig.map(s=>s.motif))].slice(0,3).map(esc).join(' · '),sec:'litiges'});
+  const k=S.comptes.filter(c=>c.kyc==='pending'); if(k.length) P.push({sev:2,t:`${k.length} vérification${k.length>1?'s':''} d’identité en attente`,d:k.slice(0,4).map(c=>esc(c.nom)).join(', '),sec:'users',f:{kyc:'pending'}});
+  const pp=prosPending().filter(c=>c.kyc!=='pending'); if(pp.length) P.push({sev:2,t:`${pp.length} professionnel${pp.length>1?'s':''} non vérifié${pp.length>1?'s':''}`,d:'Kbis ou pièce d’identité à demander avant les offres réservées aux pros',sec:'users',f:{type:'pro',kyc:'non'}});
+  const imp=(A().imports||[]).filter(i=>i.nErrors>0&&Date.now()-(i.at||0)<7*DAY_A); if(imp.length) P.push({sev:2,t:`${imp.length} import${imp.length>1?'s':''} avec erreurs cette semaine`,d:imp.slice(0,3).map(i=>esc(sellerOf(i.sellerId).nom)+' · '+i.nErrors+' ligne'+(i.nErrors>1?'s':'')).join(' · '),sec:'imports'});
+  const dg=demandGroups().slice(0,3); if(dg.length) P.push({sev:3,t:`${dg.reduce((s,g)=>s+g.n,0)} recherche${dg.reduce((s,g)=>s+g.n,0)>1?'s':''} d’acheteurs sans offre`,d:dg.map(g=>esc(g.label)).join(' · '),sec:'croissance'});
+  const inc=activeAnnonces().filter(a=>ficheScore(a)<70); if(inc.length) P.push({sev:3,t:`${inc.length} annonce${inc.length>1?'s':''} à compléter`,d:'Photo, référence ou compatibilité manquante : elles se vendent moins',sec:'annonces',f:{flag:'incomplete'}});
+  return P.sort((a,b)=>a.sev-b.sev);
+}
+const SEV=[['bad','Urgent'],['warn','Aujourd’hui'],['blue','Cette semaine'],['grey','À planifier']];
+
+/* ---------- graphiques ---------- */
+function admSpark(cur,prev,h=120){ const n=cur.length, mx=Math.max(1,...cur,...prev); const W=600; const x=i=>Math.round(i*(W-8)/Math.max(1,n-1))+4, y=v=>Math.round(h-6-(v/mx)*(h-16));
+  const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+  return `<svg class="adm-spark" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" role="img" aria-label="Évolution du volume de ventes">
+    <path d="${path(prev)}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+    <path d="${path(cur)} L ${x(n-1)} ${h} L ${x(0)} ${h} Z" fill="var(--violet-soft)" opacity=".7"/>
+    <path d="${path(cur)}" fill="none" stroke="var(--violet)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`; }
+function seriesOf(from,to,buckets,fn){ const step=(to-from)/buckets; const out=Array(buckets).fill(0); for(const c of S.commandes){ if(!okOrder(c)) continue; if(c.createdAt<from||c.createdAt>=to) continue; out[Math.min(buckets-1,Math.floor((c.createdAt-from)/step))]+=fn(c); } return out; }
+
+/* ---------- tableau générique ---------- */
+function admTable(id,cols,rows,opt={}){
+  const a=A(); const so=a.sort[id]||opt.sort||null; let r=[...rows];
+  if(so){ const col=cols.find(c=>c.k===so.k); if(col){ const v=col.v||(x=>x[col.k]); r.sort((x,y)=>{ const p=v(x),q=v(y); return (p>q?1:p<q?-1:0)*(so.d==='desc'?-1:1); }); } }
+  const per=opt.per||25, pg=Math.min(a.page[id]||0,Math.max(0,Math.ceil(r.length/per)-1)), slice=r.slice(pg*per,pg*per+per); const sel=a.sel[id]||(a.sel[id]=new Set());
+  if(!rows.length) return `<div class="adm-empty">${ico(opt.emptyIco||'check')}<b>${opt.empty||'Aucun résultat'}</b><span>${opt.emptyHint||'Modifiez les filtres ou la période.'}</span></div>`;
+  return `<div class="adm-tablewrap"><table class="adm-table"><thead><tr>${opt.select?`<th class="ck"><input type="checkbox" aria-label="Tout sélectionner" data-act="adm-selall" data-t="${id}" ${slice.length&&slice.every(x=>sel.has(x.id))?'checked':''}></th>`:''}${cols.map(c=>`<th class="${c.num?'num':''} ${c.hide?'hm':''}">${c.v||c.k?`<button class="th" data-act="adm-sort" data-t="${id}" data-k="${c.k}">${c.l}${so&&so.k===c.k?(so.d==='desc'?' ↓':' ↑'):''}</button>`:c.l}</th>`).join('')}</tr></thead>
+  <tbody>${slice.map(x=>`<tr class="${opt.open?'click':''} ${sel.has(x.id)?'on':''}" ${opt.open?`data-act="adm-open" data-kind="${opt.open}" data-id="${esc(x.id)}"`:''}>${opt.select?`<td class="ck" data-stop="1"><input type="checkbox" aria-label="Sélectionner" data-act="adm-sel" data-t="${id}" data-id="${esc(x.id)}" ${sel.has(x.id)?'checked':''}></td>`:''}${cols.map(c=>`<td class="${c.num?'num':''} ${c.hide?'hm':''}">${c.r?c.r(x):esc(x[c.k]==null?'':x[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  ${r.length>per?`<div class="adm-pager"><span class="xs muted">${pg*per+1}–${Math.min(r.length,pg*per+per)} sur ${r.length}</span><button class="btn ghost sm" data-act="adm-page" data-t="${id}" data-p="${pg-1}" ${pg<=0?'disabled':''}>Précédent</button><button class="btn ghost sm" data-act="adm-page" data-t="${id}" data-p="${pg+1}" ${(pg+1)*per>=r.length?'disabled':''}>Suivant</button></div>`:`<div class="adm-pager"><span class="xs muted">${r.length} ligne${r.length>1?'s':''}</span></div>`}`;
+}
+function fv(k,d=''){ const f=A().f[A().sec]||{}; return f[k]!=null?f[k]:d; }
+function admFilters(items){ const n=Object.values(A().f[A().sec]||{}).filter(v=>v!==''&&v!=='all'&&v!=='0'&&v!==0).length; const wide=typeof window!=='undefined'&&window.innerWidth>=720; return `<details class="adm-fd" ${wide||A().fOpen?'open':''}><summary data-act="adm-fopen">${ico('filter')} Filtres${n?` <span class="adm-badge" style="background:var(--violet)">${n}</span>`:''}</summary><div class="adm-filters">${items[0]}${items.slice(1).join('')}${admViewsHtml()}</div></details>`; }
+function fSel(k,label,opts){ const v=fv(k); return `<label class="adm-f"><span>${label}</span><select data-admf="${k}">${opts.map(([o,l])=>`<option value="${o}" ${String(v)===String(o)?'selected':''}>${l}</option>`).join('')}</select></label>`; }
+function fTxt(k,label,ph){ return `<label class="adm-f grow"><span>${label}</span><input data-admf="${k}" id="admf_${k}" value="${esc(fv(k))}" placeholder="${ph||''}" autocomplete="off"></label>`; }
+/* vues enregistrées (par navigateur) */
+function admViews(){ try{ return JSON.parse(localStorage.getItem('rp_adm_views')||'{}')||{}; }catch{ return {}; } }
+function admViewsHtml(){ const v=(admViews()[A().sec]||[]); return `<div class="adm-views">${v.map((x,i)=>`<button class="chip" data-act="adm-view" data-i="${i}">${esc(x.n)}</button>`).join('')}<button class="chip ghost" data-act="adm-view-save" title="Enregistrer ces filtres">${ico('save')} Enregistrer la vue</button>${Object.keys(A().f[A().sec]||{}).length?`<button class="chip ghost" data-act="adm-reset">Réinitialiser</button>`:''}</div>`; }
+
+/* ---------- coquille ---------- */
+function viewAdmin(){
+  if(!isAdmin()) return admGate();
+  const a=A(); admLoadPerms(); admLoadImports();
+  if(S.mode==='db'&&!a.perms) return `<div class="adm"><div class="adm-empty">${'<span class="spin"></span>'}<b>Chargement de vos droits…</b></div></div>`;
+  if(S.mode==='db'&&!a.perms.length) return admGate(a.permsErr);
+  const secs=ADM_SECS.filter(s=>!s.p||admCan(s.p)); if(!secs.some(s=>s.k===a.sec)) a.sec='vue';
+  const badge=k=>{ const n=k==='litiges'?S.litiges.filter(l=>l.status==='ouvert').length+S.signalements.filter(s=>s.status==='ouvert').length:k==='commandes'?lateOrders().length:k==='users'?S.comptes.filter(c=>c.kyc==='pending').length:k==='paiements'?payAnomalies().length:k==='imports'?(a.imports||[]).filter(i=>i.nErrors>0&&!i.vu).length:0; return n?`<span class="adm-badge">${n}</span>`:''; };
+  const body=({vue:admVue,users:admUsers,annonces:admAnnonces,imports:admImports,commandes:admCommandes,paiements:admPaiements,litiges:admLitiges,croissance:admCroissance,contenus:admContenus,params:admParams})[a.sec]();
+  return `<div class="adm">
+    <aside class="adm-side"><div class="adm-brand"><b><span>RE</span>pieces</b><span class="pill">${ico('shield')} ${admPerms().map(p=>ADM_PERM_L[p]||p).join(' · ')}</span></div>
+      <nav>${secs.map(s=>`<button class="adm-nav ${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${ico(s.i)}<span>${s.l}</span>${badge(s.k)}</button>`).join('')}</nav>
+      <div class="adm-side-foot xs muted">${S.mode==='db'?'Données réelles · production':'Mode démo : données fictives'}<br>${a.mfa?'2FA active':'2FA non activée'}</div></aside>
+    <div class="adm-main">
+      <div class="adm-top"><div class="adm-search">${ico('search')}<input id="admGq" placeholder="Rechercher un compte, une référence, une commande…  (Ctrl K)" value="${esc(a.gq)}" autocomplete="off" aria-label="Recherche globale"><div id="admGres" class="adm-gres">${admGlobalRes()}</div></div>
+        <div class="seg adm-per">${ADM_PER.map(([d,l])=>`<button class="${a.per===d?'on':''}" data-act="adm-per" data-d="${d}">${l}</button>`).join('')}</div></div>
+      <div class="adm-mnav seg scroll">${secs.map(s=>`<button class="${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${s.l.split(' ')[0]}${badge(s.k)}</button>`).join('')}</div>
+      <h1 class="adm-h1">${ADM_SECS.find(s=>s.k===a.sec).l}</h1>
+      ${S.mode!=='db'?`<div class="note warn">${ico('info')}<div><b>Données de démonstration.</b> Sur app.repieces.fr connecté en admin, ce sont les vraies données.</div></div>`:''}
+      ${body}</div></div>${admDrawerHtml()}`;
+}
+function admGate(err){
+  const c=myCompte(); const needMfa=S.mode==='db'&&c&&c.role==='admin'&&c.mfa===true;
+  if(needMfa||(err&&/double authentification/.test(err))) return `<div class="adm"><div class="card pad stack" style="max-width:420px;margin:40px auto;gap:12px">${ico('key')}<h2>Code de sécurité</h2><p class="small muted">Votre compte administrateur est protégé par la double authentification. Saisissez le code à 6 chiffres affiché par votre application (Google Authenticator, 1Password…).</p><input class="input num" id="admMfaCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button class="btn primary block" data-act="adm-mfa-verify">Valider</button></div></div>`;
+  return `<div class="stack"><h1>Administration</h1><div class="note bad">${ico('shield')}<div>${esc(err||'Espace réservé à l’équipe Repieces.')}</div></div></div>`;
+}
+function admGlobalRes(){
+  const q=(A().gq||'').trim(); if(q.length<2) return ''; const ql=q.toLowerCase(), rk=refKey(q);
+  const cs=S.comptes.filter(c=>[c.nom,c.email,c.siret,c.ville,c.tel].some(v=>String(v||'').toLowerCase().includes(ql))).slice(0,5);
+  const an=S.annonces.filter(a=>a.titre.toLowerCase().includes(ql)||(a.refs||[]).some(r=>refKey(r).includes(rk))||(a.marque||'').toLowerCase().includes(ql)).slice(0,6);
+  const cm=S.commandes.filter(c=>c.id.toLowerCase().includes(ql)||invoiceNo(c).toLowerCase().includes(ql)||(c.titre||'').toLowerCase().includes(ql)||(c.tracking||'').toLowerCase().includes(ql)).slice(0,5);
+  if(!cs.length&&!an.length&&!cm.length) return `<div class="adm-gempty">Aucun résultat pour « ${esc(q)} »</div>`;
+  const grp=(t,arr,f)=>arr.length?`<div class="adm-gh">${t}</div>${arr.map(f).join('')}`:'';
+  return grp('Comptes',cs,c=>`<button class="adm-gi" data-act="adm-open" data-kind="user" data-id="${c.id}">${ico('user')}<span><b>${esc(c.nom)}</b><i>${TYPES[c.type]||''} · ${esc(c.ville||'')} · ${esc(c.email||'')}</i></span></button>`)
+   +grp('Annonces',an,a=>`<button class="adm-gi" data-act="adm-open" data-kind="ann" data-id="${a.id}">${ico('tag')}<span><b>${esc(a.titre)}</b><i>${esc((a.refs||[])[0]||'')} · ${eur(a.prix)} · ${esc(sellerOf(a.sellerId).nom)} · ${a.status}</i></span></button>`)
+   +grp('Commandes',cm,c=>`<button class="adm-gi" data-act="adm-open" data-kind="cmd" data-id="${c.id}">${ico('truck')}<span><b>${esc(invoiceNo(c))} · ${esc(c.titre)}</b><i>${eur(c.total)} · ${STATUS_L[c.status]||c.status} · ${dateFr(c.createdAt)}</i></span></button>`);
+}
+
+/* ---------- 1. vue d'ensemble ---------- */
+function kpi(v,l,sub,go,cls=''){ return `<button class="adm-kpi ${cls}" ${go?`data-act="adm-go" data-go='${esc(JSON.stringify(go))}'`:'disabled'}><span class="v num">${v}</span><span class="l">${l}</span>${sub?`<span class="s">${sub}</span>`:''}</button>`; }
+function admVue(){
+  const w=admWin(); const cur=S.commandes.filter(c=>okOrder(c)&&inWin(c.createdAt,w.from,w.to)), prev=S.commandes.filter(c=>okOrder(c)&&inWin(c.createdAt,w.pfrom,w.pto));
+  const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0));
+  const gmv=sum(cur,gmvOf), gmvP=sum(prev,gmvOf), rev=sum(cur,revOf)+sum(S.boosts.filter(b=>inWin(b.createdAt||0,w.from,w.to)),b=>+b.prix||0), revP=sum(prev,revOf);
+  const nu=S.comptes.filter(c=>inWin(c.createdAt||0,w.from,w.to)).length, nuP=S.comptes.filter(c=>inWin(c.createdAt||0,w.pfrom,w.pto)).length;
+  const act=activeAnnonces(); const vendActifs=new Set([...act.map(a=>a.sellerId),...cur.map(c=>c.sellerId)]).size;
+  const lit=S.litiges.filter(l=>l.status==='ouvert').length; const top=topSearched().slice(0,3);
+  const B=Math.min(30,A().per); const sc=seriesOf(w.from,w.to,B,gmvOf), sp=seriesOf(w.pfrom,w.pto,B,gmvOf);
+  const P=admPriorities();
+  return `<section class="adm-kpis">
+    ${kpi(eur(gmv),'Volume des ventes',delta(gmv,gmvP)+' vs période précédente',{sec:'commandes'},'hi')}
+    ${kpi(cur.length,'Commandes',delta(cur.length,prev.length),{sec:'commandes'})}
+    ${kpi(sum(cur,qteOf),'Pièces vendues',delta(sum(cur,qteOf),sum(prev,qteOf)),{sec:'commandes'})}
+    ${kpi(eur(rev),'Revenus Repieces',`${gmv?Math.round(rev/(gmv+rev)*1000)/10:0} % du total payé · ${delta(rev,revP)}`,{sec:'paiements'},'ok')}
+    ${kpi(nu,'Nouveaux comptes',delta(nu,nuP),{sec:'users',f:{depuis:A().per}})}
+    ${kpi(vendActifs,'Vendeurs actifs','annonce en ligne ou vente sur la période',{sec:'users',f:{actif:'1'}})}
+    ${kpi(prosPending().length,'Pros à valider','Kbis / identité',{sec:'users',f:{type:'pro',kyc:'non'}},prosPending().length?'warn':'')}
+    ${kpi(act.length,'Annonces actives',eur(r2(act.reduce((s,a)=>s+a.prix*(a.qte||1),0)))+' de stock en ligne',{sec:'annonces',f:{statut:'active'}})}
+    ${kpi(dormant().length,'Stocks dormants','en ligne depuis +60 j sans vente',{sec:'annonces',f:{flag:'dormant'}})}
+    ${kpi(lateOrders().length,'Commandes en retard','expédition > 48 h ou livraison > 8 j',{sec:'commandes',f:{retard:'1'}},lateOrders().length?'bad':'')}
+    ${kpi(payAnomalies().length,'Paiements en anomalie','virements ou remboursements bloqués',{sec:'paiements'},payAnomalies().length?'bad':'')}
+    ${kpi(lit,'Litiges ouverts','arbitrage sous 48 h',{sec:'litiges'},lit?'bad':'')}</section>
+  <div class="adm-grid2">
+    <section class="card pad stack" style="gap:10px"><div class="row between"><h3>${ico('alert')} À traiter en priorité</h3><span class="xs muted">${P.length} action${P.length>1?'s':''}</span></div>
+      ${P.length?P.slice(0,9).map(p=>`<button class="adm-prio" data-act="adm-go" data-go='${esc(JSON.stringify({sec:p.sec,f:p.f||null,open:p.id?{kind:p.kind,id:p.id}:null}))}'><span class="pill ${SEV[p.sev][0]}">${SEV[p.sev][1]}</span><div><b>${p.t}</b><span>${p.d}</span></div>${ico('chev')}</button>`).join(''):`<div class="adm-empty sm">${ico('check')}<b>Rien d’urgent</b><span>Profitez-en pour solliciter des vendeurs pros.</span></div>`}</section>
+    <section class="card pad stack" style="gap:10px"><div class="row between"><h3>Volume des ventes</h3><span class="xs muted"><i class="lg v"></i> période · <i class="lg p"></i> précédente</span></div>${admSpark(sc,sp)}
+      <div class="kv"><div><span>Panier moyen</span><b class="num">${cur.length?eur(r2(gmv/cur.length)):'—'}</b></div><div><span>Commission + frais / vente</span><b class="num">${cur.length?eur(r2(rev/cur.length)):'—'}</b></div></div>
+      <h3 style="margin-top:6px">Références les plus recherchées</h3>${top.length?top.map(([k,n])=>`<div class="row between small"><span class="ellip">${esc(k)}</span><b>${n} recherche${n>1?'s':''}</b></div>`).join(''):`<p class="small muted">Aucune recherche enregistrée pour l’instant.</p>`}</section></div>
+  ${resultatsHtml()}`;
+}
+
+/* ---------- 2. utilisateurs ---------- */
+function admUsers(){
+  const q=String(fv('q')).toLowerCase(), t=fv('type','all'), k=fv('kyc','all'), st=fv('statut','all'), dep=+fv('depuis',0), act=fv('actif','');
+  const actSet=new Set(activeAnnonces().map(a=>a.sellerId));
+  const rows=S.comptes.filter(c=>(!q||[c.nom,c.email,c.siret,c.ville,c.tel].some(v=>String(v||'').toLowerCase().includes(q)))&&(t==='all'||(t==='pro'?c.type!=='particulier':c.type===t))&&(k==='all'||(k==='non'?c.kyc!=='verified'&&!c.proVerifie:c.kyc===k))&&(st==='all'||(c.statut||'actif')===st)&&(!dep||(c.createdAt||0)>Date.now()-dep*DAY_A)&&(!act||actSet.has(c.id)))
+    .map(c=>{ const v=S.commandes.filter(x=>x.sellerId===c.id&&okOrder(x)); return {...c,_ann:S.annonces.filter(a=>a.sellerId===c.id&&a.status==='active').length,_v:v.length,_ca:r2(v.reduce((s,x)=>s+gmvOf(x),0)),_ach:S.commandes.filter(x=>x.buyerId===c.id&&okOrder(x)).length}; });
+  return admFilters([fTxt('q','Recherche','Nom, e-mail, SIRET, ville, téléphone'),fSel('type','Profil',[['all','Tous'],['particulier','Particuliers'],['pro','Tous les pros'],['garage','Garages'],['magasin','Magasins'],['distributeur','Distributeurs / fournisseurs']]),fSel('kyc','Vérification',[['all','Toutes'],['pending','En attente'],['verified','Vérifiés'],['non','Non vérifiés'],['rejected','Refusés']]),fSel('statut','Statut',[['all','Tous'],['actif','Actifs'],['bloque','Suspendus']])])
+  +admTable('users',[
+    {k:'nom',l:'Compte',r:c=>`<div class="adm-who"><span class="avatar sm" style="background:${c.type==='particulier'?'var(--ok)':c.type==='garage'?'var(--blue)':'var(--violet)'}">${esc(initials(c.nom||'?'))}</span><span><b>${esc(c.nom||'(sans nom)')}</b>${c.role==='admin'?' <span class="pill" style="padding:0 6px">admin</span>':''}<i>${esc(c.email||'')}</i></span></div>`},
+    {k:'type',l:'Profil',r:c=>TYPES[c.type]||c.type,hide:1},{k:'ville',l:'Ville',hide:1},
+    {k:'createdAt',l:'Inscrit',r:c=>dateFr(c.createdAt||0),v:c=>c.createdAt||0,hide:1},
+    {k:'_ann',l:'Annonces',num:1},{k:'_v',l:'Ventes',num:1},{k:'_ca',l:'CA vendeur',num:1,r:c=>eur(c._ca)},
+    {k:'kyc',l:'Vérification',r:c=>kycPill(c)+(c.statut==='bloque'?' <span class="pill bad">suspendu</span>':'')}],rows,{open:'user',sort:{k:'createdAt',d:'desc'},empty:'Aucun compte',emptyIco:'users'});
+}
+
+/* ---------- 3. annonces et stocks ---------- */
+function admAnnonces(){
+  const q=String(fv('q')).toLowerCase(), rk=refKey(fv('q')), vend=fv('vendeur','all'), et=fv('etat','all'), st=fv('statut','all'), fl=fv('flag','all'), age=+fv('age',0), qm=+fv('qte',0), mq=String(fv('marque')).toLowerCase();
+  const sellers=[...new Set(S.annonces.map(a=>a.sellerId))].map(id=>[id,sellerOf(id).nom]).sort((a,b)=>String(a[1]).localeCompare(b[1]));
+  const rows=S.annonces.filter(a=>(!q||a.titre.toLowerCase().includes(q)||(a.refs||[]).some(r=>refKey(r).includes(rk)))&&(vend==='all'||a.sellerId===vend)&&(et==='all'||a.etat===et)&&(st==='all'||a.status===st)&&(!mq||(a.marque||'').toLowerCase().includes(mq))&&(!age||Date.now()-(a.createdAt||0)>age*DAY_A)&&(!qm||(+a.qte||1)>=qm)&&(fl==='all'||admAnnFlags(a).some(f=>f[0]===fl)))
+    .map(a=>({...a,_s:annStats(a),_f:admAnnFlags(a)}));
+  const sel=A().sel.ann||new Set();
+  return admFilters([fTxt('q','Titre ou référence','402064151R, disques…'),fTxt('marque','Marque','Bosch, Valeo…'),fSel('vendeur','Vendeur',[['all','Tous'],...sellers]),fSel('statut','Statut',[['all','Tous'],['active','En ligne'],['vendue','Vendues'],['masquee','Masquées'],['reservee','Réservées']]),fSel('etat','État',[['all','Tous'],...Object.entries(ETATS)]),fSel('flag','Contrôle',[['all','Tout'],['incomplete','Fiches incomplètes'],['doublon','Doublons possibles'],['compat','Compatibilité à vérifier'],['signal','Signalées'],['dormant','Stocks dormants']]),fSel('age','Ancienneté',[[0,'Toutes'],[30,'+30 j'],[60,'+60 j'],[90,'+90 j']]),fSel('qte','Quantité',[[0,'Toutes'],[2,'≥ 2'],[5,'≥ 5'],[10,'≥ 10']])])
+  +(sel.size?`<div class="adm-bulk"><b>${sel.size} sélectionnée${sel.size>1?'s':''}</b><button class="btn ghost sm" data-act="adm-bulk" data-op="masquer">Masquer</button><button class="btn ghost sm" data-act="adm-bulk" data-op="activer">Remettre en ligne</button><button class="btn ghost sm" data-act="adm-bulk" data-op="archiver">Archiver</button><button class="btn ghost sm" data-act="adm-bulk" data-op="verifier">Marquer compatibilité vérifiée</button><button class="btn ghost sm" data-act="adm-selclear" data-t="ann">Désélectionner</button></div>`:'')
+  +admTable('ann',[
+    {k:'titre',l:'Annonce',r:a=>`<div class="adm-who"><span class="adm-th">${photoOrArt(a)}</span><span><b>${esc(a.titre)}</b><i>${esc((a.refs||[]).join(' · ')||'sans référence')}${a.marque?' · '+esc(a.marque):''}</i></span></div>`},
+    {k:'vendeur',l:'Vendeur',r:a=>esc(sellerOf(a.sellerId).nom),v:a=>sellerOf(a.sellerId).nom,hide:1},
+    {k:'prix',l:'Prix',num:1,r:a=>eur(a.prix)+(a.baisse&&a.baisse.on?` <span title="Baisse automatique" style="color:var(--violet)">${ico('trend')}</span>`:'')},
+    {k:'qte',l:'Qté',num:1,r:a=>a.qte||1,v:a=>+a.qte||1},
+    {k:'vues',l:'Vues',num:1,r:a=>a._s.vues,v:a=>a._s.vues,hide:1},
+    {k:'createdAt',l:'Âge',num:1,r:a=>a._s.age+' j',v:a=>-(a.createdAt||0),hide:1},
+    {k:'status',l:'Statut',r:a=>`<span class="pill ${a.status==='active'?'ok':a.status==='masquee'?'bad':'grey'}">${a.status==='active'?'en ligne':a.status}</span> ${a._f.map(f=>`<span class="pill ${f[2]}" title="${f[1]}">${f[1]}</span>`).join(' ')}`}],rows,{open:'ann',select:true,sort:{k:'createdAt',d:'asc'},empty:'Aucune annonce',emptyIco:'box',emptyHint:S.annonces.length?'Modifiez les filtres.':'Le catalogue est vide : importez un stock ou publiez une pièce.'});
+}
+
+/* ---------- 4. imports ---------- */
+function admLoadImports(force){ const a=A(); if(S.mode!=='db'){ a.imports=a.imports||[]; return; } if(!admCan('catalogue')&&!admCan('support')) return; if(a.impBusy||(a.imports&&!force)) return; a.impBusy=true; apiCall('/admin',{action:'imports'}).then(r=>{ a.imports=r.imports||[]; a.impBusy=false; render(); }).catch(e=>{ a.impBusy=false; a.imports=[]; a.impErr=e.message; render(); }); }
+function impStatus(i){ if(!i.doneAt&&Date.now()-(i.at||0)<3600e3) return ['blue','En cours']; if(!i.doneAt) return ['bad','Interrompu']; if(i.nErrors>0) return ['warn','Partiel']; return ['ok','Réussi']; }
+function admImports(){
+  const a=A(); const L=a.imports; if(!L) return `<div class="adm-empty"><span class="spin"></span><b>Chargement des imports…</b></div>`;
+  const st=fv('st','all'); const rows=L.filter(i=>st==='all'||impStatus(i)[1]===st).map(i=>({...i,id:i.key}));
+  return `<div class="note">${ico('info')}<div>Un import peut être relancé autant de fois que nécessaire : chaque ligne est rapprochée par sa référence exacte, une pièce déjà en ligne est mise à jour (prix, quantité, conditions) et jamais dupliquée.</div></div>`
+  +admFilters([fSel('st','Statut',[['all','Tous'],['En cours','En cours'],['Réussi','Réussis'],['Partiel','Partiellement échoués'],['Interrompu','Interrompus']])])
+  +`<div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-act="adm-imp-reload">Actualiser</button></div>`
+  +admTable('imp',[
+    {k:'at',l:'Date',r:i=>dateFr(i.at||0)+' '+new Date(i.at||0).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),v:i=>i.at||0},
+    {k:'vendeur',l:'Vendeur',r:i=>esc(sellerOf(i.sellerId).nom),v:i=>sellerOf(i.sellerId).nom},
+    {k:'file',l:'Fichier',r:i=>`<span class="ellip" style="max-width:180px;display:inline-block">${esc(i.file||'')}</span>`,hide:1},
+    {k:'total',l:'Lignes',num:1},{k:'created',l:'Créées',num:1},{k:'updated',l:'Mises à jour',num:1,hide:1},{k:'retired',l:'Retirées',num:1,hide:1},
+    {k:'nErrors',l:'Erreurs',num:1,r:i=>i.nErrors?`<b style="color:var(--bad)">${i.nErrors}</b>`:'0',v:i=>i.nErrors||0},
+    {k:'st',l:'Statut',r:i=>{ const s=impStatus(i); return `<span class="pill ${s[0]}">${s[1]}</span>`; },v:i=>impStatus(i)[1]}],rows,{open:'imp',sort:{k:'at',d:'desc'},empty:'Aucun import pour l’instant',emptyIco:'upload',emptyHint:'Les imports Excel / CSV des vendeurs apparaîtront ici avec leurs erreurs.'});
+}
+
+/* ---------- 5. commandes ---------- */
+function admCommandes(){
+  const st=fv('status','all'), rt=fv('retard',''), md=fv('mode','all'), q=String(fv('q')).toLowerCase(); const late=new Set(lateOrders().map(c=>c.id)); const w=admWin();
+  const rows=S.commandes.filter(c=>(st==='all'||c.status===st)&&(!rt||late.has(c.id))&&(md==='all'||c.mode===md)&&(!q||[c.titre,c.id,invoiceNo(c),c.tracking,c.acheteurNom,sellerOf(c.sellerId).nom].some(v=>String(v||'').toLowerCase().includes(q))));
+  return admFilters([fTxt('q','Recherche','N°, pièce, suivi, acheteur, vendeur'),fSel('status','Statut',[['all','Tous'],...Object.entries(STATUS_L)]),fSel('mode','Livraison',[['all','Toutes'],['relay','Point relais'],['dom','Domicile'],['retrait','Retrait magasin']]),fSel('retard','Retard',[['','Toutes'],['1','En retard']])])
+  +admTable('cmd',[
+    {k:'createdAt',l:'Date',r:c=>dateFr(c.createdAt),v:c=>c.createdAt},
+    {k:'titre',l:'Commande',r:c=>`<b>${esc(c.titre)}</b><div class="xs muted">${esc(invoiceNo(c))}${c.items&&c.items.length>1?' · '+c.items.length+' articles':''}</div>`},
+    {k:'acheteur',l:'Acheteur → vendeur',r:c=>`${esc(c.acheteurNom||'')} → ${esc(sellerOf(c.sellerId).nom)}`,hide:1},
+    {k:'total',l:'Total',num:1,r:c=>eur(c.total)},
+    {k:'mode',l:'Livraison',r:c=>({relay:'Relais',dom:'Domicile',retrait:'Retrait'})[c.mode]||c.mode,hide:1},
+    {k:'status',l:'Statut',r:c=>`<span class="pill ${c.status==='litige'?'bad':c.status==='terminee'?'ok':c.status==='remboursee'||c.status==='annulee'?'grey':'blue'}">${STATUS_L[c.status]||c.status}</span>${late.has(c.id)?' <span class="pill bad">retard</span>':''}${c.payoutPending?' <span class="pill warn">virement</span>':''}`}],rows,{open:'cmd',sort:{k:'createdAt',d:'desc'},empty:'Aucune commande',emptyIco:'truck',emptyHint:'Les commandes payées apparaîtront ici avec leur chronologie complète.'});
+}
+
+/* ---------- 6. paiements ---------- */
+function admPaiements(){
+  const w=admWin(); const cur=S.commandes.filter(c=>okOrder(c)&&inWin(c.createdAt,w.from,w.to)); const s=(f)=>r2(cur.reduce((t,c)=>t+f(c),0));
+  const gmv=s(gmvOf), ship=s(c=>+c.ship||0), prot=s(c=>+c.fee||0), lab=s(c=>c.ship?(+cfg().labelMargin||0):0), comm=s(c=>+c.commission||0), boosts=r2(S.boosts.filter(b=>inWin(b.createdAt||0,w.from,w.to)).reduce((t,b)=>t+(+b.prix||0),0)), promo=s(c=>+c.remise||0);
+  const encaisse=s(c=>+c.total||0); const rev=r2(prot+lab+comm+boosts);
+  const refunds=S.commandes.filter(c=>c.status==='remboursee').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)); const an=payAnomalies();
+  const bar=(v,l,cls)=>`<div class="adm-split-i ${cls}" style="flex:${Math.max(v,0.0001)}"><b class="num">${eur(v)}</b><span>${l}</span></div>`;
+  return `<section class="card pad stack" style="gap:12px"><div class="row between"><h3>Où va l’argent payé par les acheteurs</h3><span class="xs muted">${ADM_PER.find(p=>p[0]===A().per)[1]}</span></div>
+    <div class="kv"><div><span>Total encaissé</span><b class="num">${eur(encaisse)}</b></div><div><span>dont transactions (prix des pièces)</span><b class="num">${eur(gmv)}</b></div><div><span>dont livraison refacturée</span><b class="num">${eur(ship)}</b></div><div><span>Revenus Repieces</span><b class="num" style="color:var(--ok)">${eur(rev)}</b></div></div>
+    <div class="adm-split">${bar(r2(gmv-comm),'Reversé aux vendeurs','v')}${bar(comm,'Commissions','c')}${bar(prot,'Protection acheteur','p')}${bar(lab,'Marge étiquettes','l')}${bar(boosts,'Boosts','b')}</div>
+    <p class="help">Les commissions sont retenues sur le prix de la pièce ; la protection et la livraison sont payées en plus par l’acheteur. Codes promo accordés : ${eur(promo)}.</p></section>
+  ${an.length?`<section class="card pad stack" style="gap:8px;border-color:var(--bad)"><h3>${ico('alert')} Anomalies de paiement</h3>${an.map(c=>`<button class="adm-prio" data-act="adm-open" data-kind="cmd" data-id="${c.id}"><span class="pill bad">${eur(c.net!=null?c.net:c.prix)}</span><div><b>${esc(c.titre)}</b><span>${esc(c.payoutError||(c.refund&&c.refund.error)||'Virement vendeur en attente')}</span></div>${ico('chev')}</button>`).join('')}</section>`:''}
+  ${admCan('finance')?margeCard():''}
+  <h2 class="adm-h2">Versements aux vendeurs</h2>${adminVersements()}
+  <h2 class="adm-h2">Remboursements</h2>${admTable('ref',[{k:'updatedAt',l:'Date',r:c=>dateFr(c.updatedAt||c.createdAt),v:c=>c.updatedAt||0},{k:'titre',l:'Commande',r:c=>esc(c.titre)},{k:'total',l:'Montant',num:1,r:c=>eur(c.total)},{k:'motif',l:'Motif',r:c=>esc((c.refund&&c.refund.reason)||c.refundReason||''),hide:1}],refunds,{open:'cmd',empty:'Aucun remboursement',emptyIco:'euro',emptyHint:'Tant mieux.'})}
+  <h2 class="adm-h2">Codes promo</h2>${adminPromos()}`;
+}
+
+/* ---------- 7. litiges et modération ---------- */
+function admLitiges(){
+  const lit=[...S.litiges].sort((a,b)=>(a.status==='ouvert'?-1:1)-(b.status==='ouvert'?-1:1)||b.createdAt-a.createdAt); const sig=[...S.signalements].sort((a,b)=>(a.status==='ouvert'?-1:1)-(b.status==='ouvert'?-1:1)||(b.createdAt||0)-(a.createdAt||0));
+  return `<h2 class="adm-h2">Litiges</h2>${admTable('lit',[
+    {k:'createdAt',l:'Ouvert',r:l=>timeAgo(l.createdAt),v:l=>l.createdAt},
+    {k:'cmd',l:'Commande',r:l=>{ const c=S.commandes.find(x=>x.id===l.orderId); return c?`<b>${esc(c.titre)}</b><div class="xs muted">${eur(c.total)} · ${esc(c.acheteurNom||'')} → ${esc(sellerOf(c.sellerId).nom)}</div>`:'—'; }},
+    {k:'motif',l:'Motif',r:l=>esc(l.motif||''),hide:1},
+    {k:'status',l:'Statut',r:l=>l.status==='ouvert'?`<span class="pill bad">ouvert</span>${Date.now()-l.createdAt>36*36e5?' <span class="pill warn">48 h bientôt dépassées</span>':''}`:`<span class="pill grey">${l.decision==='rembourser'?'remboursé':l.decision==='liberer'?'vendeur payé':'résolu'}</span>`}],lit.map(l=>({...l,id:l.orderId})),{open:'cmd',empty:'Aucun litige',emptyIco:'gavel'})}
+  <h2 class="adm-h2">Signalements d’annonces</h2>${admTable('sig',[
+    {k:'createdAt',l:'Reçu',r:s=>timeAgo(s.createdAt||0),v:s=>s.createdAt||0},
+    {k:'aid',l:'Annonce',r:s=>{ const a=S.annonces.find(x=>x.id===s.aid); return a?`<b>${esc(a.titre)}</b><div class="xs muted">${esc(sellerOf(a.sellerId).nom)}</div>`:'annonce supprimée'; }},
+    {k:'motif',l:'Motif',r:s=>esc(s.motif||'')+(s.detail?`<div class="xs muted">${esc(s.detail)}</div>`:'')},
+    {k:'status',l:'Décision',r:s=>s.status==='ouvert'?`<span class="row" style="gap:4px" data-stop="1"><button class="btn danger sm" data-act="adm-sig" data-id="${s.id}" data-v="masquer">Masquer l’annonce</button><button class="btn ghost sm" data-act="adm-sig" data-id="${s.id}" data-v="rejeter">Sans suite</button></span>`:`<span class="pill grey">${esc(s.decision||'traité')}</span>`}],sig.map(s=>({...s,id:s.id||s.aid})),{empty:'Aucun signalement',emptyIco:'flag'})}`;
+}
+
+/* ---------- 8. croissance ---------- */
+function admCroissance(){
+  const w=admWin(); const cur=S.commandes.filter(c=>okOrder(c)&&inWin(c.createdAt,w.from,w.to));
+  const vues=activeAnnonces().map(a=>({a,s:annStats(a)})).filter(x=>x.s.vues>=15&&x.s.ventes===0&&x.s.age>=10).sort((x,y)=>y.s.vues-x.s.vues).slice(0,8);
+  const dorm=dormant().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).slice(0,8);
+  const byCat={}, bySel={}; for(const c of cur){ byCat[c.cat||'autre']=(byCat[c.cat||'autre']||0)+gmvOf(c); bySel[c.sellerId]=(bySel[c.sellerId]||0)+gmvOf(c); }
+  const tops=(o,lab)=>{ const e=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5); const mx=Math.max(1,...e.map(x=>x[1])); return e.length?e.map(([k,v])=>`<div class="hbar"><span class="ellip">${esc(lab(k))}</span><i style="--w:${Math.round(v/mx*100)}%"></i><b class="num">${eur(r2(v))}</b></div>`).join(''):`<p class="small muted">Pas encore de ventes sur la période.</p>`; };
+  const bAnn=S.annonces.filter(a=>a.baisse&&a.baisse.on); const bAct=bAnn.filter(a=>a.status==='active'); const nextB=bAct.filter(a=>a.baisse.next&&!a.baisse.suspendu&&!a.baisse.fini).sort((a,b)=>a.baisse.next-b.baisse.next);
+  const soldB=bAnn.filter(a=>a.status==='vendue').length, soldN=S.annonces.filter(a=>!(a.baisse&&a.baisse.on)&&a.status==='vendue').length, totB=bAnn.length, totN=S.annonces.length-totB;
+  const dg=demandGroups(); const dem=S.demandes.filter(d=>d.status==='ouverte');
+  const pros=S.comptes.filter(c=>c.type!=='particulier'&&c.statut!=='bloque');
+  return `<div class="adm-grid2">
+   <section class="card pad stack" style="gap:8px"><div class="row between"><h3>Pièces recherchées absentes du catalogue</h3><span class="pill blue">${dg.reduce((s,g)=>s+g.n,0)+dem.length}</span></div>
+     ${dg.length||dem.length?[...dg.slice(0,6).map(g=>`<div class="adm-line"><div class="grow"><b>${esc(g.label)}</b><div class="xs muted">${esc(vehLabel(VEHICLES[g.vk]))} · ${g.n} acheteur${g.n>1?'s':''} en attente</div></div><button class="btn soft sm" data-act="adm-solliciter" data-label="${esc(g.label)}">Solliciter des pros</button></div>`),...dem.slice(0,4).map(d=>`<div class="adm-line"><div class="grow"><b>${esc(d.titre||d.piece||d.ref||'Demande')}</b><div class="xs muted">« Je cherche » · ${timeAgo(d.createdAt||0)}</div></div><button class="btn soft sm" data-act="adm-solliciter" data-label="${esc(d.titre||d.piece||d.ref||'')}">Solliciter des pros</button></div>`)].join(''):`<p class="small muted">Toute la demande enregistrée trouve une offre.</p>`}
+     <p class="help">« Solliciter » prépare un message pour les ${pros.length} vendeur${pros.length>1?'s':''} pro${pros.length>1?'s':''} actifs : vous choisissez les destinataires avant l’envoi.</p></section>
+   <section class="card pad stack" style="gap:8px"><h3>Consultées mais pas vendues</h3>
+     ${vues.length?vues.map(({a,s})=>`<div class="adm-line"><div class="grow"><b>${esc(a.titre)}</b><div class="xs muted">${s.vues} vues · ${s.interet} suivis · ${s.age} j · ${eur(a.prix)} · ${esc(sellerOf(a.sellerId).nom)}</div></div><button class="btn soft sm" data-act="adm-reco" data-id="${a.id}">Conseiller le vendeur</button></div>`).join(''):`<p class="small muted">Aucune annonce très vue sans vente (seuil : 15 vues, 10 jours).</p>`}
+     <p class="help">Hypothèses à tester une par une : prix au-dessus du marché, frais de port, photos, compatibilité peu claire.</p></section>
+   <section class="card pad stack" style="gap:8px"><h3>Stocks sans mouvement (+60 j)</h3>
+     ${dorm.length?dorm.map(a=>`<div class="adm-line"><div class="grow"><b>${esc(a.titre)}</b><div class="xs muted">${annStats(a).age} j · ${eur(a.prix)} × ${a.qte||1} · ${esc(sellerOf(a.sellerId).nom)}${a.baisse&&a.baisse.on?' · baisse auto active':''}</div></div><button class="btn soft sm" data-act="adm-reco" data-id="${a.id}" data-k="lot">Proposer un lot / une baisse</button></div>`).join(''):`<p class="small muted">Aucun stock dormant.</p>`}</section>
+   <section class="card pad stack" style="gap:8px"><h3>Ce qui marche (période)</h3><b class="xs muted">Catégories</b>${tops(byCat,k=>CATS[k]||k)}<b class="xs muted" style="margin-top:6px">Vendeurs</b>${tops(bySel,k=>sellerOf(k).nom)}</section></div>
+  <section class="card pad stack" style="gap:10px"><div class="row between"><h3>${ico('trend')} Baisse automatique</h3><span class="xs muted">${bAct.length} annonce${bAct.length>1?'s':''} en ligne avec une baisse</span></div>
+    <div class="kv"><div><span>Taux de vente avec baisse</span><b class="num">${totB?Math.round(soldB/totB*100)+' %':'—'}</b></div><div><span>Taux de vente sans baisse</span><b class="num">${totN?Math.round(soldN/totN*100)+' %':'—'}</b></div></div>
+    ${admTable('baisse',[{k:'titre',l:'Annonce',r:a=>`<b>${esc(a.titre)}</b><div class="xs muted">${esc(sellerOf(a.sellerId).nom)}</div>`},{k:'prix',l:'Prix',num:1,r:a=>eur(a.prix)},{k:'plancher',l:'Plancher',num:1,r:a=>eur(+a.baisse.plancher||0),v:a=>+a.baisse.plancher||0},{k:'next',l:'Prochaine baisse',r:a=>a.baisse.suspendu?'<span class="pill grey">en pause</span>':a.baisse.fini?'<span class="pill grey">plancher atteint</span>':a.baisse.next?dateFr(a.baisse.next)+' → '+eur(bPrixEtape(a.baisse,(+a.baisse.etape||0)+1)):'—',v:a=>a.baisse.next||9e15},{k:'regle',l:'Règle',r:a=>`−${a.baisse.pct} % / ${a.baisse.jours} j`,hide:1}],bAct,{open:'ann',sort:{k:'next',d:'asc'},per:10,empty:'Aucune baisse automatique active',emptyIco:'trend',emptyHint:'Les vendeurs l’activent eux-mêmes : Repieces ne modifie jamais un prix sans leur accord.'})}
+    <p class="help">Les baisses respectent les réglages et le plancher choisis par chaque vendeur ; l’administration peut consulter, pas forcer.</p></section>
+  <section class="card pad stack" style="gap:6px"><h3>Parcours d’achat</h3><p class="small muted">Les paniers abandonnés et les paiements non finalisés ne sont pas encore mesurés : les commandes en attente de paiement sont purgées et aucun outil d’analyse n’est branché. Prochaine étape : enregistrer anonymement « fiche vue → panier → paiement → payé » pour calculer les abandons.</p></section>`;
+}
+
+/* ---------- 9. contenus et identité ---------- */
+const CONT_KEYS=[['main','Accroche principale'],['perd','Titre de l’accueil'],['chance','Sous-slogan'],['repare','Slogan acheteurs'],['repart','Slogan étiquettes / partage'],['revanche','Slogan vendeurs']];
+var HERO_LEAD_DEF='Pièces auto neuves, jamais montées, vendues par des particuliers, garages et magasins. Moins cher qu’en boutique.';
+function contenus(){ return cfg().contenus||{}; }
+function sloganOf(k){ const c=contenus(); return (c.slogans&&c.slogans[k])||SLOGANS_DEF[k]||''; }
+function admContenus(){
+  const a=A(); const c=contenus(); const d=a.cdraft||(a.cdraft={slogans:{...SLOGANS_DEF,...(c.slogans||{})},heroLead:c.heroLead||HERO_LEAD_DEF,banner:cfg().banner||''});
+  const hist=(c.hist||[]).slice().reverse();
+  const reHi=s=>esc(s).replace(/RE/g,'<b>RE</b>');
+  return `<div class="adm-grid2"><section class="card pad stack" style="gap:10px"><h3>Textes du site</h3>
+    ${CONT_KEYS.map(([k,l])=>`<div class="field"><label for="ct_${k}">${l}</label><input class="input" id="ct_${k}" data-ct="${k}" value="${esc(d.slogans[k]||'')}" maxlength="90"></div>`).join('')}
+    <div class="field"><label for="ct_hero">Texte sous le titre de l’accueil</label><textarea class="input" id="ct_hero" data-ct="heroLead" rows="3" maxlength="240">${esc(d.heroLead)}</textarea></div>
+    <div class="field"><label for="ct_banner">Bannière en haut du site (vide = aucune)</label><input class="input" id="ct_banner" data-ct="banner" value="${esc(d.banner)}" maxlength="140" placeholder="Livraison offerte ce week-end…"></div>
+    <p class="help">Écrivez « RE » en majuscules : il sera mis en valeur automatiquement.</p>
+    <div class="row"><button class="btn ghost grow" data-act="adm-ct-reset">Annuler les modifications</button><button class="btn primary grow" data-act="adm-ct-save">Publier</button></div></section>
+   <section class="stack" style="gap:12px"><div class="card pad stack" style="gap:8px"><h3>Aperçu</h3><div class="adm-preview">${d.banner?`<div class="banner">${esc(d.banner)}</div>`:''}<div class="card hero brandhero stack" style="margin:0"><div><h1 class="hero-h1"><span class="slog">${reHi(d.slogans.perd)}</span></h1><p class="lead">${esc(d.heroLead)}</p></div><span class="xs muted">${reHi(d.slogans.main)} · ${reHi(d.slogans.chance)}</span></div></div></div>
+    <div class="card pad stack" style="gap:6px"><h3>Historique des versions</h3>${hist.length?hist.slice(0,12).map((h,i)=>`<div class="adm-line"><div class="grow"><b>${new Date(h.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</b><div class="xs muted">${esc(h.par||'')} · ${esc((h.v.slogans&&h.v.slogans.perd)||'')}</div></div><button class="btn ghost sm" data-act="adm-ct-restore" data-i="${hist.length-1-i}">Restaurer</button></div>`).join(''):`<p class="small muted">Aucune version publiée : le site utilise les textes d’origine.</p>`}</div></section></div>`;
+}
+
+/* ---------- 10. paramètres et sécurité ---------- */
+function admParams(){
+  const a=A(); if(S.mode==='db'&&!a.status&&!a.stBusy){ a.stBusy=true; apiCall('/admin',{action:'status'}).then(r=>{ a.status=r; a.stBusy=false; render(); }).catch(()=>{ a.stBusy=false; a.status={err:1}; render(); }); }
+  const st=a.status||{}; const ok=(v,l,sub)=>`<div class="adm-int"><span class="dot ${v?'ok':'bad'}"></span><div><b>${l}</b><span>${sub||''}</span></div></div>`;
+  const admins=S.comptes.filter(c=>c.role==='admin');
+  if(S.mode==='db'&&!a.log&&!a.logBusy) admLoadLog(0);
+  return `<div class="adm-grid2">
+   <section class="card pad stack" style="gap:10px"><h3>${ico('key')} Double authentification</h3>
+     ${a.mfa?`<div class="note ok">${ico('check')}<div><b>Active.</b> Les droits d’administration n’existent que dans une session validée par votre code.</div></div>`:`<p class="small">Protège l’administration si votre e-mail ou votre session sont compromis. Il vous faut une application d’authentification (Google Authenticator, 1Password, Authy).</p>${a.mfaQr?`<div class="adm-qr">${a.mfaQr}</div><p class="xs muted">Scannez ce QR code, puis saisissez le code affiché.</p><input class="input num" id="admMfaNew" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code"><button class="btn primary block" data-act="adm-mfa-confirm">Activer la double authentification</button>`:`<button class="btn primary block" data-act="adm-mfa-enroll" ${S.mode!=='db'?'disabled':''}>Activer</button>`}`}</section>
+   <section class="card pad stack" style="gap:10px"><h3>${ico('users')} Équipe et droits</h3>
+     ${admins.map(c=>{ const p=Array.isArray(c.adminPerms)?c.adminPerms:['owner']; return `<div class="adm-line"><div class="grow"><b>${esc(c.nom)}</b><div class="xs muted">${esc(c.email||'')}${c.mfa?' · 2FA':''}</div></div>${admCan('owner')&&c.id!==S.me?Object.keys(ADM_PERM_L).map(k=>`<label class="chip ${p.includes(k)?'on':''}"><input type="checkbox" hidden data-act="adm-perm" data-id="${c.id}" data-p="${k}" ${p.includes(k)?'checked':''}>${ADM_PERM_L[k]}</label>`).join(''):`<span class="pill">${p.map(x=>ADM_PERM_L[x]).join(' · ')}</span>`}</div>`; }).join('')}
+     ${admCan('owner')?`<div class="row" style="gap:6px"><input class="input grow" id="admNewAdmin" placeholder="E-mail d’un compte existant"><button class="btn ghost" data-act="adm-add-admin">Ajouter (support)</button></div><p class="help">Propriétaire : tout. Support : comptes, commandes, litiges, modération. Catalogue : annonces et imports. Finance : remboursements, versements, marge. Chaque droit est vérifié par la base et le serveur, pas seulement à l’écran.</p>`:''}</section>
+   <section class="card pad stack" style="gap:8px"><h3>Intégrations</h3>${S.mode!=='db'?'<p class="small muted">Visible en production.</p>':st.err?'<p class="small" style="color:var(--bad)">État indisponible.</p>':!a.status?'<p class="small muted">Chargement…</p>':
+     ok(st.stripe.ok,'Paiements Stripe',st.stripe.live?'mode réel'+(st.stripe.webhook?' · webhook OK':' · webhook manquant'):'mode test')+ok(st.boxtal.ok,'Étiquettes Boxtal',st.boxtal.ok?'environnement : '+esc(st.boxtal.env):'clés manquantes')+ok(st.plaque.ok,'Recherche par plaque (RegCheck)')+ok(st.email.ok,'E-mails (contact@repieces.fr)')+ok(st.ia.ok,'Assistant IA')+ok(st.whatsapp.ok,'WhatsApp Repieces',st.whatsapp.ok?'':'à brancher (jeton Meta)')+ok(st.cron.secret,'Protection de la tâche des baisses',st.cron.secret?'CRON_SECRET présent':'CRON_SECRET à ajouter dans Vercel')+ok(st.leads.secret,'Inscriptions page d’attente','LEAD_SECRET'+(st.leads.secret?' présent':' manquant'))}</section>
+   <section class="card pad stack" style="gap:8px"><h3>Automatisations</h3>
+     <div class="adm-int"><span class="dot ok"></span><div><b>Baisse automatique des prix</b><span>chaque jour à 6 h · ${S.annonces.filter(a=>a.baisse&&a.baisse.on&&a.status==='active').length} annonce(s) concernée(s)</span></div></div>
+     <div class="adm-int"><span class="dot ok"></span><div><b>Alertes acheteurs</b><span>e-mail à l’arrivée d’une pièce recherchée et à chaque baisse de prix</span></div></div>
+     <div class="adm-int"><span class="dot ok"></span><div><b>Annulation des commandes non expédiées</b><span>remboursement automatique à J+5</span></div></div>
+     <div class="adm-int"><span class="dot ok"></span><div><b>Libération des fonds</b><span>3 jours après livraison sans réclamation</span></div></div></section></div>
+  <h2 class="adm-h2">Journal des actions administratives</h2>${admLogHtml()}
+  ${admCan('owner')?`<h2 class="adm-h2">Réglages de la plateforme</h2>${adminReglages()}<h2 class="adm-h2">E-mails transactionnels</h2>${adminMails()}`:''}`;
+}
+function admLoadLog(page){ const a=A(); a.logBusy=true; apiCall('/admin',{action:'log',page,per:30}).then(r=>{ a.log=r; a.logBusy=false; render(); }).catch(e=>{ a.log={rows:[],total:0,page:0,per:30,err:e.message}; a.logBusy=false; render(); }); }
+const LOG_L={update:'Modification',insert:'Création',delete:'Suppression',remboursement:'Remboursement','liberation-fonds':'Fonds libérés','virement-relance':'Virement relancé','virement-marge':'Virement de marge','stripe-virements-manuels':'Virements Stripe en manuel'};
+const CIBLE_L={comptes:'Compte',annonces:'Annonce',commandes:'Commande',config:'Réglages',litiges:'Litige',signalements:'Signalement',promos:'Code promo',avis:'Avis',demandes:'Demande',stripe:'Stripe'};
+function logDesc(l){ const ch=(l.details&&l.details.changements)||null; if(ch) return Object.entries(ch).slice(0,4).map(([k,v])=>`<span class="xs"><b>${esc(k)}</b> : ${esc(String(v.avant).slice(0,40))||'∅'} → ${esc(String(v.apres).slice(0,40))||'∅'}</span>`).join('<br>'); return `<span class="xs muted">${esc(JSON.stringify(l.details||{}).slice(0,140))}</span>`; }
+function logTarget(l){ if(l.cible==='comptes') return esc(sellerOf(l.cible_id).nom); if(l.cible==='annonces'){ const a=S.annonces.find(x=>x.id===l.cible_id); return a?esc(a.titre):esc(l.cible_id); } if(l.cible==='commandes'){ const c=S.commandes.find(x=>x.id===l.cible_id); return c?esc(invoiceNo(c)):esc(l.cible_id); } return esc(l.cible_id||''); }
+function admLogHtml(filter){ const a=A(); if(S.mode!=='db') return `<p class="small muted">Le journal est tenu par la base de données en production : chaque modification faite par un administrateur y est inscrite avec l’avant / après, sans possibilité de l’effacer.</p>`;
+  const L=a.log; if(!L) return `<div class="adm-empty sm"><span class="spin"></span><b>Chargement…</b></div>`; if(L.err) return `<p class="small" style="color:var(--bad)">${esc(L.err)}</p>`;
+  const rows=filter?L.rows.filter(filter):L.rows; if(!rows.length) return `<div class="adm-empty sm">${ico('clock')}<b>Aucune action enregistrée</b><span>Les prochaines actions d’administration apparaîtront ici.</span></div>`;
+  return `<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th class="hm">Détail</th></tr></thead><tbody>${rows.map(l=>`<tr><td>${new Date(l.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(l.actor_nom||'')}</td><td><b>${LOG_L[l.action]||esc(l.action)}</b><div class="xs muted">${CIBLE_L[l.cible]||esc(l.cible||'')} · ${logTarget(l)}</div></td><td class="hm">${logDesc(l)}</td></tr>`).join('')}</tbody></table></div>
+  ${filter?'':`<div class="adm-pager"><span class="xs muted">${L.total} action${L.total>1?'s':''}</span><button class="btn ghost sm" data-act="adm-logp" data-p="${L.page-1}" ${L.page<=0?'disabled':''}>Plus récentes</button><button class="btn ghost sm" data-act="adm-logp" data-p="${L.page+1}" ${(L.page+1)*L.per>=L.total?'disabled':''}>Plus anciennes</button></div>`}`; }
+
+/* ---------- panneau de détail ---------- */
+function admDrawerHtml(){ const d=A().drawer; if(!d) return ''; let h='';
+  try{ h=d.kind==='user'?drUser(d.id):d.kind==='ann'?drAnn(d.id):d.kind==='cmd'?drCmd(d.id):d.kind==='imp'?drImp(d.id):''; }catch(e){ h=`<p class="small">${esc(e.message)}</p>`; }
+  return `<div class="adm-dback" data-act="adm-close"></div><aside class="adm-drawer" role="dialog" aria-label="Détail"><button class="close adm-dclose" data-act="adm-close" aria-label="Fermer">${ico('x')}</button>${h}</aside>`; }
+function drTabs(id,tabs){ const a=A(); const cur=a.dtab&&tabs.some(t=>t[0]===a.dtab)?a.dtab:tabs[0][0]; return `<div class="seg scroll adm-dtabs">${tabs.map(([k,l,n])=>`<button class="${cur===k?'on':''}" data-act="adm-dtab" data-k="${k}">${l}${n?` <span class="xs">${n}</span>`:''}</button>`).join('')}</div><div class="stack" style="gap:8px">${tabs.find(t=>t[0]===cur)[3]()}</div>`; }
+function miniList(arr,f,empty){ return arr.length?`<div class="adm-mini">${arr.map(f).join('')}</div>`:`<p class="small muted">${empty}</p>`; }
+function drUser(id){ const c=compteOf(id); if(!c) return '<p>Compte introuvable</p>'; const a=A();
+  const ann=S.annonces.filter(x=>x.sellerId===id), ventes=S.commandes.filter(x=>x.sellerId===id), achats=S.commandes.filter(x=>x.buyerId===id), sig=S.signalements.filter(s=>ann.some(x=>x.id===s.aid)||s.userId===id), imps=(a.imports||[]).filter(i=>i.sellerId===id);
+  const msgs=S.messages.filter(m=>m.thread==='support:'+id||(m.from===id&&m.to===S.me)||(m.to===id&&m.from===S.me)).sort((x,y)=>x.createdAt-y.createdAt);
+  const notes=(a.notes&&a.notes[id]); if(!notes&&!a.notesBusy) admLoadNotes(id);
+  const pro=c.type!=='particulier'; const stockDispo=ann.filter(x=>x.status==='active').reduce((s,x)=>s+(+x.qte||1),0); const buyersPro=new Set(ventes.filter(okOrder).map(v=>v.buyerId).filter(b=>{ const k=compteOf(b); return k&&k.type!=='particulier'; })).size;
+  return `<div class="adm-dh"><span class="avatar" style="background:${c.type==='particulier'?'var(--ok)':c.type==='garage'?'var(--blue)':'var(--violet)'}">${esc(initials(c.nom||'?'))}</span><div><h2>${esc(c.nom||'(sans nom)')}</h2><div class="xs muted">${TYPES[c.type]||''}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')} · inscrit le ${dateFr(c.createdAt||0)}</div><div class="row wrap" style="gap:4px;margin-top:6px">${kycPill(c)}${c.proVerifie?'<span class="pill blue">Pro vérifié</span>':''}${c.statut==='bloque'?'<span class="pill bad">Suspendu</span>':''}${c.role==='admin'?'<span class="pill">admin</span>':''}${c.stripePayoutsOk?'<span class="pill ok">Virements actifs</span>':'<span class="pill grey">Virements non activés</span>'}</div></div></div>
+  <div class="kv"><div><span>E-mail</span><b>${esc(c.email||'—')}</b></div><div><span>Téléphone</span><b>${esc(c.tel||'—')}</b></div>${pro?`<div><span>Adresse magasin</span><b>${esc(c.adresseMag||'—')}</b></div>`:''}<div><span>Infos fiscales (DAC7)</span><b>${fiscManque(c).length?'manque : '+esc(fiscManque(c).join(', ')):'complètes'}</b></div></div>
+  ${admCan('support')?`<div class="row wrap" style="gap:6px">${(c.kycDocs||[]).map((d,i)=>`<button class="btn soft sm" data-act="kyc-doc" data-path="${esc(d)}">${ico('eye')} Pièce ${i+1}</button>`).join('')}${c.kyc!=='verified'?`<button class="btn okb sm" data-act="kyc-set" data-id="${c.id}" data-v="verified">${ico('check')} Valider l’identité</button>`:`<button class="btn ghost sm" data-act="kyc-set" data-id="${c.id}" data-v="none">Retirer le badge</button>`}${c.kyc==='pending'?`<button class="btn ghost sm" data-act="kyc-set" data-id="${c.id}" data-v="rejected">Refuser</button>`:''}${pro?`<button class="btn ghost sm" data-act="adm-proverif" data-id="${c.id}">${c.proVerifie?'Retirer « pro vérifié »':'Marquer pro vérifié (Kbis vu)'}</button>`:''}<button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.id}" data-other="${c.id}">${ico('chat')} Écrire</button>${c.id!==S.me?`<button class="btn ${c.statut==='bloque'?'okb':'danger'} sm" data-act="adm-confirm" data-do="compte-bloque" data-id="${c.id}" data-msg="${c.statut==='bloque'?'Réactiver ce compte ?':'Suspendre ce compte ? Ses annonces ne seront plus visibles et il ne pourra plus vendre ni acheter.'}">${c.statut==='bloque'?'Réactiver':'Suspendre'}</button>`:''}</div>`:''}
+  ${pro?`<section class="adm-supplier"><b>${c.type==='distributeur'?'Suivi fournisseur':'Suivi professionnel'}</b><div class="adm-kpis sm">${kpi(ann.filter(x=>x.source==='import'||x.importId).length,'pièces importées')}${kpi(stockDispo,'en stock')}${kpi(ventes.filter(okOrder).length,'ventes')}${kpi(buyersPro,'acheteurs pros')}</div></section>`:''}
+  ${drTabs(id,[
+    ['ann','Annonces',ann.length,()=>miniList(ann,x=>`<button class="adm-mi" data-act="adm-open" data-kind="ann" data-id="${x.id}"><b>${esc(x.titre)}</b><span>${eur(x.prix)} · ${x.status} · ${annStats(x).vues} vues</span></button>`,'Aucune annonce.')],
+    ['cmd','Commandes',ventes.length+achats.length,()=>miniList([...ventes.map(v=>({...v,_r:'vente'})),...achats.map(v=>({...v,_r:'achat'}))].sort((x,y)=>y.createdAt-x.createdAt),x=>`<button class="adm-mi" data-act="adm-open" data-kind="cmd" data-id="${x.id}"><b>${x._r==='vente'?'Vente':'Achat'} · ${esc(x.titre)}</b><span>${eur(x.total)} · ${STATUS_L[x.status]||x.status} · ${dateFr(x.createdAt)}</span></button>`,'Aucune commande.')],
+    ['imp','Imports',imps.length,()=>miniList(imps,i=>`<button class="adm-mi" data-act="adm-open" data-kind="imp" data-id="${esc(i.key)}"><b>${esc(i.file||'Import')}</b><span>${dateFr(i.at||0)} · ${i.total||0} lignes · ${i.nErrors||0} erreur(s)</span></button>`,'Aucun import.')],
+    ['sig','Signalements',sig.length,()=>miniList(sig,s=>`<div class="adm-mi"><b>${esc(s.motif||'')}</b><span>${s.status} · ${timeAgo(s.createdAt||0)}</span></div>`,'Aucun signalement.')],
+    ['msg','Support',msgs.length,()=>miniList(msgs.slice(-12),m=>`<div class="adm-mi ${m.from===id?'':'me'}"><b>${m.from===id?esc(c.nom):'Repieces'}</b><span>${esc(m.text)}</span></div>`,'Aucun échange avec le support.')],
+    ['notes','Notes internes',(notes||[]).length,()=>`${miniList(notes||[],n=>`<div class="adm-mi note-i"><b>${esc(n.par||'')} · ${timeAgo(n.at)}</b><span>${esc(n.texte)}</span></div>`,a.notesBusy?'Chargement…':'Aucune note. Visible uniquement par l’équipe Repieces.')}<textarea class="input" id="admNote" rows="2" placeholder="Ajouter une note (appel, accord, vigilance…)"></textarea><button class="btn ghost sm" data-act="adm-note" data-id="${id}">Ajouter la note</button>`],
+    ['hist','Historique',0,()=>admLogHtml(l=>l.cible_id===id||(l.cible==='annonces'&&ann.some(x=>x.id===l.cible_id)))]
+  ])}`; }
+function drAnn(id){ const a=S.annonces.find(x=>x.id===id); if(!a) return '<p>Annonce introuvable</p>'; const s=annStats(a), m=ficheManques(a), fl=admAnnFlags(a);
+  const dup=dupGroups().find(g=>g.some(x=>x.id===id));
+  return `<div class="adm-dh"><span class="adm-th lg">${photoOrArt(a)}</span><div><h2>${esc(a.titre)}</h2><div class="xs muted">${esc((a.refs||[]).join(' · '))}${a.marque?' · '+esc(a.marque):''} · ${ETATS[a.etat]||''} · ${CATS[a.cat]||''}</div><div class="row wrap" style="gap:4px;margin-top:6px"><span class="pill ${a.status==='active'?'ok':'grey'}">${a.status}</span>${fl.map(f=>`<span class="pill ${f[2]}">${f[1]}</span>`).join('')}</div></div></div>
+  <div class="adm-kpis sm">${kpi(eur(a.prix),'prix')}${kpi(a.qte||1,'quantité')}${kpi(s.vues,'vues')}${kpi(s.interet,'suivis')}${kpi(s.ventes,'ventes')}${kpi(s.age+' j','en ligne')}</div>
+  <div class="kv"><div><span>Vendeur</span><b><button class="linkbtn" data-act="adm-open" data-kind="user" data-id="${a.sellerId}">${esc(sellerOf(a.sellerId).nom)}</button></b></div><div><span>Fiche</span><b>${s.score} / 100</b></div><div><span>Baisse automatique</span><b>${a.baisse&&a.baisse.on?`−${a.baisse.pct} % / ${a.baisse.jours} j · plancher ${eur(+a.baisse.plancher||0)}${a.baisse.next?' · prochaine le '+dateFr(a.baisse.next):''}`:'non'}</b></div><div><span>Origine</span><b>${a.source==='import'||a.importId?'import de stock':'publiée à la main'} · ${dateFr(a.createdAt||0)}</b></div></div>
+  ${m.length?`<div class="note warn">${ico('info')}<div><b>À compléter :</b> ${m.map(x=>esc(x[1])).join(' · ')}</div></div>`:''}
+  ${dup?`<div class="note warn">${ico('copy')}<div><b>Doublon possible</b> avec ${dup.filter(x=>x.id!==id).map(x=>`<button class="linkbtn" data-act="adm-open" data-kind="ann" data-id="${x.id}">${esc(x.titre)}</button>`).join(', ')}</div></div>`:''}
+  <h3>Historique des prix</h3>${(a.prixHist||[]).length?`<div class="adm-mini">${a.prixHist.slice().reverse().slice(0,10).map(h=>`<div class="adm-mi"><b>${eur(h.de)} → ${eur(h.a)}</b><span>${new Date(h.at).toLocaleDateString('fr-FR')} · ${h.par==='auto'?'baisse automatique':'vendeur'}</span></div>`).join('')}</div>`:`<p class="small muted">Prix inchangé depuis la mise en ligne.</p>`}
+  ${admCan('catalogue')?`<div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="open" data-id="${a.id}">${ico('eye')} Voir la fiche</button>${a.status==='active'?`<button class="btn danger sm" data-act="adm-bulk1" data-op="masquer" data-id="${a.id}">Masquer</button>`:a.status==='masquee'?`<button class="btn okb sm" data-act="adm-bulk1" data-op="activer" data-id="${a.id}">Remettre en ligne</button>`:''}${a.verifie===false?`<button class="btn ghost sm" data-act="adm-bulk1" data-op="verifier" data-id="${a.id}">Compatibilité vérifiée</button>`:''}<button class="btn ghost sm" data-act="adm-reco" data-id="${a.id}">Conseiller le vendeur</button></div>`:''}
+  <h3>Modifications</h3>${admLogHtml(l=>l.cible_id===id)}`; }
+function cmdTimeline(c){ const l=S.litiges.find(x=>x.orderId===c.id); const ev=[
+  ['Commande créée',c.createdAt,true],['Paiement reçu',c.paidAt||(c.status!=='attente_paiement'?c.createdAt:null),c.status!=='attente_paiement'],
+  [c.mode==='retrait'?'Retrait en magasin':'Expédiée'+(c.tracking?' · '+c.tracking:''),c.mode==='retrait'?c.remisAt:c.expedieAt,!!(c.mode==='retrait'?c.remisAt:c.expedieAt)],
+  ...(c.mode==='retrait'?[]:[['Livrée',c.livreAt,!!c.livreAt]]),
+  ...(l?[['Réclamation : '+(l.motif||''),l.createdAt,true,'bad'],...(l.resolvedAt?[['Litige tranché : '+(l.decision==='rembourser'?'remboursement':'vendeur payé'),l.resolvedAt,true]]:[])]:[]),
+  ...(c.status==='remboursee'?[['Remboursée',c.updatedAt,true,'bad']]:c.status==='annulee'?[['Annulée',c.updatedAt,true,'bad']]:[['Terminée · fonds libérés',c.termineeAt,!!c.termineeAt],['Versement au vendeur'+(c.payoutPending?' (en attente)':''),c.verseAt||(c.payout&&c.payout.at),!!(c.verse||c.verseAt||(c.payout&&c.payout.transferId)),c.payoutPending?'warn':'']])];
+  return `<ol class="adm-tl">${ev.map(([t,at,done,cls])=>`<li class="${done?'done':''} ${cls||''}"><b>${esc(t)}</b><span>${at?new Date(at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):done?'':'à venir'}</span></li>`).join('')}</ol>`; }
+function drCmd(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return '<p>Commande introuvable</p>'; const l=S.litiges.find(x=>x.orderId===c.id&&x.status==='ouvert'); const msgs=S.messages.filter(m=>m.orderId===c.id).sort((x,y)=>x.createdAt-y.createdAt);
+  return `<div class="adm-dh"><span class="avatar" style="background:var(--blue)">${ico('truck')}</span><div><h2>${esc(c.titre)}</h2><div class="xs muted">${esc(invoiceNo(c))} · ${dateFr(c.createdAt)} · ${({relay:'Point relais',dom:'Domicile',retrait:'Retrait magasin'})[c.mode]||''}${c.test?' · TEST':''}</div><div class="row wrap" style="gap:4px;margin-top:6px"><span class="pill ${c.status==='litige'?'bad':'blue'}">${STATUS_L[c.status]||c.status}</span></div></div></div>
+  <div class="kv"><div><span>Acheteur</span><b><button class="linkbtn" data-act="adm-open" data-kind="user" data-id="${c.buyerId}">${esc(c.acheteurNom||sellerOf(c.buyerId).nom)}</button></b></div><div><span>Vendeur</span><b><button class="linkbtn" data-act="adm-open" data-kind="user" data-id="${c.sellerId}">${esc(sellerOf(c.sellerId).nom)}</button></b></div><div><span>Pièce(s)</span><b class="num">${eur(c.prix)}</b></div><div><span>Livraison + protection</span><b class="num">${eur(r2((+c.ship||0)+(+c.fee||0)))}</b></div><div><span>Total payé</span><b class="num">${eur(c.total)}</b></div><div><span>Net vendeur · commission</span><b class="num">${eur(c.net!=null?c.net:c.prix)} · ${eur(+c.commission||0)}</b></div></div>
+  <h3>Chronologie</h3>${cmdTimeline(c)}
+  ${l?`<section class="card pad stack" style="gap:8px;border-color:var(--bad)"><b>Litige ouvert ${timeAgo(l.createdAt)}</b><p class="small">« ${esc(l.motif||'')} »${l.detail?'<br>'+esc(l.detail):''}</p>${(l.photos||[]).length?`<div class="row wrap" style="gap:6px">${l.photos.map(p=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Photo du litige" style="width:72px;height:72px;object-fit:cover;border-radius:8px"></a>`).join('')}</div>`:''}
+    ${admCan('finance')?`<div class="row"><button class="btn danger grow" data-act="adm-confirm" data-do="litige-resolve" data-id="${c.id}" data-v="rembourser" data-typed="REMBOURSER" data-msg="Rembourser ${eur(c.total)} à l’acheteur ? Le vendeur ne sera pas payé. Action irréversible.">Rembourser l’acheteur</button><button class="btn okb grow" data-act="adm-confirm" data-do="litige-resolve" data-id="${c.id}" data-v="liberer" data-typed="PAYER" data-msg="Libérer ${eur(c.net!=null?c.net:c.prix)} au vendeur et clore le litige ? Action irréversible.">Payer le vendeur</button></div>`:`<p class="xs muted">Décision réservée aux administrateurs « finance ».</p>`}</section>`:''}
+  ${admCan('finance')&&!l&&['payee','expediee'].includes(c.status)?`<div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="adm-confirm" data-do="adm-refund" data-id="${c.id}" data-typed="REMBOURSER" data-msg="Annuler et rembourser ${eur(c.total)} à l’acheteur ? Action irréversible.">Annuler et rembourser</button></div>`:''}
+  ${c.payoutPending&&admCan('finance')?`<button class="btn ghost sm" data-act="payout-retry" data-id="${c.id}">Réessayer le virement vendeur</button>`:''}
+  <div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.buyerId}" data-order="${c.id}" data-other="${c.buyerId}">${ico('chat')} Écrire à l’acheteur</button><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.sellerId}" data-order="${c.id}" data-other="${c.sellerId}">${ico('chat')} Écrire au vendeur</button></div>
+  <h3>Échanges liés</h3>${miniList(msgs.slice(-10),m=>`<div class="adm-mi"><b>${esc(m.fromNom||sellerOf(m.from).nom)}</b><span>${esc(m.text)}</span></div>`,'Aucun message sur cette commande.')}
+  <h3>Historique administratif</h3>${admLogHtml(x=>x.cible_id===id)}`; }
+function drImp(key){ const i=(A().imports||[]).find(x=>x.key===key); if(!i) return '<p>Import introuvable</p>'; const s=impStatus(i); const errs=i.errors||[];
+  return `<div class="adm-dh"><span class="avatar" style="background:var(--violet)">${ico('upload')}</span><div><h2>${esc(i.file||'Import')}</h2><div class="xs muted">${esc(sellerOf(i.sellerId).nom)} · ${new Date(i.at||0).toLocaleString('fr-FR')} · mode ${esc(i.mode||'')}</div><span class="pill ${s[0]}" style="margin-top:6px">${s[1]}</span></div></div>
+  <div class="adm-kpis sm">${kpi(i.total||0,'lignes')}${kpi(i.created||0,'créées')}${kpi(i.updated||0,'mises à jour')}${kpi(i.unchanged||0,'inchangées')}${kpi(i.retired||0,'retirées')}${kpi(i.nErrors||0,'erreurs','',null,i.nErrors?'bad':'')}</div>
+  <h3>Erreurs ligne par ligne</h3>${errs.length?`<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Ligne</th><th>Référence</th><th>Problème</th></tr></thead><tbody>${errs.slice(0,200).map(e=>`<tr><td class="num">${esc(e.line||e.ligne||'')}</td><td>${esc(e.ref||'')}</td><td>${esc(e.msg||e.error||e.message||JSON.stringify(e))}</td></tr>`).join('')}</tbody></table></div>${(i.nErrors||0)>errs.length?`<p class="xs muted">${i.nErrors-errs.length} autres erreurs non conservées.</p>`:''}`:'<p class="small muted">Aucune erreur.</p>'}
+  ${errs.length?`<button class="btn primary block" data-act="adm-imp-help" data-key="${esc(key)}">${ico('chat')} Envoyer les corrections au vendeur</button><p class="help">Le vendeur corrige son fichier et le réimporte : les lignes déjà en ligne sont mises à jour, sans doublon.</p>`:''}`; }
+
+/* ---------- notes, actions ---------- */
+async function admLoadNotes(id){ const a=A(); a.notes=a.notes||{}; if(S.mode!=='db'){ a.notes[id]=JSON.parse(localStorage.getItem('rp_adm_notes_'+id)||'[]'); return; } a.notesBusy=true; try{ const {data}=await sb.from('admin_notes').select('id,data').eq('data->>cible',id).order('created_at',{ascending:false}); a.notes[id]=(data||[]).map(r=>r.data); }catch{ a.notes[id]=[]; } a.notesBusy=false; render(); }
+function admConfirm(msg,typed,run){ setSheet(`<div class="sheet-title"><h2>Confirmer</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><p>${esc(msg)}</p>${typed?`<div class="field"><label for="admTyped">Pour confirmer, tapez <b>${typed}</b></label><input class="input" id="admTyped" autocomplete="off"></div>`:''}<div class="row"><button class="btn ghost grow" data-act="close">Annuler</button><button class="btn danger grow" id="admGo" data-act="adm-confirm-go">Confirmer</button></div>`); A()._confirm={typed,run}; }
+async function admBulk(ids,op){ const L={masquer:['status','masquee'],activer:['status','active'],archiver:['status','archivee'],verifier:['verifie',true]}[op]; const list=ids.map(id=>S.annonces.find(a=>a.id===id)).filter(Boolean);
+  const ch=list.filter(a=>a[L[0]]!==L[1]); if(!ch.length){ toast('Aucun changement à appliquer'); return; }
+  const pl=ch.length>1?'s':''; const lab={masquer:`masquée${pl} (invisible${pl} des acheteurs)`,activer:`remise${pl} en ligne`,archiver:`archivée${pl} (retirée${pl} du catalogue, conservée${pl} pour l’historique)`,verifier:`marquée${pl} « compatibilité vérifiée »`}[op];
+  setSheet(`<div class="sheet-title"><h2>Aperçu des changements</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><p><b>${ch.length} annonce${ch.length>1?'s':''}</b> ${lab}${list.length>ch.length?` · ${list.length-ch.length} déjà dans cet état, ignorée${list.length-ch.length>1?'s':''}`:''}.</p><div class="adm-mini" style="max-height:40vh;overflow:auto">${ch.map(a=>`<div class="adm-mi"><b>${esc(a.titre)}</b><span>${esc(sellerOf(a.sellerId).nom)} · ${L[0]} : ${esc(String(a[L[0]]??'—'))} → ${esc(String(L[1]))}</span></div>`).join('')}</div><p class="help">Chaque modification est inscrite au journal avec l’avant / après.</p><div class="row"><button class="btn ghost grow" data-act="close">Annuler</button><button class="btn primary grow" data-act="adm-bulk-go">Appliquer</button></div>`);
+  A()._bulk={ids:ch.map(a=>a.id),L}; }
+function admPrefillThread(thread,other,text,orderId){ openThread({thread,aid:null,orderId:orderId||null,other}); setTimeout(()=>{ const t=$('#msgText'); if(t){ t.value=text; t.focus(); } },120); }
+
+Object.assign(ACT,{
+  'admin-tab':el=>{ const m={dash:'vue',comptes:'users',annonces:'annonces',commandes:'commandes',versements:'paiements',promos:'paiements',demande:'croissance',mails:'params',reglages:'params'}; A().sec=m[el.dataset.tab]||'vue'; go('admin'); render(); },
+  'adm-fopen':(el,e)=>{ A().fOpen=!A().fOpen; render(); },
+  'adm-sec':el=>{ const a=A(); a.sec=el.dataset.sec; a.drawer=null; render(); window.scrollTo(0,0); if(a.sec==='imports') admLoadImports(true); if(a.sec==='params') admLoadLog(0); },
+  'adm-per':el=>{ A().per=+el.dataset.d; render(); },
+  'adm-go':el=>{ let g; try{ g=JSON.parse(el.dataset.go); }catch{ return; } const a=A(); a.sec=g.sec; if(g.f) a.f[g.sec]={...g.f}; a.page={}; if(g.open){ a.drawer=g.open; a.dtab=null; } render(); window.scrollTo(0,0); },
+  'adm-open':(el,e)=>{ if(e&&e.target.closest('[data-stop]')&&el.tagName==='TR') return; const a=A(); a.drawer={kind:el.dataset.kind,id:el.dataset.id}; a.dtab=null; a.gq=''; render(); },
+  'adm-close':()=>{ A().drawer=null; render(); },
+  'adm-dtab':el=>{ A().dtab=el.dataset.k; render(); },
+  'adm-sort':el=>{ const a=A(), t=el.dataset.t, k=el.dataset.k; const s=a.sort[t]; a.sort[t]={k,d:s&&s.k===k&&s.d==='asc'?'desc':'asc'}; render(); },
+  'adm-page':el=>{ A().page[el.dataset.t]=+el.dataset.p; render(); },
+  'adm-sel':(el,e)=>{ const a=A(), s=a.sel[el.dataset.t]||(a.sel[el.dataset.t]=new Set()); if(s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); render(); },
+  'adm-selall':el=>{ const a=A(), s=a.sel[el.dataset.t]||(a.sel[el.dataset.t]=new Set()); const ids=[...document.querySelectorAll(`[data-act="adm-sel"][data-t="${el.dataset.t}"]`)].map(x=>x.dataset.id); const all=ids.every(i=>s.has(i)); ids.forEach(i=>all?s.delete(i):s.add(i)); render(); },
+  'adm-selclear':el=>{ A().sel[el.dataset.t]=new Set(); render(); },
+  'adm-reset':()=>{ const a=A(); a.f[a.sec]={}; a.page={}; render(); },
+  'adm-view':el=>{ const a=A(); const v=(admViews()[a.sec]||[])[+el.dataset.i]; if(v){ a.f[a.sec]={...v.f}; render(); } },
+  'adm-view-save':()=>{ setSheet(`<div class="sheet-title"><h2>Enregistrer la vue</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div class="field"><label for="admViewName">Nom de la vue</label><input class="input" id="admViewName" placeholder="Pros à relancer, fiches à compléter…"></div><button class="btn primary block" data-act="adm-view-save2">Enregistrer</button>`); },
+  'adm-view-save2':()=>{ const a=A(); const n=($('#admViewName')?.value||'').trim(); if(!n){ toast('Donnez un nom à la vue'); return; } const all=admViews(); (all[a.sec]=all[a.sec]||[]).push({n,f:{...(a.f[a.sec]||{})}}); try{ localStorage.setItem('rp_adm_views',JSON.stringify(all)); }catch{} closeSheet(); toast('Vue enregistrée'); render(); },
+  'adm-bulk':el=>{ const s=A().sel.ann; if(!s||!s.size) return; if(!admCan('catalogue')){ toast('Réservé aux administrateurs « catalogue »'); return; } admBulk([...s],el.dataset.op); },
+  'adm-bulk1':el=>{ admBulk([el.dataset.id],el.dataset.op); },
+  'adm-bulk-go':async()=>{ const b=A()._bulk; if(!b) return; let n=0, err=null; for(const id of b.ids){ try{ await dbUpdate('annonces',id,{[b.L[0]]:b.L[1],updatedAt:Date.now()}); n++; }catch(e){ err=e; } } A().sel.ann=new Set(); A()._bulk=null; closeSheet(); toast(err?`${n} modifiée(s), erreur : ${writeErr(err)}`:`${n} annonce${n>1?'s':''} modifiée${n>1?'s':''}`); render(); },
+  'adm-confirm':el=>{ const d={...el.dataset}; admConfirm(d.msg,d.typed||'',async()=>{ const fake={dataset:d}; if(d.do==='adm-refund'){ try{ if(S.mode==='db') await refundOrder(d.id,'Annulation par Repieces',true); else await dbUpdate('commandes',d.id,{status:'remboursee',updatedAt:Date.now()}); toast('Commande remboursée'); }catch(e){ toast(e.message||writeErr(e)); } } else if(ACT[d.do]) await ACT[d.do](fake); render(); }); },
+  'adm-confirm-go':async()=>{ const c=A()._confirm; if(!c) return; if(c.typed&&($('#admTyped')?.value||'').trim().toUpperCase()!==c.typed){ toast(`Tapez ${c.typed} pour confirmer`); return; } A()._confirm=null; closeSheet(); await c.run(); },
+  'adm-proverif':async el=>{ const c=compteOf(el.dataset.id); if(!c) return; try{ await dbUpdate('comptes',c.id,{proVerifie:!c.proVerifie,proVerifieAt:Date.now()}); toast(c.proVerifie?'Statut pro vérifié retiré':'Professionnel vérifié'); }catch(e){ toast(writeErr(e)); } },
+  'adm-sig':async el=>{ const s=S.signalements.find(x=>x.id===el.dataset.id); if(!s) return; try{ if(el.dataset.v==='masquer'){ await dbUpdate('annonces',s.aid,{status:'masquee',updatedAt:Date.now()}); } for(const x of S.signalements.filter(y=>y.aid===s.aid&&y.status==='ouvert')) await dbUpdate('signalements',x.id,{status:'traite',decision:el.dataset.v==='masquer'?'annonce masquée':'sans suite',traiteAt:Date.now()}); toast(el.dataset.v==='masquer'?'Annonce masquée':'Signalement classé sans suite'); }catch(e){ toast(writeErr(e)); } },
+  'adm-note':async el=>{ const id=el.dataset.id, t=($('#admNote')?.value||'').trim(); if(!t) return; const a=A(); const n={id:uid('n'),cible:id,texte:t.slice(0,2000),par:(myCompte()||{}).nom||'',at:Date.now()};
+    try{ if(S.mode==='db'){ const {error}=await sb.from('admin_notes').insert({id:n.id,data:n}); if(error) throw supaErr(error); } else localStorage.setItem('rp_adm_notes_'+id,JSON.stringify([n,...(a.notes[id]||[])])); a.notes[id]=[n,...(a.notes[id]||[])]; toast('Note ajoutée'); render(); }catch(e){ toast(writeErr(e)); } },
+  'adm-imp-reload':()=>admLoadImports(true),
+  'adm-imp-help':el=>{ const i=(A().imports||[]).find(x=>x.key===el.dataset.key); if(!i) return; const errs=(i.errors||[]).slice(0,15).map(e=>`• ligne ${e.line||e.ligne||'?'}${e.ref?' ('+e.ref+')':''} : ${e.msg||e.error||e.message||''}`).join('\n'); A().drawer=null; render(); admPrefillThread('support:'+i.sellerId,i.sellerId,`Bonjour, votre import « ${i.file||''} » du ${dateFr(i.at||0)} contient ${i.nErrors} ligne(s) à corriger :\n${errs}${i.nErrors>15?'\n…':''}\nCorrigez-les dans votre fichier puis réimportez-le : les pièces déjà en ligne seront mises à jour, sans doublon. L’équipe Repieces`); },
+  'adm-reco':el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; const s=annStats(a), m=ficheManques(a); const txt=el.dataset.k==='lot'?`Bonjour, votre annonce « ${a.titre} » est en ligne depuis ${s.age} jours sans vente. Deux pistes : regrouper vos pièces de la même marque dans un lot pour les garages, ou activer la baisse automatique (−10 % tous les 15 jours, avec le prix plancher de votre choix). L’équipe Repieces`:`Bonjour, votre annonce « ${a.titre} » a été vue ${s.vues} fois sans vente. Pistes à tester : ${m.length?m[0][1].toLowerCase()+', ':''}vérifier le prix (${eur(a.prix)}) face au marché, ou activer la baisse automatique avec un prix plancher. L’équipe Repieces`; A().drawer=null; render(); admPrefillThread('support:'+a.sellerId,a.sellerId,txt); },
+  'adm-solliciter':el=>{ const label=el.dataset.label||''; const pros=S.comptes.filter(c=>c.type!=='particulier'&&c.statut!=='bloque'&&c.id!==S.me);
+    setSheet(`<div class="sheet-title"><h2>Solliciter des professionnels</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><p class="small">Des acheteurs cherchent <b>${esc(label)}</b>. Choisissez à qui envoyer le message.</p><div class="adm-mini" style="max-height:34vh;overflow:auto">${pros.map(c=>`<label class="adm-mi" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" class="admPro" value="${c.id}"><span><b>${esc(c.nom)}</b> <span class="xs muted">${TYPES[c.type]} · ${esc(c.ville||'')} · ${S.annonces.filter(a=>a.sellerId===c.id&&a.status==='active').length} annonces</span></span></label>`).join('')||'<p class="small muted">Aucun vendeur pro inscrit.</p>'}</div><div class="field"><label for="admSolTxt">Message</label><textarea class="input" id="admSolTxt" rows="4">Bonjour, des acheteurs recherchent actuellement : ${esc(label)}. Si vous l’avez en stock, même en petite quantité, publiez-la sur Repieces : ils seront prévenus automatiquement. L’équipe Repieces</textarea></div><button class="btn primary block" data-act="adm-solliciter-go">Envoyer</button>`); },
+  'adm-solliciter-go':async()=>{ const ids=[...document.querySelectorAll('.admPro:checked')].map(x=>x.value); const text=($('#admSolTxt')?.value||'').trim(); if(!ids.length||!text){ toast('Choisissez au moins un destinataire'); return; } const me=myCompte(); let n=0; for(const to of ids){ const m={id:uid('m'),thread:'support:'+to,aid:null,orderId:null,from:S.me,to,fromNom:me?me.nom:'Repieces',titre:'Repieces',text:text.slice(0,1000),createdAt:Date.now()}; try{ await dbSet('messages',m.id,m); notify('message',m.id); n++; }catch{} } closeSheet(); toast(`${n} message${n>1?'s':''} envoyé${n>1?'s':''}`); },
+  'adm-ct-save':async()=>{ const a=A(); const d=a.cdraft; if(!d) return; const c=contenus(); const v={slogans:{...d.slogans},heroLead:d.heroLead}; const hist=[...(c.hist||[]),{at:Date.now(),par:(myCompte()||{}).nom||'',v:{slogans:{...SLOGANS_DEF,...(c.slogans||{})},heroLead:c.heroLead||HERO_LEAD_DEF,banner:cfg().banner||''}}].slice(-20);
+    try{ await cfgSave({contenus:{...v,hist},banner:d.banner}); a.cdraft=null; toast('Textes publiés sur le site'); render(); }catch(e){ toast(writeErr(e)); } },
+  'adm-ct-reset':()=>{ A().cdraft=null; render(); },
+  'adm-ct-restore':el=>{ const h=(contenus().hist||[])[+el.dataset.i]; if(!h) return; A().cdraft={slogans:{...SLOGANS_DEF,...h.v.slogans},heroLead:h.v.heroLead||HERO_LEAD_DEF,banner:h.v.banner||''}; toast('Version chargée : vérifiez l’aperçu puis publiez'); render(); },
+  'adm-perm':async el=>{ const c=compteOf(el.dataset.id); if(!c) return; let p=Array.isArray(c.adminPerms)?[...c.adminPerms]:['owner']; const k=el.dataset.p; p=p.includes(k)?p.filter(x=>x!==k):[...p,k]; if(!p.length){ toast('Gardez au moins un droit, ou retirez l’accès admin'); return; } try{ await dbUpdate('comptes',c.id,{adminPerms:p}); toast('Droits mis à jour'); }catch(e){ toast(writeErr(e)); } },
+  'adm-add-admin':async()=>{ const em=($('#admNewAdmin')?.value||'').trim().toLowerCase(); const c=S.comptes.find(x=>(x.email||'').toLowerCase()===em); if(!c){ toast('Aucun compte avec cet e-mail : la personne doit d’abord créer son compte'); return; } admConfirm(`Donner l’accès admin « support » à ${c.nom} (${em}) ? Vous pourrez ajuster ses droits ensuite.`,'',async()=>{ try{ await dbUpdate('comptes',c.id,{role:'admin',adminPerms:['support']}); toast('Accès admin accordé'); }catch(e){ toast(writeErr(e)); } }); },
+  'adm-logp':el=>admLoadLog(Math.max(0,+el.dataset.p)),
+  'adm-mfa-enroll':async()=>{ try{ const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Repieces admin '+Date.now().toString(36)}); if(error) throw error; A().mfaFactor=data.id; A().mfaQr=data.totp.qr_code.startsWith('data:')?`<img src="${data.totp.qr_code}" alt="QR code de double authentification" width="180" height="180">`:data.totp.qr_code; render(); }catch(e){ toast(e.message||'Activation impossible'); } },
+  'adm-mfa-confirm':async()=>{ const code=($('#admMfaNew')?.value||'').trim(); const fid=A().mfaFactor; if(!/^\d{6}$/.test(code)||!fid){ toast('Saisissez le code à 6 chiffres'); return; } try{ const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fid,code}); if(error) throw error; await sb.auth.refreshSession(); await dbUpdate('comptes',S.me,{mfa:true}); const a=A(); a.mfa=true; a.mfaQr=null; a.perms=null; toast('Double authentification activée'); render(); }catch(e){ toast(e.message||'Code incorrect'); } },
+  'adm-mfa-verify':async()=>{ const code=($('#admMfaCode')?.value||'').trim(); if(!/^\d{6}$/.test(code)){ toast('Saisissez le code à 6 chiffres'); return; } try{ const {data:f}=await sb.auth.mfa.listFactors(); const t=(f&&f.totp||[]).find(x=>x.status==='verified'); if(!t) throw new Error('Aucune application d’authentification enregistrée'); const {error}=await sb.auth.mfa.challengeAndVerify({factorId:t.id,code}); if(error) throw error; await sb.auth.refreshSession(); const a=A(); a.perms=null; a.permsErr=null; await supaLoadPrivate(); toast('Accès administrateur déverrouillé'); render(); }catch(e){ toast(e.message||'Code incorrect'); } }
+});
+/* filtres, recherche globale, raccourcis */
+let _admT=null;
+document.addEventListener('input',e=>{ const t=e.target; if(!t||S.route!=='admin') return;
+  if(t.dataset&&t.dataset.admf){ const a=A(); (a.f[a.sec]=a.f[a.sec]||{})[t.dataset.admf]=t.value; a.page={}; if(t.tagName==='SELECT'){ render(); return; } clearTimeout(_admT); _admT=setTimeout(()=>{ const id=t.id, pos=t.selectionStart; render(); const n=$('#'+id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch{} } },250); }
+  if(t.id==='admGq'){ A().gq=t.value; const r=$('#admGres'); if(r) r.innerHTML=admGlobalRes(); }
+  if(t.dataset&&t.dataset.ct){ const d=A().cdraft; if(!d) return; if(t.dataset.ct==='heroLead'||t.dataset.ct==='banner') d[t.dataset.ct]=t.value; else d.slogans[t.dataset.ct]=t.value; clearTimeout(_admT); _admT=setTimeout(()=>{ const id=t.id,pos=t.selectionStart; render(); const n=$('#'+id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch{} } },400); }
+});
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.admf&&t.tagName==='SELECT'){ const a=A(); (a.f[a.sec]=a.f[a.sec]||{})[t.dataset.admf]=t.value; a.page={}; render(); } });
+document.addEventListener('keydown',e=>{ if(S.route!=='admin') return; if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('#admGq')?.focus(); } if(e.key==='Escape'&&A().drawer){ A().drawer=null; render(); } });
+/* textes du site pilotés depuis l'administration (avec repli sur les textes d'origine) */
+var SLOGANS_DEF={...SLOGANS};
+function applyContenus(){ if(!SLOGANS_DEF) return; const s=(contenus().slogans)||{}; for(const k of Object.keys(SLOGANS_DEF)) SLOGANS[k]=(s[k]&&String(s[k]).trim())||SLOGANS_DEF[k]; }
+function heroLead(){ if(!HERO_LEAD_DEF) return 'Pièces auto neuves, jamais montées, vendues par des particuliers, garages et magasins. Moins cher qu’en boutique.'; return (contenus().heroLead&&String(contenus().heroLead).trim())||HERO_LEAD_DEF; }
 </script>
 </body>
 </html>
