@@ -27,7 +27,7 @@ module.exports = C.handler(async (req, res) => {
       plaque: { ok: set('REGCHECK_USERNAME') },
       email: { ok: set('SMTP_HOST') && set('SMTP_USER') && set('SMTP_PASS'), hook: set('SEND_EMAIL_HOOK_SECRET') },
       ia: { ok: set('ANTHROPIC_API_KEY') },
-      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET') },
+      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET'), secretForme: (() => { const v = String(process.env.WHATSAPP_APP_SECRET || ''); return { longueur: v.length, espaces: v !== v.trim(), hex32: /^[0-9a-f]{32}$/.test(v.trim()) }; })() },
       cron: { secret: set('CRON_SECRET') },
       leads: { secret: set('LEAD_SECRET') },
     });
@@ -65,7 +65,7 @@ module.exports = C.handler(async (req, res) => {
   if (b.action === 'wa-subscribe') {
     if (!can('owner')) throw C.httpErr(403, 'Réservé au propriétaire.');
     const waba = String(b.waba || '').replace(/\D/g, ''); if (!waba || !set('WHATSAPP_TOKEN')) throw C.httpErr(400, 'Compte WhatsApp ou jeton manquant');
-    const G = `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v23.0'}`; const H = { authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` };
+    const G = `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v23.0'}`; const H = { authorization: `Bearer ${String(process.env.WHATSAPP_TOKEN).trim()}` };
     const r1 = await fetch(`${G}/${waba}/subscribed_apps`, { method: 'POST', headers: H }); const j1 = await r1.json().catch(() => ({}));
     const r2 = await fetch(`${G}/${waba}/subscribed_apps`, { headers: H }); const j2 = await r2.json().catch(() => ({}));
     const r3 = await fetch(`${G}/${process.env.WHATSAPP_PHONE_ID}?fields=display_phone_number,verified_name,status,platform_type`, { headers: H }); const j3 = await r3.json().catch(() => ({}));
