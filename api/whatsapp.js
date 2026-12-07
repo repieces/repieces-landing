@@ -35,19 +35,21 @@ async function kvGet(sb, id) { const { data } = await sb.from('vehicules').selec
 async function kvSet(sb, id, data) { await sb.from('vehicules').upsert({ id, data }); }
 
 async function send(to, body) {
+  if (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_ID) return false;
   const r = await fetch(`${GRAPH}/${process.env.WHATSAPP_PHONE_ID}/messages`, {
     method: 'POST',
     headers: { authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'content-type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { preview_url: false, body: String(body).slice(0, 4000) } }),
   });
-  if (!r.ok) console.error('whatsapp send', r.status, await r.text().catch(() => ''));
+  if (!r.ok) { const t = await r.text().catch(() => ''); console.error('whatsapp send', r.status, t); return t.slice(0, 300) || String(r.status); }
+  return true;
 }
 
 async function ask(cfg, turns) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 600, system: `${RULES}\n\nINFORMATIONS :\n${faq(cfg)}`, messages: turns }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 600, system: `${RULES}\n\nINFORMATIONS :\n${faq(cfg)}`, messages: turns.map((t) => ({ role: t.role, content: t.content })) }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { console.error('anthropic', r.status, j && j.error); return null; }
@@ -69,10 +71,14 @@ async function handleMessage(sb, cfg, m, contactName) {
   const convId = `wa:${from}`;
   const conv = (await kvGet(sb, convId)) || { turns: [] };
   const now = Date.now();
-  if (conv.updated && now - conv.updated > 48 * 3600e3) conv.turns = [];
+  if (contactName) conv.name = String(contactName).slice(0, 80);
+  conv.lastIn = now; conv.unread = (conv.unread || 0) + 1;
+  // l'IA ne voit que les 48 dernières heures ; l'admin garde l'historique (30 messages)
+  const ctxFrom = now - 48 * 3600e3;
 
   if (/\b(conseiller|humain|quelqu.?un|personne r[ée]elle|agent)\b/i.test(text)) {
-    conv.humanUntil = now + 24 * 3600e3; conv.updated = now;
+    conv.humanUntil = now + 24 * 3600e3; conv.updated = now; conv.demande = now;
+    conv.turns.push({ role: 'user', content: text, at: now }); conv.turns = conv.turns.slice(-30);
     await kvSet(sb, convId, conv);
     if (process.env.NOTIFY_TO) {
       await C.sendMail({ to: process.env.NOTIFY_TO, subject: `WhatsApp Repieces : ${contactName || '+' + from} demande un conseiller`,
@@ -81,19 +87,19 @@ async function handleMessage(sb, cfg, m, contactName) {
     }
     return send(from, 'C’est noté, un conseiller Repieces vous répond ici dès que possible (en général dans la journée).');
   }
-  if (conv.humanUntil && now < conv.humanUntil) { conv.turns.push({ role: 'user', content: text }); conv.updated = now; return kvSet(sb, convId, conv); }
+  if (conv.humanUntil && now < conv.humanUntil) { conv.turns.push({ role: 'user', content: text, at: now }); conv.turns = conv.turns.slice(-30); conv.updated = now; return kvSet(sb, convId, conv); }
 
   const dayId = `waday:${new Date().toISOString().slice(0, 10)}:${from}`;
   const day = (await kvGet(sb, dayId)) || { n: 0 };
   if (day.n >= DAILY_LIMIT) return send(from, 'Vous avez atteint la limite de questions pour aujourd’hui. Écrivez « conseiller » ou contact@repieces.fr.');
   await kvSet(sb, dayId, { n: day.n + 1 });
 
-  conv.turns.push({ role: 'user', content: text });
-  const turns = conv.turns.slice(-10);
+  conv.turns.push({ role: 'user', content: text, at: now });
+  const turns = conv.turns.filter((t) => !t.at || t.at >= ctxFrom).slice(-10);
   while (turns.length && turns[0].role !== 'user') turns.shift();
   const reply = await ask(cfg, turns) || 'Désolé, je rencontre un souci. Réessayez dans un instant ou écrivez « conseiller ».';
-  conv.turns.push({ role: 'assistant', content: reply });
-  conv.turns = conv.turns.slice(-10); conv.updated = now;
+  conv.turns.push({ role: 'assistant', content: reply, at: Date.now(), ia: true });
+  conv.turns = conv.turns.slice(-30); conv.updated = now;
   await kvSet(sb, convId, conv);
   return send(from, reply);
 }
@@ -122,8 +128,18 @@ module.exports = async (req, res) => {
       const v = ch.value || {};
       const names = Object.fromEntries((v.contacts || []).map((c) => [c.wa_id, c.profile && c.profile.name]));
       for (const m of v.messages || []) await handleMessage(sb, cfg, m, names[m.from]);
+      // Réponses envoyées à la main depuis l'app WhatsApp Business du téléphone (coexistence) :
+      // on les inscrit dans la conversation et l'IA se met en pause 24 h pour ce client.
+      for (const e of v.message_echoes || []) {
+        const to = String(e.to || '').replace(/\D/g, ''); if (!to) continue;
+        const id = `wa:${to}`; const conv = (await kvGet(sb, id)) || { turns: [] }; const now = Date.now();
+        const txt = e.type === 'text' && e.text ? String(e.text.body || '') : `[${e.type || 'message'} envoyé depuis le téléphone]`;
+        conv.turns = [...(conv.turns || []), { role: 'assistant', content: txt.slice(0, 3000), at: now, par: 'Téléphone' }].slice(-30);
+        conv.humanUntil = now + 24 * 3600e3; conv.updated = now; await kvSet(sb, id, conv);
+      }
     }
   } catch (e) { console.error('whatsapp webhook', e); }
   return res.status(200).json({ ok: true });
 };
 module.exports.config = { api: { bodyParser: false } };
+module.exports.send = send;
