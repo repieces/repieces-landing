@@ -45,11 +45,12 @@ module.exports = C.handler(async (req, res) => {
   const sb = C.admin(); const stripe = C.stripeClient();
   const user = await C.requireUser(req, sb);
   const me = await C.getDoc(sb, 'comptes', user.id);
-  if (!C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé à l’administrateur.');
+  if (!C.adminCan(user, me, 'finance')) throw C.httpErr(403, 'Réservé aux administrateurs « finance ».');
   const b = req.json || {};
 
   if (b.action === 'manuel') {
     await rawStripe('POST', '/v1/balance_settings', { 'payments[payouts][schedule][interval]': 'manual' });
+    await C.adminLog(sb, user, me, 'stripe-virements-manuels', 'stripe', null, {});
     return res.status(200).json(await info(sb, stripe));
   }
   if (b.action === 'virer') {
@@ -60,6 +61,7 @@ module.exports = C.handler(async (req, res) => {
     const p = await stripe.payouts.create({ amount: C.cents(amount), currency: 'eur', description: 'Marge Repieces',
       statement_descriptor: 'REPIECES MARGE', metadata: { by: user.email || user.id } }, { idempotencyKey: `marge_${user.id}_${C.cents(amount)}_${Math.floor(Date.now() / 60000)}` });
     const after = await info(sb, stripe);
+    await C.adminLog(sb, user, me, 'virement-marge', 'stripe', p.id, { montant: amount });
     return res.status(200).json({ ...after, payout: { id: p.id, amount, arrival: p.arrival_date } });
   }
   return res.status(200).json(await info(sb, stripe));
