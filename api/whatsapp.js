@@ -118,7 +118,9 @@ module.exports = async (req, res) => {
   const sig = String(req.headers['x-hub-signature-256'] || '');
   const expected = secret ? 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex') : '';
   if (!secret || sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
-    console.log('[wa] bad signature', { rawLen: raw.length, sigLen: sig.length, secretLen: secret.length, hex32: /^[0-9a-f]{32}$/.test(secret) });
+    let info = {}; try { const j = JSON.parse(raw.toString('utf8')); const e = (j.entry || [])[0] || {}; const c = (e.changes || [])[0] || {}; info = { object: j.object, entry: e.id, field: c.field, phone: c.value && c.value.metadata && c.value.metadata.phone_number_id }; } catch (_) { info = { parse: 'ko' }; }
+    let alt = ''; try { alt = crypto.createHmac('sha256', secret).update(JSON.stringify(JSON.parse(raw.toString('utf8')))).digest('hex'); } catch (_) {}
+    console.log('[wa] bad signature', JSON.stringify({ rawLen: raw.length, recu: sig.slice(7, 15), calcule: expected.slice(7, 15), alt: alt.slice(0, 8), ...info }));
     return res.status(401).send('bad signature');
   }
   let body = {}; try { body = JSON.parse(raw.toString('utf8')); } catch (_) { return res.status(400).end(); }
