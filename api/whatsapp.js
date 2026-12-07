@@ -38,7 +38,7 @@ async function send(to, body) {
   if (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_ID) return false;
   const r = await fetch(`${GRAPH}/${process.env.WHATSAPP_PHONE_ID}/messages`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${String(process.env.WHATSAPP_TOKEN).trim()}`, 'content-type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { preview_url: false, body: String(body).slice(0, 4000) } }),
   });
   if (!r.ok) { const t = await r.text().catch(() => ''); console.error('whatsapp send', r.status, t); return t.slice(0, 300) || String(r.status); }
@@ -114,10 +114,11 @@ module.exports = async (req, res) => {
   }
   if (req.method !== 'POST') return res.status(405).end();
   const raw = await C.readRaw(req);
-  const secret = process.env.WHATSAPP_APP_SECRET;
+  const secret = String(process.env.WHATSAPP_APP_SECRET || '').trim();
   const sig = String(req.headers['x-hub-signature-256'] || '');
   const expected = secret ? 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex') : '';
   if (!secret || sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+    console.log('[wa] bad signature', { rawLen: raw.length, sigLen: sig.length, secretLen: secret.length, hex32: /^[0-9a-f]{32}$/.test(secret) });
     return res.status(401).send('bad signature');
   }
   let body = {}; try { body = JSON.parse(raw.toString('utf8')); } catch (_) { return res.status(400).end(); }
