@@ -3116,6 +3116,7 @@ const ADM_SECS=[
   {k:'commandes',l:'Commandes et livraison',i:'truck',p:'support'},
   {k:'paiements',l:'Paiements et commissions',i:'euro',p:'finance'},
   {k:'litiges',l:'Litiges et modération',i:'gavel',p:'support'},
+  {k:'whatsapp',l:'WhatsApp clients',i:'chat',p:'support'},
   {k:'croissance',l:'Croissance et ventes',i:'rocket'},
   {k:'contenus',l:'Contenus et identité',i:'brush',p:'owner'},
   {k:'params',l:'Paramètres et sécurité',i:'lock'}
@@ -3196,8 +3197,8 @@ function viewAdmin(){
   if(S.mode==='db'&&!a.perms) return `<div class="adm"><div class="adm-empty">${'<span class="spin"></span>'}<b>Chargement de vos droits…</b></div></div>`;
   if(S.mode==='db'&&!a.perms.length) return admGate(a.permsErr);
   const secs=ADM_SECS.filter(s=>!s.p||admCan(s.p)); if(!secs.some(s=>s.k===a.sec)) a.sec='vue';
-  const badge=k=>{ const n=k==='litiges'?S.litiges.filter(l=>l.status==='ouvert').length+S.signalements.filter(s=>s.status==='ouvert').length:k==='commandes'?lateOrders().length:k==='users'?S.comptes.filter(c=>c.kyc==='pending').length:k==='paiements'?payAnomalies().length:k==='imports'?(a.imports||[]).filter(i=>i.nErrors>0&&!i.vu).length:0; return n?`<span class="adm-badge">${n}</span>`:''; };
-  const body=({vue:admVue,users:admUsers,annonces:admAnnonces,imports:admImports,commandes:admCommandes,paiements:admPaiements,litiges:admLitiges,croissance:admCroissance,contenus:admContenus,params:admParams})[a.sec]();
+  const badge=k=>{ const n=k==='litiges'?S.litiges.filter(l=>l.status==='ouvert').length+S.signalements.filter(s=>s.status==='ouvert').length:k==='commandes'?lateOrders().length:k==='users'?S.comptes.filter(c=>c.kyc==='pending').length:k==='paiements'?payAnomalies().length:k==='imports'?(a.imports||[]).filter(i=>i.nErrors>0&&!i.vu).length:k==='whatsapp'?(a.wa||[]).filter(c=>c.unread>0||(c.humanUntil&&c.humanUntil>Date.now()&&c.demande&&(!c.turns.length||c.turns[c.turns.length-1].role==='user'))).length:0; return n?`<span class="adm-badge">${n}</span>`:''; };
+  const body=({vue:admVue,users:admUsers,annonces:admAnnonces,imports:admImports,commandes:admCommandes,paiements:admPaiements,litiges:admLitiges,whatsapp:admWhatsapp,croissance:admCroissance,contenus:admContenus,params:admParams})[a.sec]();
   return `<div class="adm">
     <aside class="adm-side"><div class="adm-brand"><b><span>RE</span>pieces</b><span class="pill">${ico('shield')} ${admPerms().map(p=>ADM_PERM_L[p]||p).join(' · ')}</span></div>
       <nav>${secs.map(s=>`<button class="adm-nav ${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${ico(s.i)}<span>${s.l}</span>${badge(s.k)}</button>`).join('')}</nav>
@@ -3359,6 +3360,22 @@ function admLitiges(){
     {k:'status',l:'Décision',r:s=>s.status==='ouvert'?`<span class="row" style="gap:4px" data-stop="1"><button class="btn danger sm" data-act="adm-sig" data-id="${s.id}" data-v="masquer">Masquer l’annonce</button><button class="btn ghost sm" data-act="adm-sig" data-id="${s.id}" data-v="rejeter">Sans suite</button></span>`:`<span class="pill grey">${esc(s.decision||'traité')}</span>`}],sig.map(s=>({...s,id:s.id||s.aid})),{empty:'Aucun signalement',emptyIco:'flag'})}`;
 }
 
+/* ---------- WhatsApp clients ---------- */
+function admLoadWa(force){ const a=A(); if(S.mode!=='db'){ a.wa=a.wa||[]; return; } if(!admCan('support')||a.waBusy||(a.wa&&!force)) return; a.waBusy=true; apiCall('/admin',{action:'wa-list'}).then(r=>{ a.wa=r.convs||[]; a.waOk=r.configure; a.waBusy=false; render(); }).catch(e=>{ a.waBusy=false; a.wa=[]; a.waErr=e.message; render(); }); }
+function waName(c){ return c.name||('+'+c.num.replace(/^33/,'33 ')); }
+function admWhatsapp(){
+  const a=A(); admLoadWa(); const L=a.wa; if(!L) return `<div class="adm-empty"><span class="spin"></span><b>Chargement des conversations…</b></div>`;
+  const now=Date.now(); const cur=L.find(c=>c.num===a.waSel)||null;
+  const st=c=>c.humanUntil&&c.humanUntil>now?['warn','Conseiller']:['ok','Assistant IA'];
+  const list=L.length?L.map(c=>{ const last=(c.turns||[])[c.turns.length-1]; const s=st(c); return `<button class="adm-prio ${a.waSel===c.num?'on':''}" data-act="adm-wa-open" data-num="${esc(c.num)}"><span class="avatar sm" style="background:var(--ok)">${esc(initials(waName(c)))}</span><div><b>${esc(waName(c))}${c.unread?` <span class="adm-badge">${c.unread}</span>`:''}</b><span>${last?esc((last.role==='user'?'':(last.par?last.par+' : ':'IA : '))+String(last.content).slice(0,70)):''}</span></div><span class="pill ${s[0]}" style="min-width:0">${s[1]}</span></button>`; }).join(''):`<div class="adm-empty sm">${ico('chat')}<b>Aucune conversation</b><span>${S.mode==='db'?(a.waOk?'Les messages reçus sur le WhatsApp Repieces apparaîtront ici.':'Le numéro WhatsApp n’est pas encore relié à Meta.'):'Visible en production.'}</span></div>`;
+  let th='';
+  if(cur){ const open=cur.lastIn&&now-cur.lastIn<24*3600e3; const s=st(cur);
+    th=`<section class="card pad stack" style="gap:10px"><div class="row between"><div><b>${esc(waName(cur))}</b><div class="xs muted">+${esc(cur.num)} · dernier message ${cur.lastIn?timeAgo(cur.lastIn):'—'}</div></div><span class="pill ${s[0]}">${s[1]}${cur.humanUntil&&cur.humanUntil>now?' jusqu’à '+new Date(cur.humanUntil).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
+      <div class="adm-mini" style="max-height:52vh;overflow:auto" id="admWaThread">${(cur.turns||[]).map(t=>`<div class="adm-mi ${t.role==='user'?'':'me'}"><b>${t.role==='user'?esc(waName(cur)):t.par?esc(t.par):'Assistant IA'}${t.at?` · <span class="xs muted">${new Date(t.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</b><span>${esc(t.content)}</span></div>`).join('')}</div>
+      ${open?`<textarea class="input" id="admWaText" rows="3" placeholder="Votre réponse (envoyée depuis le WhatsApp Repieces)"></textarea><div class="row" style="gap:6px"><button class="btn primary grow" data-act="adm-wa-send" data-num="${esc(cur.num)}">${ico('chat')} Envoyer</button>${cur.humanUntil&&cur.humanUntil>now?`<button class="btn ghost" data-act="adm-wa-ia" data-num="${esc(cur.num)}" data-v="0">Rendre la main à l’IA</button>`:`<button class="btn ghost" data-act="adm-wa-ia" data-num="${esc(cur.num)}" data-v="1">Mettre l’IA en pause</button>`}</div><p class="help">Votre réponse met l’IA en pause 24 h sur cette conversation.</p>`:`<div class="note warn">${ico('clock')}<div>Plus de 24 h depuis le dernier message du client : WhatsApp n’autorise plus de réponse libre. Il faut qu’il réécrive.</div></div>`}</section>`; }
+  return `<div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-act="adm-wa-reload">Actualiser</button></div><div class="adm-grid2"><section class="stack" style="gap:6px">${list}</section>${th||`<div class="adm-empty sm">${ico('chat')}<b>Choisissez une conversation</b><span>L’assistant IA répond seul ; un client qui écrit « conseiller » vous est signalé ici et par e-mail.</span></div>`}</div>`;
+}
+
 /* ---------- 8. croissance ---------- */
 function admCroissance(){
   const w=admWin(); const cur=S.commandes.filter(c=>okOrder(c)&&inWin(c.createdAt,w.from,w.to));
@@ -3510,7 +3527,7 @@ function admPrefillThread(thread,other,text,orderId){ openThread({thread,aid:nul
 Object.assign(ACT,{
   'admin-tab':el=>{ const m={dash:'vue',comptes:'users',annonces:'annonces',commandes:'commandes',versements:'paiements',promos:'paiements',demande:'croissance',mails:'params',reglages:'params'}; A().sec=m[el.dataset.tab]||'vue'; go('admin'); render(); },
   'adm-fopen':(el,e)=>{ A().fOpen=!A().fOpen; render(); },
-  'adm-sec':el=>{ const a=A(); a.sec=el.dataset.sec; a.drawer=null; render(); window.scrollTo(0,0); if(a.sec==='imports') admLoadImports(true); if(a.sec==='params') admLoadLog(0); },
+  'adm-sec':el=>{ const a=A(); a.sec=el.dataset.sec; a.drawer=null; render(); window.scrollTo(0,0); if(a.sec==='imports') admLoadImports(true); if(a.sec==='params') admLoadLog(0); if(a.sec==='whatsapp') admLoadWa(true); },
   'adm-per':el=>{ A().per=+el.dataset.d; render(); },
   'adm-go':el=>{ let g; try{ g=JSON.parse(el.dataset.go); }catch{ return; } const a=A(); a.sec=g.sec; if(g.f) a.f[g.sec]={...g.f}; a.page={}; if(g.open){ a.drawer=g.open; a.dtab=null; } render(); window.scrollTo(0,0); },
   'adm-open':(el,e)=>{ if(e&&e.target.closest('[data-stop]')&&el.tagName==='TR') return; const a=A(); a.drawer={kind:el.dataset.kind,id:el.dataset.id}; a.dtab=null; a.gq=''; render(); },
@@ -3547,6 +3564,10 @@ Object.assign(ACT,{
   'adm-perm':async el=>{ const c=compteOf(el.dataset.id); if(!c) return; let p=Array.isArray(c.adminPerms)?[...c.adminPerms]:['owner']; const k=el.dataset.p; p=p.includes(k)?p.filter(x=>x!==k):[...p,k]; if(!p.length){ toast('Gardez au moins un droit, ou retirez l’accès admin'); return; } try{ await dbUpdate('comptes',c.id,{adminPerms:p}); toast('Droits mis à jour'); }catch(e){ toast(writeErr(e)); } },
   'adm-add-admin':async()=>{ const em=($('#admNewAdmin')?.value||'').trim().toLowerCase(); const c=S.comptes.find(x=>(x.email||'').toLowerCase()===em); if(!c){ toast('Aucun compte avec cet e-mail : la personne doit d’abord créer son compte'); return; } admConfirm(`Donner l’accès admin « support » à ${c.nom} (${em}) ? Vous pourrez ajuster ses droits ensuite.`,'',async()=>{ try{ await dbUpdate('comptes',c.id,{role:'admin',adminPerms:['support']}); toast('Accès admin accordé'); }catch(e){ toast(writeErr(e)); } }); },
   'adm-logp':el=>admLoadLog(Math.max(0,+el.dataset.p)),
+  'adm-wa-reload':()=>admLoadWa(true),
+  'adm-wa-open':el=>{ const a=A(); a.waSel=el.dataset.num; const c=(a.wa||[]).find(x=>x.num===a.waSel); render(); setTimeout(()=>{ const t=$('#admWaThread'); if(t) t.scrollTop=t.scrollHeight; },30); if(c&&c.unread&&S.mode==='db') apiCall('/admin',{action:'wa-lu',num:c.num}).then(r=>{ Object.assign(c,r.conv); render(); }).catch(()=>{}); },
+  'adm-wa-send':async el=>{ const t=($('#admWaText')?.value||'').trim(); if(!t) return; el.disabled=true; try{ const r=await apiCall('/admin',{action:'wa-send',num:el.dataset.num,text:t}); const a=A(); const i=a.wa.findIndex(x=>x.num===el.dataset.num); if(i>=0) a.wa[i]=r.conv; toast('Message envoyé'); render(); setTimeout(()=>{ const th=$('#admWaThread'); if(th) th.scrollTop=th.scrollHeight; },30); }catch(e){ toast(e.message||'Envoi impossible'); el.disabled=false; } },
+  'adm-wa-ia':async el=>{ try{ const r=await apiCall('/admin',{action:'wa-ia',num:el.dataset.num,pause:el.dataset.v==='1'}); const a=A(); const i=a.wa.findIndex(x=>x.num===el.dataset.num); if(i>=0) a.wa[i]=r.conv; toast(el.dataset.v==='1'?'IA en pause 24 h sur cette conversation':'L’IA reprend la conversation'); render(); }catch(e){ toast(e.message); } },
   'adm-mfa-enroll':async()=>{ try{ const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Repieces admin '+Date.now().toString(36)}); if(error) throw error; A().mfaFactor=data.id; A().mfaQr=data.totp.qr_code.startsWith('data:')?`<img src="${data.totp.qr_code}" alt="QR code de double authentification" width="180" height="180">`:data.totp.qr_code; render(); }catch(e){ toast(e.message||'Activation impossible'); } },
   'adm-mfa-confirm':async()=>{ const code=($('#admMfaNew')?.value||'').trim(); const fid=A().mfaFactor; if(!/^\d{6}$/.test(code)||!fid){ toast('Saisissez le code à 6 chiffres'); return; } try{ const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fid,code}); if(error) throw error; await sb.auth.refreshSession(); await dbUpdate('comptes',S.me,{mfa:true}); const a=A(); a.mfa=true; a.mfaQr=null; a.perms=null; toast('Double authentification activée'); render(); }catch(e){ toast(e.message||'Code incorrect'); } },
   'adm-mfa-verify':async()=>{ const code=($('#admMfaCode')?.value||'').trim(); if(!/^\d{6}$/.test(code)){ toast('Saisissez le code à 6 chiffres'); return; } try{ const {data:f}=await sb.auth.mfa.listFactors(); const t=(f&&f.totp||[]).find(x=>x.status==='verified'); if(!t) throw new Error('Aucune application d’authentification enregistrée'); const {error}=await sb.auth.mfa.challengeAndVerify({factorId:t.id,code}); if(error) throw error; await sb.auth.refreshSession(); const a=A(); a.perms=null; a.permsErr=null; await supaLoadPrivate(); toast('Accès administrateur déverrouillé'); render(); }catch(e){ toast(e.message||'Code incorrect'); } }
