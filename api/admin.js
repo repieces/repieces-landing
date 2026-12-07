@@ -27,7 +27,7 @@ module.exports = C.handler(async (req, res) => {
       plaque: { ok: set('REGCHECK_USERNAME') },
       email: { ok: set('SMTP_HOST') && set('SMTP_USER') && set('SMTP_PASS'), hook: set('SEND_EMAIL_HOOK_SECRET') },
       ia: { ok: set('ANTHROPIC_API_KEY') },
-      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET'), secretForme: (() => { const v = String(process.env.WHATSAPP_APP_SECRET || ''); return { longueur: v.length, espaces: v !== v.trim(), hex32: /^[0-9a-f]{32}$/.test(v.trim()) }; })() },
+      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET'), secretForme: (() => { const v = String(process.env.WHATSAPP_APP_SECRET || ''); return { longueur: v.length, espaces: v !== v.trim(), hex32: /^[0-9a-f]{32}$/.test(v.trim()), debut: v.trim().slice(0, 4) }; })() },
       cron: { secret: set('CRON_SECRET') },
       leads: { secret: set('LEAD_SECRET') },
     });
