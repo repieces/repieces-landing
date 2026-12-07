@@ -5,7 +5,7 @@
 const C = require('../lib/common');
 
 const ADMIN = process.env.NOTIFY_TO || 'contact@repieces.fr';
-const btn = (label, hash) => `<p><a href="${C.APP_URL}/${hash || ''}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">${label}</a></p>`;
+const btn = (label, hash) => C.mailBtn(label, `${C.APP_URL}/${hash || ''}`);
 
 async function once(sb, key) {
   const id = 'notif:' + key;
