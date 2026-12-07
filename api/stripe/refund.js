@@ -6,7 +6,7 @@ module.exports = C.handler(async (req, res) => {
   const sb = C.admin();
   const user = await C.requireUser(req, sb);
   const me = await C.getDoc(sb, 'comptes', user.id);
-  if (!C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé à l’administrateur.');
+  if (!C.adminCan(user, me, 'finance')) throw C.httpErr(403, 'Réservé aux administrateurs « finance ».');
   const { orderId, reason, restock } = req.json || {};
   const o = await C.getDoc(sb, 'commandes', String(orderId || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable.');
@@ -37,5 +37,6 @@ module.exports = C.handler(async (req, res) => {
     await C.sendMail({ to: buyer.email, bcc: 'contact@repieces.fr', subject: `Commande ${C.invoiceNo(o)} remboursée`, title: 'Remboursement effectué',
       html: `<p>Nous vous remboursons <b>${C.eur(refund.amount)}</b> pour la commande « ${C.esc(o.titre)} »${reason ? ` (${C.esc(reason)})` : ''}. Le montant apparaît sur votre compte sous 5 à 10 jours selon votre banque.</p>` });
   }
+  await C.adminLog(sb, user, me, 'remboursement', 'commandes', o.id, { montant: o.total, motif: reason || '', remiseEnStock: !!restock, stripe: !!(refund && refund.id) });
   res.status(200).json({ order: upd });
 });
