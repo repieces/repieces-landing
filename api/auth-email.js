@@ -3,6 +3,7 @@
 // Variables Vercel : SEND_EMAIL_HOOK_SECRET (v1,whsec_...), SMTP_USER, SMTP_PASS, SMTP_HOST, SMTP_PORT
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { mailLayout } = require('../lib/common');
 
 function readRaw(req) {
   return new Promise((resolve, reject) => {
@@ -53,13 +54,9 @@ module.exports = async (req, res) => {
   const subject = tpl.s.replace('{code}', code);
   const nom = (user.user_metadata && user.user_metadata.nom) || '';
 
-  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;color:#17152A;max-width:520px;margin:0 auto;padding:24px 18px">
-  <div style="font-weight:800;font-size:22px;letter-spacing:-.02em;margin-bottom:18px"><span style="color:#5B21B6">RE</span>pieces</div>
-  <h2 style="margin:0 0 10px;font-size:20px">${tpl.h}${nom ? ', ' + escapeHtml(nom) : ''}</h2>
-  <p style="margin:0 0 14px;color:#444">${tpl.p}</p>
-  <div style="font-size:34px;font-weight:800;letter-spacing:.25em;background:#F1ECFB;color:#5B21B6;border-radius:14px;padding:16px 10px;text-align:center;margin:6px 0 18px">${code}</div>
-  <p style="margin:0 0 6px;color:#444">Ce code est valable 1 heure. Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.</p>
-  <p style="margin:22px 0 0;font-size:13px;color:#6E6C82">Repieces — la marketplace des pièces auto neuves inutilisées · <a href="https://repieces.fr" style="color:#1D4ED8">repieces.fr</a> · contact@repieces.fr</p></div>`;
+  const html = mailLayout(`${tpl.h}${nom ? ', ' + nom : ''}`, `<p style="margin:0 0 14px">${tpl.p}</p>
+  <div style="font:800 34px/1 Arial,Helvetica,sans-serif;letter-spacing:10px;background:#F1ECFB;color:#5B21B6;border-radius:14px;padding:20px 10px;text-align:center;margin:6px 0 18px">${code}</div>
+  <p style="margin:0;color:#55536A">Ce code est valable 1 heure. Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.</p>`, subject);
   const text = `${tpl.h}${nom ? ', ' + nom : ''}\n\n${tpl.p}\n\n${code}\n\nCe code est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n\nRepieces — repieces.fr — contact@repieces.fr`;
 
   if (!process.env.SMTP_PASS) return res.status(500).json({ error: 'SMTP non configuré' });
