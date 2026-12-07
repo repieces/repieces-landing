@@ -10,7 +10,7 @@ module.exports = C.handler(async (req, res) => {
   const o = await C.getDoc(sb, 'commandes', String(orderId || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable.');
   const me = await C.getDoc(sb, 'comptes', user.id);
-  const adm = C.isAdminUser(user, me);
+  const adm = C.adminCan(user, me, 'finance');
   const isBuyer = o.buyerId === user.id, isSeller = o.sellerId === user.id;
   if (!adm && !isBuyer && !isSeller) throw C.httpErr(403, 'Accès refusé.');
 
@@ -65,5 +65,6 @@ module.exports = C.handler(async (req, res) => {
         html: `<p>La vente « ${C.esc(o.titre)} » est terminée. <b>${C.eur(o.net)}</b> vous attendent : ${C.esc(payoutError || '')}.</p><p><a href="${C.APP_URL}/#compte" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">Activer mes virements</a></p>` });
     }
   }
+  if (adm && !isBuyer && !isSeller) await C.adminLog(sb, user, me, how === 'payout' ? 'virement-relance' : 'liberation-fonds', 'commandes', o.id, { mode: how, net: o.net != null ? o.net : o.prix });
   res.status(200).json({ order: upd });
 });
