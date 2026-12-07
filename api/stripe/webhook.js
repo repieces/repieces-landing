@@ -90,9 +90,9 @@ async function onPaid(sb, stripe, s) {
   await notifySeller(seller, upd).catch((e) => console.error('webhook vendeur', e && e.message));
   const buyerEmail = (s.customer_details && s.customer_details.email) || (buyer && buyer.email);
   const no = C.invoiceNo(upd); const link = `${C.APP_URL}/#commandes`;
-  const btn = (t) => `<p><a href="${link}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">${t}</a></p>`;
+  const btn = (t) => C.mailBtn(t, link);
   const row = (k, v, bold) => `<tr><td style="padding:3px 14px 3px 0;color:${bold ? '#17152A' : '#6E6C82'}">${bold ? '<b>' + k + '</b>' : k}</td><td style="padding:3px 0;text-align:right">${bold ? '<b>' + v + '</b>' : v}</td></tr>`;
-  const recap = `<table style="border-collapse:collapse;margin:8px 0">${(o.items || []).map((x) => row(C.esc(x.titre) + (x.qte > 1 ? ' × ' + x.qte : ''), C.eur(x.prix * x.qte))).join('')}${o.ship ? row('Livraison', C.eur(o.ship)) : ''}${row('Protection Repieces', C.eur(o.fee))}${o.remise ? row('Code ' + C.esc(o.promo), '− ' + C.eur(o.remise)) : ''}${row('Total payé', C.eur(o.total), true)}</table>`;
+  const recap = `<table role="presentation" width="100%" style="border-collapse:collapse;margin:12px 0;background:#F8F8FB;border-radius:12px">${(o.items || []).map((x) => row(C.esc(x.titre) + (x.qte > 1 ? ' × ' + x.qte : ''), C.eur(x.prix * x.qte))).join('')}${o.ship ? row('Livraison', C.eur(o.ship)) : ''}${row('Protection Repieces', C.eur(o.fee))}${o.remise ? row('Code ' + C.esc(o.promo), '− ' + C.eur(o.remise)) : ''}${row('Total payé', C.eur(o.total), true)}</table>`;
   const codeR = o.mode === 'retrait' ? await C.getRetraitCode(sb, o) : null;
   const modeTxt = o.mode === 'retrait'
     ? `Retrait en magasin chez <b>${C.esc(o.vendeur.nom)}</b>${seller && seller.adresseMag ? ` — ${C.esc(seller.adresseMag)}, ${C.esc(seller.cp || '')} ${C.esc(seller.ville || '')}` : ''}.<br>Votre code de retrait : <b style="font-size:22px;letter-spacing:.15em">${C.esc(codeR)}</b><br><span style="color:#6E6C82;font-size:13px">Ne le donnez au vendeur qu'au moment où il vous remet la pièce : c'est ce code qui libère son paiement.</span>`
@@ -105,7 +105,7 @@ async function onPaid(sb, stripe, s) {
   });
   if (seller && seller.email) {
     await C.sendMail({
-      to: seller.email, subject: `Nouvelle vente ${no} — ${o.titre}`, title: 'Vous avez vendu une pièce 🎉',
+      to: seller.email, subject: `Nouvelle vente ${no} — ${o.titre}`, title: 'Vous avez vendu une pièce',
       html: `<p><b>${C.esc(o.acheteurNom || 'Un acheteur')}</b> vient de payer <b>${C.eur(o.prix)}</b> pour :</p>${recap}<p>${o.mode === 'retrait'
         ? 'L’acheteur viendra retirer la pièce en magasin avec un code à 4 chiffres : saisissez-le dans l’appli au moment de la remise, cela libère vos fonds.'
         : `Préparez le colis (taille ${C.esc(o.taille || 'M')}), imprimez l'étiquette depuis l'appli puis marquez la commande « expédiée ». Vos fonds (${C.eur(o.net)} net, commission déduite) sont libérés quand l'acheteur confirme la réception.`}</p>${btn('Voir la commande')}`,
