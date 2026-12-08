@@ -52,10 +52,12 @@ module.exports = C.handler(async (req, res) => {
   const lines = ann.map((x) => ({ aid: x.aid, titre: x.a.titre, prix: (offer && x.aid === offer.aid) ? offerPrice : C.unitPrice(x.a, x.qte), qte: x.qte }));
   const sub = C.r2(lines.reduce((s, x) => s + x.prix * x.qte, 0));
   if (!(sub > 0)) throw C.httpErr(400, 'Montant invalide.');
-  const order = ['S', 'M', 'L'];
+  const order = ['S', 'M', 'L', 'XL'];
   const taille = ann.reduce((t, x) => (order.indexOf(x.a.taille || 'M') > order.indexOf(t) ? (x.a.taille || 'M') : t), 'S');
 
-  if (mode === 'retrait' && (sType === 'particulier' || !ann.every((x) => x.a.retrait))) throw C.httpErr(400, 'Retrait en magasin indisponible pour cette pièce.');
+  const onlyPickup = ann.some((x) => C.pickupOnly(x.a));
+  if (onlyPickup && mode !== 'retrait') throw C.httpErr(400, 'Pièce encombrante ou vitrage : remise en main propre uniquement.');
+  if (mode === 'retrait' && !onlyPickup && (sType === 'particulier' || !ann.every((x) => x.a.retrait))) throw C.httpErr(400, 'Retrait en magasin indisponible pour cette pièce.');
   const adr = b.adresse || {};
   if (mode === 'dom' && !(adr.nom && adr.rue && adr.cp && adr.ville)) throw C.httpErr(400, 'Adresse de livraison incomplète.');
   if (mode === 'relay' && !(b.relais && b.relais.nom)) throw C.httpErr(400, 'Choisissez un point relais.');
