@@ -49,6 +49,19 @@ async function send(to, body) {
   return true;
 }
 
+// Accusé de lecture + indicateur « en train d'écrire » (comportement d'un humain, réduit le risque de blocage).
+async function typing(messageId) {
+  if (!messageId || !process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_ID) return;
+  await fetch(`${GRAPH}/${process.env.WHATSAPP_PHONE_ID}/messages`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${String(process.env.WHATSAPP_TOKEN).trim()}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: messageId, typing_indicator: { type: 'text' } }),
+  }).catch(() => {});
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MIN_DELAY = 4000; // délai minimal entre le message du client et la réponse
+const sameText = (a, b) => String(a || '').toLowerCase().replace(/\s+/g, ' ').trim() === String(b || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
 async function ask(sb, cfg, turns, from) {
   const msgs = turns.map((t) => ({ role: t.role, content: t.content }));
   for (let i = 0; i < 5; i++) {
@@ -81,13 +94,22 @@ async function handleMessage(sb, cfg, m, contactName) {
   if (await kvGet(sb, seenId)) return;
   await kvSet(sb, seenId, { t: Date.now() });
 
-  if (m.type !== 'text' || !m.text || !m.text.body) {
-    return send(from, 'Je ne lis que les messages écrits pour le moment. Écrivez votre question, ou « conseiller » pour parler à quelqu’un.');
-  }
-  const text = String(m.text.body).slice(0, 1200).trim();
+  const t0 = Date.now();
+  await typing(m.id);
   const convId = `wa:${from}`;
   const conv = (await kvGet(sb, convId)) || { turns: [] };
   const now = Date.now();
+  // Garde-fous anti-blocage : pas de réponse en rafale, pas deux fois la même réponse, avertissements une seule fois.
+  if (m.type !== 'text' || !m.text || !m.text.body) {
+    if (conv.mediaWarn && now - conv.mediaWarn < 3600e3) return;
+    conv.mediaWarn = now; await kvSet(sb, convId, conv); await sleep(Math.max(0, MIN_DELAY - (Date.now() - t0)));
+    return send(from, 'Je ne lis que les messages écrits pour le moment. Écrivez votre question, ou « conseiller » pour parler à quelqu’un.');
+  }
+  const text = String(m.text.body).slice(0, 1200).trim();
+  const lastUser = [...(conv.turns || [])].reverse().find((t) => t.role === 'user');
+  if (lastUser && sameText(lastUser.content, text) && now - (lastUser.at || 0) < 10 * 60e3) return; // message répété : déjà répondu
+  const recent = (conv.turns || []).filter((t) => t.role === 'user' && now - (t.at || 0) < 60e3).length;
+  if (recent >= 4) { conv.turns.push({ role: 'user', content: text, at: now }); conv.turns = conv.turns.slice(-30); conv.updated = now; return kvSet(sb, convId, conv); } // rafale : on enregistre sans répondre
   if (contactName) conv.name = String(contactName).slice(0, 80);
   conv.lastIn = now; conv.unread = (conv.unread || 0) + 1;
   // l'IA ne voit que les 48 dernières heures ; l'admin garde l'historique (30 messages)
@@ -102,13 +124,18 @@ async function handleMessage(sb, cfg, m, contactName) {
         title: 'Un client demande un conseiller sur WhatsApp',
         html: `<p><b>${C.esc(contactName || '')}</b> +${C.esc(from)}</p><p>Dernier message : « ${C.esc(text)} »</p><p>${conv.turns.slice(-6).map((t) => `<b>${t.role === 'user' ? 'Client' : 'Assistant'} :</b> ${C.esc(t.content)}`).join('<br>')}</p><p>Répondez-lui depuis WhatsApp Business. L'assistant continue de répondre en attendant (pause possible depuis l'admin).</p>` });
     }
+    await sleep(Math.max(0, MIN_DELAY - (Date.now() - t0)));
     return send(from, 'C’est noté, un conseiller Repieces vous répond ici dès que possible (en général dans la journée).');
   }
   if (conv.humanUntil && now < conv.humanUntil) { conv.turns.push({ role: 'user', content: text, at: now }); conv.turns = conv.turns.slice(-30); conv.updated = now; return kvSet(sb, convId, conv); }
 
   const dayId = `waday:${new Date().toISOString().slice(0, 10)}:${from}`;
   const day = (await kvGet(sb, dayId)) || { n: 0 };
-  if (day.n >= DAILY_LIMIT) return send(from, 'Vous avez atteint la limite de questions pour aujourd’hui. Écrivez « conseiller » ou contact@repieces.fr.');
+  if (day.n >= DAILY_LIMIT) {
+    if (day.warned) return;
+    await kvSet(sb, dayId, { ...day, warned: true });
+    return send(from, 'Vous avez atteint la limite de questions pour aujourd’hui. Écrivez « conseiller » ou contact@repieces.fr.');
+  }
   await kvSet(sb, dayId, { n: day.n + 1 });
 
   conv.turns.push({ role: 'user', content: text, at: now });
@@ -118,6 +145,7 @@ async function handleMessage(sb, cfg, m, contactName) {
   conv.turns.push({ role: 'assistant', content: reply, at: Date.now(), ia: true });
   conv.turns = conv.turns.slice(-30); conv.updated = now;
   await kvSet(sb, convId, conv);
+  await sleep(Math.max(0, MIN_DELAY - (Date.now() - t0)));
   return send(from, reply);
 }
 
@@ -160,4 +188,3 @@ module.exports = async (req, res) => {
 };
 module.exports.config = { api: { bodyParser: false }, maxDuration: 60 };
 module.exports.send = send;
-module.exports._ask = ask;
