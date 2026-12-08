@@ -383,7 +383,14 @@ main:has(.adm){max-width:1320px;padding-left:12px;padding-right:12px}
 body:has(.adm) .fab{display:none}
 .adm-fd>summary{display:none}
 @media(max-width:719px){.adm-fd>summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none}.adm-fd>summary::-webkit-details-marker{display:none}.adm-f{min-width:0;flex:1 1 calc(50% - 8px)}.adm-f.grow{flex-basis:100%}}
-.adm-mnav{display:flex}.adm-mnav button{flex:none;padding:8px 12px;white-space:nowrap}
+.adm-mnav{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.adm-mnav>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.adm-mnav>summary::-webkit-details-marker{display:none}
+.adm-mnav>summary .grow{display:grid;line-height:1.2}.adm-mnav-c{display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--violet,#5b21b6);white-space:nowrap}
+.adm-mnav-c svg{transform:rotate(90deg);transition:transform .15s}.adm-mnav[open] .adm-mnav-c svg{transform:rotate(-90deg)}
+.adm-mnav-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 10px}
+.adm-mnav-g button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#fff);font-size:.85rem;min-height:44px}
+.adm-mnav-g button.on{border-color:currentColor;font-weight:700}
+.adm-2fa{width:100%;text-align:left;margin-bottom:10px;cursor:pointer}
 .adm-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;margin-left:6px}
 .adm-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .adm-kpis.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -3206,7 +3213,8 @@ function viewAdmin(){
     <div class="adm-main">
       <div class="adm-top"><div class="adm-search">${ico('search')}<input id="admGq" placeholder="Rechercher un compte, une référence, une commande…  (Ctrl K)" value="${esc(a.gq)}" autocomplete="off" aria-label="Recherche globale"><div id="admGres" class="adm-gres">${admGlobalRes()}</div></div>
         <div class="seg adm-per">${ADM_PER.map(([d,l])=>`<button class="${a.per===d?'on':''}" data-act="adm-per" data-d="${d}">${l}</button>`).join('')}</div></div>
-      <div class="adm-mnav seg scroll">${secs.map(s=>`<button class="${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${s.l.split(' ')[0]}${badge(s.k)}</button>`).join('')}</div>
+      <details class="adm-mnav"><summary>${ico(ADM_SECS.find(s=>s.k===a.sec).i)}<span class="grow"><span class="xs muted">Rubrique</span><b>${ADM_SECS.find(s=>s.k===a.sec).l}</b></span><span class="adm-mnav-c">Toutes les rubriques ${ico('chev')}</span></summary><div class="adm-mnav-g">${secs.map(s=>`<button class="${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${ico(s.i)}<span>${s.l}</span>${badge(s.k)}</button>`).join('')}</div></details>
+      ${S.mode==='db'&&!a.mfa&&a.sec!=='params'?`<button class="note warn adm-2fa" data-act="adm-sec" data-sec="params">${ico('key')}<div><b>Double authentification non activée.</b> Protégez l’administration : Paramètres et sécurité →</div></button>`:''}
       <h1 class="adm-h1">${ADM_SECS.find(s=>s.k===a.sec).l}</h1>
       ${S.mode!=='db'?`<div class="note warn">${ico('info')}<div><b>Données de démonstration.</b> Sur app.repieces.fr connecté en admin, ce sont les vraies données.</div></div>`:''}
       ${body}</div></div>${admDrawerHtml()}`;
