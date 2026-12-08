@@ -45,7 +45,7 @@ function publicListing(a) {
   return { listing_id: a.id, ref: (a.refs || [])[0] || '', refs: a.refs || [], designation: a.titre, brand: a.marque || '', category: a.cat, condition: a.etat,
     qty: a.qte, price: a.prix, public_price: a.prixRef || null, pickup: !!a.retrait, status: a.status, external_id: a.externalId || null,
     seller: a.vendeur ? { name: a.vendeur.nom, city: a.vendeur.ville, postcode: a.vendeur.cp } : null,
-    url: `${C.APP_URL}/#a/${a.id}`, updated_at: a.updatedAt || a.createdAt || null };
+    url: `${C.APP_URL}/#annonce-${a.id}`, updated_at: a.updatedAt || a.createdAt || null };
 }
 
 async function routeKey(sb, req) {
