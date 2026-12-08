@@ -27,7 +27,7 @@ module.exports = C.handler(async (req, res) => {
       plaque: { ok: set('REGCHECK_USERNAME') },
       email: { ok: set('SMTP_HOST') && set('SMTP_USER') && set('SMTP_PASS'), hook: set('SEND_EMAIL_HOOK_SECRET') },
       ia: { ok: set('ANTHROPIC_API_KEY') },
-      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET'), secretForme: (() => { const v = String(process.env.WHATSAPP_APP_SECRET || ''); return { longueur: v.length, espaces: v !== v.trim(), hex32: /^[0-9a-f]{32}$/.test(v.trim()), debut: v.trim().slice(0, 4) }; })() },
+      whatsapp: { ok: set('WHATSAPP_TOKEN') && set('WHATSAPP_PHONE_ID'), verify: set('WHATSAPP_VERIFY_TOKEN'), signature: set('WHATSAPP_APP_SECRET') },
       cron: { secret: set('CRON_SECRET') },
       leads: { secret: set('LEAD_SECRET') },
     });
@@ -87,7 +87,7 @@ module.exports = C.handler(async (req, res) => {
     const sent = await require('./whatsapp').send(num, text);
     if (sent !== true) throw C.httpErr(502, 'WhatsApp a refusé l’envoi' + (sent ? ' : ' + sent : ' (numéro pas encore relié à Meta)'));
     conv.turns = [...(conv.turns || []), { role: 'assistant', content: text, at: now, par: (me && me.nom) || 'Repieces' }].slice(-30);
-    conv.humanUntil = now + 24 * 3600e3; conv.unread = 0; conv.updated = now;
+    conv.unread = 0; conv.updated = now;
     await sb.from('vehicules').upsert({ id, data: conv });
     await C.adminLog(sb, user, me, 'whatsapp-reponse', 'whatsapp', num, { extrait: text.slice(0, 120) });
     return res.status(200).json({ conv: { num, ...conv } });
