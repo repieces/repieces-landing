@@ -11,8 +11,8 @@ const crypto = require('crypto');
 const C = require('../lib/common');
 const STOCK = require('../lib/stock');
 
-const CATS = ['filtration', 'freinage', 'moteur', 'transmission', 'suspension', 'carrosserie', 'eclairage', 'electrique', 'autre'];
-const TAILLE_CAT = { filtration: 'S', freinage: 'M', moteur: 'M', transmission: 'M', suspension: 'L', carrosserie: 'L', eclairage: 'L', electrique: 'L', autre: 'M' };
+const CATS = ['filtration', 'freinage', 'moteur', 'transmission', 'suspension', 'carrosserie', 'vitrage', 'eclairage', 'electrique', 'autre'];
+const TAILLE_CAT = { filtration: 'S', freinage: 'M', moteur: 'M', transmission: 'M', suspension: 'L', carrosserie: 'L', vitrage: 'XL', eclairage: 'L', electrique: 'L', autre: 'M' };
 const ETAT = { new_boxed: 'neuf-emballe', new_unboxed: 'neuf-sans-emballage', used: 'occasion', 'neuf-emballe': 'neuf-emballe', 'neuf-sans-emballage': 'neuf-sans-emballage', occasion: 'occasion' };
 const MAX_ITEMS = 500;
 
