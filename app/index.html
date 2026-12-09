@@ -383,6 +383,7 @@ main:has(.adm){max-width:1320px;padding-left:12px;padding-right:12px}
 body:has(.adm) .fab{display:none}
 .adm-fd>summary{display:none}
 @media(max-width:719px){.adm-fd>summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none}.adm-fd>summary::-webkit-details-marker{display:none}.adm-f{min-width:0;flex:1 1 calc(50% - 8px)}.adm-f.grow{flex-basis:100%}}
+.cmp{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;background:rgba(16,185,129,.06)}.cmp-l{list-style:none;margin:6px 0;padding:0;font-size:14px}.cmp-l li{padding:3px 0}.cmp-l li:last-child{border-top:1px dashed var(--line,#e5e7eb);margin-top:3px;padding-top:6px}.mycar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .adm-mnav{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .adm-mnav>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.adm-mnav>summary::-webkit-details-marker{display:none}
 .adm-mnav>summary .grow{display:grid;line-height:1.2}.adm-mnav-c{display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--violet,#5b21b6);white-space:nowrap}
@@ -889,7 +890,7 @@ const S = {
   route:'acheter', mode:'boot', db:null, user:null, me:null, isOwner:false, canWrite:true, identityName:'',
   annonces:[], commandes:[], alertes:[], comptes:[], litiges:[], messages:[], avis:[], boosts:[], cfg:null, loaded:false, stale:false, seen:{}, deepId:null, msgThread:null, avisStar:5,
   plate:'', veh:null, openPart:null, q:'', cat:'all', sort:'recent',
-  fav:new Set(), sell:null, co:null, cmdTab:'achats', adminTab:'dash', adminQ:'', proTab:'sourcing', proQ:'', sample:undefined, sampleImg:false, doute:null, chat:null, lastOpened:null, cart:[], flt:{marque:'',etat:'',pmin:'',pmax:'',vtype:'',retrait:false}, userCp:'', offres:[], signalements:[], demandes:[], viewed:new Set(), legalTab:'cgu', hkDone:false, parrainCode:'', cassePct:40, promos:[], inv:null, aideOpen:0, deepShop:null, scanPhoto:null, login:{step:'form',tab:'login',email:'',code:''}, after:null, claudeId:null, loggedOut:false, pendingPwd:null
+  fav:new Set(), sell:null, co:null, cmdTab:'achats', adminTab:'dash', adminQ:'', proTab:'sourcing', proQ:'', sample:undefined, sampleImg:false, doute:null, chat:null, lastOpened:null, cart:[], flt:{marque:'',etat:'',pmin:'',pmax:'',vtype:'',retrait:false,garage:false,rayon:''}, userCp:'', offres:[], signalements:[], demandes:[], viewed:new Set(), legalTab:'cgu', hkDone:false, parrainCode:'', cassePct:40, promos:[], inv:null, aideOpen:0, deepShop:null, scanPhoto:null, login:{step:'form',tab:'login',email:'',code:''}, after:null, claudeId:null, loggedOut:false, pendingPwd:null
 };
 try{ S.fav=new Set(JSON.parse(localStorage.getItem('rp2_fav')||'[]')); }catch{}
 try{ S.seen=JSON.parse(localStorage.getItem('rp2_seen')||'{}')||{}; }catch{}
@@ -1058,15 +1059,20 @@ function viewAcheter(){
     <p class="small">${slog('repare','quiet')}</p>
     <div class="row"><div class="input row grow" style="padding:0 12px;min-width:0;flex:1 1 0"><span class="muted">${ico('search')}</span><input id="q" class="grow" style="border:0;background:transparent;padding:12px 8px;min-width:0;outline:none" placeholder="Référence, marque, pièce…" value="${esc(S.q)}" aria-label="Rechercher"><button type="button" class="muted" data-act="scan" data-target="search" aria-label="Chercher avec une photo" title="Chercher avec une photo" style="display:inline-flex">${ico('camera')}</button></div>
       <select class="input" id="sort" style="width:auto;padding-right:30px;flex:none;max-width:118px" aria-label="Trier">${[['recent','Récent'],['baisse','En baisse'],['prix-asc','Prix ↑'],['prix-desc','Prix ↓'],['dist','Distance']].map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select><button class="icon-btn" data-act="flt-open" aria-label="Filtres" style="position:relative;${fltCount()?'border-color:var(--violet);color:var(--violet)':''}">${ico('filter')}${fltCount()?`<span class="cnt" style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--violet);color:#fff;font-size:10px;display:grid;place-items:center">${fltCount()}</span>`:''}</button></div>
-    <div class="chips scroll">${[['all','Tout'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip ${S.cat===k?'on':''}" data-act="cat" data-cat="${k}">${l}</button>`).join('')}</div>`;
+    <div class="chips scroll">${[['all','Tout'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip ${S.cat===k?'on':''}" data-act="cat" data-cat="${k}">${l}</button>`).join('')}</div>${myCarHtml(act)}`;
     if(!S.loaded) out+=`<div class="grid">${[0,1,2,3].map(()=>`<div class="lc"><div class="ph"></div><div class="body"><div class="skel"></div><div class="skel" style="width:60%"></div></div></div>`).join('')}</div>`;
     else if(!list.length) out+=`<div class="card empty">${ico('box')}<h3>${act.length?'Aucune annonce ne correspond':'Aucune annonce pour l’instant'}</h3><p>${slog('perd')}</p><p class="muted small">${act.length?'Essayez une autre catégorie ou une référence.':'Soyez le premier à publier une pièce.'}</p><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre une pièce</a></div>`;
-    else out+=`<div class="grid">${list.map(cardItem).join('')}</div>`;
+    else { if(S.flt.rayon) out+=`<div class="row small" style="gap:6px;flex-wrap:wrap">${ico('pin')} À moins de ${S.flt.rayon} km de ${S.userGeo?'votre position':esc(myCp())} · ${list.length} annonce${list.length>1?'s':''} <button class="chip" data-act="rayon" data-v="">Partout ✕</button></div>`; else if(list.some(pickupOnly)) out+=`<div class="note blue">${ico('pin')}<div>Certaines pièces sont à récupérer en main propre. <b>Voir celles près de chez vous :</b> <span class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${RAYONS.slice(1).map(([k,l])=>`<button class="chip" data-act="rayon" data-v="${k}">${l}</button>`).join('')}</span></div></div>`; out+=`<div class="grid">${list.map(cardItem).join('')}</div>`; }
     if(S.stale) out+=`<div class="note warn">${ico('info')}<div>Connexion lente : les annonces affichées peuvent ne pas être à jour.</div></div>`;
   }
   out+=`<div class="foot">${slog(S.veh?'repare':'perd')}${legalLinks()}${S.mode==='db'?'':'<span class="demo" style="padding:0">Prototype Repieces · plaques, références et paiement en mode démonstration</span>'}</div></div>`;
   return out;
 }
+
+/* « Ma voiture » : un tap pour ne voir que les pièces compatibles avec son véhicule */
+function myCarHtml(act){ const g=garageList(); if(!g.length) return `<div class="mycar"><button class="chip" data-act="garage-add" style="border-style:dashed">${ico('car')} Ajouter ma voiture : voir les pièces compatibles</button></div>`;
+  const n=act.filter(a=>garageMatch(a)).length; const lab=g.length===1?(g[0].nom||g[0].label):'mes véhicules';
+  return `<div class="mycar"><button class="chip ${S.flt.garage?'on':''}" data-act="mycar">${ico('car')} Pour ${g.length===1?'ma ':''}${esc(lab)} · ${n} pièce${n>1?'s':''}</button>${S.flt.garage?`<button class="chip" data-act="mycar">Tout voir ✕</button>`:''}</div>`; }
 
 /* ---------- Fiche annonce ---------- */
 function openAnnonce(id){
@@ -1081,7 +1087,7 @@ function openAnnonce(id){
     <div><h2>${esc(a.titre)}</h2><div class="row between" style="margin-top:6px"><span class="row" style="gap:8px;flex-wrap:wrap">${prixHtml(a,true)}${bEtat(a)==='on'?`<span class="pill blue">${ico('trend')} Prix en baisse</span>`:''}</span>${a.qte>1?`<span class="pill grey">${a.qte} disponibles</span>`:''}</div></div>
     ${proCondHtml(a)}
     ${!mine&&!sold?`<button class="btn soft block" data-act="doute" data-id="${a.id}">${ico('shield')} Un doute sur la compatibilité ? Vérifiez avant d’acheter</button>`:''}
-    ${a.prixRef>a.prix?`<p class="small muted" style="margin:0">Prix neuf constaté par le vendeur : ${eur(a.prixRef)} (indicatif)</p>`:''}
+    ${a.marche&&a.marche.prix>a.prix?compareHtml(a):a.prixRef>a.prix?`<p class="small muted" style="margin:0">Prix neuf constaté par le vendeur : ${eur(a.prixRef)} (indicatif)</p>`:''}
     <div class="row wrap xs" style="gap:10px"><span>${ico('truck')} ${livraisonTxt(a)}</span>${a.qte>1?'':'<span>Dernière disponible</span>'}${(a.refs||[])[0]?`<span class="num">Réf. ${esc(a.refs[0])}</span>`:''}</div>
     ${!mine&&!sold?`<div class="row"><button class="btn ghost grow sm" data-act="cart-add" data-id="${a.id}">${ico('box')} Ajouter au panier</button>${(isProViewer()&&(nbSeller>1||a.qte>1))?`<button class="btn ghost grow sm" data-act="lot-open" data-sid="${esc(a.sellerId)}" data-id="${a.id}">${ico('store')} Prix pour un lot</button>`:`<button class="btn ghost grow sm" data-act="fav" data-id="${a.id}">${ico('heart')} ${S.fav.has(a.id)?'Suivie':'Suivre le prix'}</button>`}</div>`:''}
     ${mine?annPerfHtml(a):''}
@@ -1094,7 +1100,7 @@ function openAnnonce(id){
     ${a.desc?`<div class="stack" style="gap:6px"><h3>Description</h3><p class="small" style="white-space:pre-wrap">${esc(a.desc)}</p></div>`:''}
     <button class="card pad row" style="gap:12px;text-align:left;width:100%" data-act="shop" data-sid="${esc(a.sellerId)}"><div class="avatar sm" style="background:${v.type==='particulier'?'var(--ok)':v.type==='garage'?'var(--blue)':'var(--violet)'}">${esc(initials(v.nom))}</div><div class="grow"><b>${esc(v.nom||'Vendeur')}</b><div class="small muted">${TYPES[v.type]||''} · ${esc(v.ville||'')}${distTxt(a)?' · <span class="dist">'+distTxt(a)+'</span>':''} · ${nbSeller} annonce${nbSeller>1?'s':''}</div>${(()=>{const r=sellerRating(a.sellerId); return r.n?`<div>${starsHtml(r.avg,r.n)}</div>`:`<div class="xs muted">Pas encore d’avis</div>`;})()}</div>${kycOk(sc)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">non vérifié</span>`}</button>
     <div class="stack" style="gap:8px"><h3>Livraison</h3>
-      ${pickupOnly(a)?`<div class="kv"><div><span>Remise en main propre uniquement (${esc(v.ville||'')}) : pièce encombrante ou fragile, pas d’envoi</span><span style="color:var(--ok);font-weight:600">Gratuit</span></div></div>`:`<div class="kv"><div><span>Point relais (${SHIP_L[a.taille||'M'].l.toLowerCase()})</span><span class="num">${eur(shipPrice(a.taille||'M','relay'))}</span></div><div><span>Colissimo à domicile</span><span class="num">${eur(shipPrice(a.taille||'M','dom'))}</span></div>${canPickup(a)?`<div><span>Remise en main propre en magasin (${esc(v.ville||'')})</span><span style="color:var(--ok);font-weight:600">Gratuit</span></div>`:`<div><span>${sellerPro(a)?'Pas de retrait pour cette pièce':'Vendeur particulier : envoi uniquement'}</span><span class="muted">—</span></div>`}</div>`}
+      ${pickupOnly(a)?`<div class="kv"><div><span>Remise en main propre uniquement (${esc(v.ville||'')}${distTxt(a)?' · '+distTxt(a)+' de vous':''}) : pièce encombrante ou fragile, pas d’envoi</span><span style="color:var(--ok);font-weight:600">Gratuit</span></div></div>`:`<div class="kv"><div><span>Point relais (${SHIP_L[a.taille||'M'].l.toLowerCase()})</span><span class="num">${eur(shipPrice(a.taille||'M','relay'))}</span></div><div><span>Colissimo à domicile</span><span class="num">${eur(shipPrice(a.taille||'M','dom'))}</span></div>${canPickup(a)?`<div><span>Remise en main propre en magasin (${esc(v.ville||'')})</span><span style="color:var(--ok);font-weight:600">Gratuit</span></div>`:`<div><span>${sellerPro(a)?'Pas de retrait pour cette pièce':'Vendeur particulier : envoi uniquement'}</span><span class="muted">—</span></div>`}</div>`}
       <div class="note">${ico('shield')}<div><b>Protection Repieces</b> · ${eur(fee(a.prix))} : paiement bloqué jusqu’à réception, remboursé si la pièce ne correspond pas.</div></div></div>
     <div class="sticky-cta">${sold?`<button class="btn ghost block" disabled>${a.status==='masquee'?'Annonce masquée':'Vendue'}</button>`:mine?`<div class="row">${isBoosted(a)?`<button class="btn ghost grow" disabled>★ Boostée</button>`:`<button class="btn soft grow" data-act="boost-open" data-id="${a.id}">${ico('star')} Booster · ${eur(cfg().boostPrix)} / ${cfg().boostJours} j</button>`}<button class="btn danger" data-act="delete-annonce" data-id="${a.id}" aria-label="Supprimer">${ico('trash')}</button></div>`:`<button class="btn primary block" data-act="buy" data-id="${a.id}">Acheter · ${eur(a.prix)}</button>`}</div>`);
 }
@@ -1332,6 +1338,12 @@ async function payBoost(id){
 }
 function retraitCodeOf(c){ if(c.codeRetrait) return c.codeRetrait; S.rcodes=S.rcodes||{}; if(S.rcodes[c.id]) return S.rcodes[c.id]; if(S.mode==='db'&&!S.rcodes['_'+c.id]){ S.rcodes['_'+c.id]=1; apiCall('/stripe/release',{orderId:c.id,action:'code'}).then(r=>{ if(r&&r.code){ S.rcodes[c.id]=r.code; const el=document.getElementById('rc-'+c.id); if(el) el.textContent=r.code; } }).catch(()=>{ delete S.rcodes['_'+c.id]; }); } return '····'; }
 
+/* Comparateur : prix neuf constaté en ligne au moment de la mise en vente */
+function compareHtml(a){ const m=a.marche; const all=[{site:m.site,url:m.url,prix:m.prix},...(m.autres||[])].filter(o=>o.prix>0).sort((x,y)=>x.prix-y.prix); const eco=r2(all[0].prix-a.prix); if(eco<=0) return ''; const pct=Math.round(eco/all[0].prix*100); const lien=(s,u,p)=>`<li class="row between"><span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(s||'Site')}</a>`:esc(s||'Site')}</span><b>${eur(p)}</b></li>`;
+  return `<div class="cmp"><div class="row between"><b>${eur(eco)} de moins que le moins cher ailleurs</b><span class="pill ok">−${pct} %</span></div>
+  <ul class="cmp-l">${all.map(o=>lien(o.site,o.url,o.prix)).join('')}<li class="row between"><span><b>Repieces</b></span><b>${eur(a.prix)}</b></li></ul>
+  <p class="help" style="margin:0">Prix neuf livré constaté le ${new Date(m.at).toLocaleDateString('fr-FR')}. Indicatif.</p></div>`; }
+
 /* ---------- VENDRE ---------- */
 function newSell(){ const c=myCompte()||{}; const pro=c.type&&c.type!=='particulier'; return {photos:[],ref:'',noRef:false,lk:null,checked:false,titre:'',marque:'',cat:'',etat:'neuf-emballe',qte:1,prix:'',prixRef:'',motif:'',ia:null,iaBusy:false,ean:'',eurocode:'',taille:'M',ville:c.ville||'',cp:c.cp||'',retrait:!!pro,desc:'',busy:false}; }
 function viewVendre(){
@@ -1345,9 +1357,10 @@ function viewVendre(){
   const demand=f.lk? S.alertes.filter(al=>f.lk.parts.some(h=>h.vk===al.vk&&h.pk===al.pk)).length:0;
   if(!S.canWrite&&S.mode==='db') return `<div class="stack"><h1>Vendre une pièce</h1><div class="note warn">${ico('info')}<div>Votre accès est en lecture seule sur cet exemplaire.</div></div></div>`;
   return `<div class="stack"><div><h1>Vendre une pièce</h1><p>${slog('perd','quiet')}</p><p class="muted small">${commTxt(c.type)}. L’acheteur paie la livraison et la protection.</p></div>
-  ${c.type!=='particulier'?`<a class="note blue" href="#stock" style="text-decoration:none">${ico('store')}<div><b>Vous avez du stock dormant ?</b> Importez votre inventaire (liste, CSV ou dictée) et publiez des dizaines d\u2019annonces d\u2019un coup. <u>Mon stock →</u></div></a>`:''}
+  ${c.type!=='particulier'?`<a class="note blue" href="#stock" style="text-decoration:none">${ico('store')}<div><b>Vous avez du stock dormant ?</b> Importez votre inventaire (liste, CSV ou dictée) et publiez des dizaines d\u2019annonces d\u2019un coup. <u>Mon stock →</u></div></a><button class="btn ghost sm" data-act="estim" style="align-self:flex-start">${ico('tag')} Combien vaut mon stock dormant ?</button>`:''}
   ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification : vous pouvez vendre, le premier virement partira après validation.':'Identité non vérifiée : vous pouvez publier, mais le virement de vos ventes attendra la vérification.'} <a href="#compte">Mon compte</a></div></div>`:''}
-  <button class="card pad row" style="gap:12px;text-align:left;width:100%;border-color:var(--violet)" data-act="scan" data-target="sell"><span class="veh"><span class="ico">${ico('scan')}</span></span><span class="grow"><b>Le plus rapide : photographiez la boîte</b><span class="small muted" style="display:block">Référence, marque, désignation et code-barres sont lus automatiquement${S.sample&&S.sampleImg?' par l’IA':''}, la photo est ajoutée à l’annonce.</span></span>${ico('chev','chev')}</button>
+  <button class="card pad row" style="gap:12px;text-align:left;width:100%;border-color:var(--violet)" data-act="scan" data-target="sell"><span class="veh"><span class="ico">${ico('scan')}</span></span><span class="grow"><b>Vendre en 1 photo : photographiez la boîte</b><span class="small muted" style="display:block">Référence, marque, désignation et code-barres sont lus automatiquement${S.sample&&S.sampleImg?' par l’IA':''}, la photo est ajoutée à l’annonce.</span></span>${ico('chev','chev')}</button>
+  ${f.oneShot?(()=>{ const m=oneShotTodo(f); return f.iaBusy?`<div class="note blue">${ico('bolt')}<div><b>Annonce en préparation…</b> Référence lue, recherche du prix du marché en cours.</div></div>`:m.length?`<div class="note blue">${ico('bolt')}<div><b>Annonce pré-remplie en 1 photo.</b> Il reste : ${m.join(', ')}.</div></div>`:`<div class="note ok">${ico('check')}<div><b>Annonce prête en 1 photo !</b> Vérifiez puis publiez en bas de page.</div></div>`; })():''}
   <section class="card pad stack"><h3>1 · Photos <span class="muted small" style="font-weight:500">(jusqu’à 3)</span></h3>
     <div class="thumbs">${f.photos.map((p,i)=>`<div class="thumb"><img src="${p}" alt=""><button data-act="rm-photo" data-i="${i}" aria-label="Retirer">${ico('x')}</button></div>`).join('')}${f.photos.length<3?`<button class="addph" data-act="add-photo" aria-label="Ajouter une photo">${ico('camera')}</button>`:''}</div>
     <p class="help">Étiquette de la boîte, référence lisible, pièce sous tous les angles.</p></section>
@@ -1390,7 +1403,8 @@ async function publish(){
   if(f.lk){ for(const r of f.lk.parts[0].p.oem) if(refKey(r)!==refKey(f.ref)) refs.push(r); }
   const pr=parseFloat(String(f.prixRef).replace(',','.'));
   const a={id,titre:f.titre.trim(),marque:f.marque.trim(),refs,cat:f.cat,etat:f.etat,motif:f.motif||'',prixSrc:f.ia?'ia':'',ean:f.ean||'',prix:r2(prix),prixRef:pr>prix?r2(pr):null,qte:Math.max(1,parseInt(f.qte)||1),taille:f.cat==='vitrage'?'XL':f.taille,eurocode:f.cat==='vitrage'?String(f.eurocode||'').toUpperCase().replace(/\s+/g,''):'',compat:f.lk?f.lk.vehicles:[],desc:f.desc.trim(),photos:f.photos,retrait:(f.cat==='vitrage'||f.taille==='XL')||(c.type!=='particulier'&&!!f.retrait),status:'active',sellerId:S.me,vendeur:{nom:c.nom,type:c.type,ville:f.ville.trim(),cp:f.cp.trim(),ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!f.lk,boost:false,createdAt:Date.now()};
-  if(br) a.baisse=br; a.prixHist=[];
+  if(br) a.baisse=br; a.prixHist=[]; if(f.ia&&f.ia.src&&f.ia.pub>prix) a.marche={prix:r2(f.ia.pub),site:f.ia.src.site||'',url:f.ia.src.url||'',at:f.ia.src.at||Date.now(),autres:(f.ia.autres||[]).slice(0,3).map(o=>({site:o.site||'',url:o.url||'',prix:+o.livre||+o.prix||0})).filter(o=>o.prix>prix)};
+  { const cpS=String(f.cp||c.cp||'').replace(/\D/g,''); if(cpS.length===5){ const g=await geoFetch(cpS).catch(()=>null); if(g) a.geo=g; } }
   let size=JSON.stringify(a).length; while(size>240000&&a.photos.length){ a.photos.pop(); size=JSON.stringify(a).length; toast('Photo retirée : annonce trop lourde.'); }
   f.busy=true; render();
   try{ await dbSet('annonces',id,a); notify('annonce',id); const waiting=f.lk? S.alertes.filter(al=>f.lk.parts.some(h=>h.vk===al.vk&&h.pk===al.pk)).length:0; S.sell=null; go('annonces'); toast(waiting?`Annonce publiée · ${waiting} acheteur${waiting>1?'s':''} prévenu${waiting>1?'s':''}`:'Annonce publiée · '+SLOGANS.perd); setTimeout(()=>openAnnonce(id),250); }
@@ -1520,6 +1534,7 @@ function viewStock(){
   const pub=S.annonces.filter(a=>a.sellerId===S.me&&a.source==='stock'&&a.status==='active');
   const sel=st.lines.filter(l=>l.sel&&l.prix>0); const val=sel.reduce((s,l)=>s+l.qte*l.prix*(1-st.remise/100),0); const reco=sel.filter(l=>l.lk).length;
   return `<div class="stack"><div class="row between"><div class="row"><a class="icon-btn" href="#compte" aria-label="Retour">${ico('back')}</a><div><h1>Mon stock</h1><p class="small">${slog('perd','quiet')}</p></div></div></div>
+    <button class="card pad row" data-act="estim" style="gap:14px;text-align:left;width:100%"><span class="imp-ic">${ico('tag')}</span><div class="grow"><b>Combien vaut mon stock dormant ?</b><div class="small muted">Estimez en 10 secondes ce que vous pouvez récupérer.</div></div>${ico('chev')}</button>
     <a class="card pad row imp-cta" href="#import" style="gap:14px;text-decoration:none;color:inherit;border-color:var(--violet)"><span class="imp-ic">${ico('box')}</span><div class="grow"><b>Importer un fichier ou coller depuis Excel</b><div class="small muted">Des centaines de références d’un coup : colonnes reconnues, erreurs signalées, mise à jour sans doublon.</div></div>${ico('chev')}</a>
     <section class="card pad stack" style="${proOk?'':'opacity:.5;pointer-events:none'}">
     <div class="row between"><h3>Saisie libre, dictée ou PDF</h3><div class="row" style="gap:6px"><button class="icon-btn" data-act="scan" data-target="stock" aria-label="Scanner un code-barres" title="Scanner un code-barres">${ico('scan')}</button><button class="btn ghost sm" data-act="stock-file" ${st.importing?'disabled':''}>${st.importing?'<span class="spin" style="width:14px;height:14px"></span>':ico('box')} Excel · PDF · CSV</button><button class="btn ${st.listening?'danger':'ghost'} sm" data-act="stock-mic" id="micBtn" ${S.dict===null?'disabled':''}>${ico('mic')} ${st.listening?'Stop':'Dicter'}</button></div></div>
@@ -1709,6 +1724,22 @@ async function importFile(file){
   finally{ S.stock.importing=false; render(); }
 }
 
+/* Estimation du stock dormant : combien vaut ce qui dort sur les étagères */
+function openEstim(){ setSheet(`<div class="sheet-title"><div><h2>Combien vaut votre stock dormant ?</h2><div class="small muted">Estimation en 10 secondes, sans engagement</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+  <div class="field"><label for="esVal">Valeur d’achat des pièces qui ne tournent plus</label><div class="row" style="gap:8px"><input class="input grow" id="esVal" type="range" min="500" max="100000" step="500" value="15000"><b id="esValT" style="min-width:86px;text-align:right"></b></div></div>
+  <div class="field"><label for="esAge">Elles dorment depuis</label><div class="row" style="gap:8px"><input class="input grow" id="esAge" type="range" min="3" max="60" step="3" value="12"><b id="esAgeT" style="min-width:86px;text-align:right"></b></div></div>
+  <div id="esOut"></div>
+  <button class="btn primary block" data-act="estim-go">${ico('box')} Importer mon stock et le mettre en vente</button>
+  <p class="help">Hypothèses : prix public ≈ 1,45 × prix d’achat pro, vente à −35 % du prix public, 60 % des pièces vendues sous 90 jours, commission en vigueur déduite, dépréciation ≈ 1 % par mois. Estimation indicative.</p>`); estimCalc(); }
+function estimCalc(){ const v=+($('#esVal')?.value||0), m=+($('#esAge')?.value||0); const o=$('#esOut'); if(!o) return;
+  const E=x=>Math.round(x).toLocaleString('fr-FR')+' €'; const comm=commRate('magasin'); const vente=v*1.45*0.65*(1-comm); const q90=vente*0.6; const perte=v*Math.min(0.6,0.01*m); const an=v*0.12;
+  $('#esValT').textContent=E(v); $('#esAgeT').textContent=m>=12?`${Math.round(m/12*10)/10} an${m>=24?'s':''}`:`${m} mois`;
+  o.innerHTML=`<div class="cmp stack" style="gap:6px"><div class="row between"><span>Récupérable en revendant tout</span><b style="font-size:20px">${E(vente)}</b></div>
+   <div class="row between small"><span>Encaissé sous 90 jours (estimation)</span><b>${E(q90)}</b></div>
+   <div class="row between small"><span>Déjà perdu en dépréciation</span><b style="color:var(--bad)">−${E(perte)}</b></div>
+   <div class="row between small"><span>Ce que coûte une année de plus sur l’étagère</span><b style="color:var(--bad)">−${E(an)}</b></div></div>`; }
+document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='esVal'||t.id==='esAge')) estimCalc(); });
+
 /* ---------- ESPACE MÉTIER (magasins & garages) ---------- */
 const AD_FEED = [
   {ref:'272773016R',designation:'Filtre d’habitacle Clio IV',qte:6,prixPublic:14.90,dernierMvt:'2026-02-11'},
@@ -1864,8 +1895,11 @@ function scanUse(target){
   if(!S.sell) S.sell=newSell(); const f=S.sell;
   f.ref=ref||ean; f.noRef=!f.ref; if(marque) f.marque=marque; if(des&&!f.titre) f.titre=des+(marque?' '+marque:''); if(cat) f.cat=cat; if(ean) f.ean=ean;
   if(S.scanPhoto&&f.photos.length<3) f.photos.push(S.scanPhoto);
-  S.scanPhoto=null; closeSheet(); if(f.ref){ f.lk=lookupRef(f.ref); f.checked=true; if(f.lk&&!f.cat) f.cat=f.lk.cat; } render(); toast(f.lk?'Référence reconnue, annonce pré-remplie':'Annonce pré-remplie depuis la boîte'); window.scrollTo(0,0);
+  S.scanPhoto=null; closeSheet(); if(f.ref){ f.lk=lookupRef(f.ref); f.checked=true; if(f.lk&&!f.cat) f.cat=f.lk.cat; } if(!f.desc) f.desc=autoDesc(f); f.oneShot=true; render(); window.scrollTo(0,0);
+  if(f.ref&&!f.prix){ toast('Pièce reconnue : recherche du prix du marché…'); aiPriceSell(); } else toast(f.lk?'Référence reconnue, annonce pré-remplie':'Annonce pré-remplie depuis la boîte');
 }
+function autoDesc(f){ const e={'neuf-emballe':'Pièce neuve, jamais montée, dans son emballage d’origine.','neuf-sans-emballage':'Pièce neuve, jamais montée, sans emballage d’origine.','occasion':'Pièce d’occasion en bon état.'}[f.etat]||'Pièce neuve, jamais montée.'; return [e,f.marque&&f.ref?`Référence ${f.marque} ${f.ref}.`:f.ref?`Référence ${f.ref}.`:'','Vérifiez la compatibilité avec votre plaque avant achat.'].filter(Boolean).join(' '); }
+function oneShotTodo(f){ const m=[]; if(f.photos.length<2) m.push('une 2e photo (pièce hors boîte)'); if(!f.ref&&!f.noRef) m.push('la référence'); if(!f.titre) m.push('le titre'); if(!f.cat) m.push('la catégorie'); if(!f.prix) m.push('le prix'); if(!f.cp) m.push('votre code postal'); return m; }
 
 /* ---------- Prix IA : prix public moyen → prix cassé ---------- */
 const MOTIFS={'erreur-commande':'Erreur de commande','non-retournable':'Non retournable chez le fournisseur','achat-internet':'Achetée sur internet par erreur','stock-dormant':'Stock dormant / déréférencée','double':'Commandée en double','autre':'Autre'};
@@ -2011,9 +2045,14 @@ const DAY=864e5;
 /* ---- géo approximative (démo) ---- */
 const GEO={'92000':[48.892,2.207],'92500':[48.878,2.180],'92700':[48.923,2.252],'95100':[48.947,2.247],'92100':[48.835,2.240],'92800':[48.885,2.239],'92400':[48.896,2.236],'92600':[48.930,2.290],'92300':[48.907,2.287],'92200':[48.887,2.270],'92110':[48.902,2.305],'92130':[48.824,2.274],'92120':[48.818,2.318],'78150':[48.868,2.045],'78500':[48.937,2.159],'93200':[48.936,2.357]};
 const GEO_DEPT={'75':[48.857,2.352],'92':[48.88,2.22],'93':[48.91,2.44],'94':[48.79,2.45],'78':[48.80,2.05],'95':[49.03,2.17],'91':[48.63,2.35],'77':[48.84,2.66],'69':[45.76,4.84],'13':[43.30,5.37],'33':[44.84,-0.58],'59':[50.63,3.06],'31':[43.60,1.44],'44':[47.22,-1.55],'67':[48.57,7.75],'06':[43.70,7.27],'35':[48.11,-1.68],'34':[43.61,3.88],'76':[49.44,1.10],'38':[45.19,5.72]};
-function geo(cp){ cp=String(cp||'').replace(/\D/g,''); if(cp.length!==5) return null; return GEO[cp]||GEO_DEPT[cp.slice(0,2)]||null; }
+/* Coordonnées réelles via la base officielle des communes (geo.api.gouv.fr, gratuite) ; cache local ; repli approximatif en attendant. */
+const GEO_CACHE=(()=>{ try{ return JSON.parse(localStorage.getItem('rp2_geo')||'{}')||{}; }catch{ return {}; } })(); const GEO_PENDING={}; let geoRenderT=null;
+function geoFetch(cp){ if(GEO_CACHE[cp]) return Promise.resolve(GEO_CACHE[cp]); if(GEO_PENDING[cp]) return GEO_PENDING[cp];
+  return GEO_PENDING[cp]=fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp}&fields=centre&format=json`).then(r=>r.ok?r.json():[]).then(list=>{ const pts=(list||[]).map(c=>c.centre&&c.centre.coordinates).filter(Boolean); if(!pts.length) return null; const g=[+(pts.reduce((s,p)=>s+p[1],0)/pts.length).toFixed(4), +(pts.reduce((s,p)=>s+p[0],0)/pts.length).toFixed(4)]; GEO_CACHE[cp]=g; try{ localStorage.setItem('rp2_geo',JSON.stringify(GEO_CACHE)); }catch{} clearTimeout(geoRenderT); geoRenderT=setTimeout(()=>{ if(!S.sheet) render(); },300); return g; }).catch(()=>null); }
+function geo(cp){ cp=String(cp||'').replace(/\D/g,''); if(cp.length!==5) return null; if(GEO_CACHE[cp]) return GEO_CACHE[cp]; geoFetch(cp); return GEO[cp]||GEO_DEPT[cp.slice(0,2)]||null; }
+const RAYONS=[['','Partout'],['10','10 km'],['25','25 km'],['50','50 km'],['100','100 km']];
 function myCp(){ return (myCompte()&&myCompte().cp)||S.userCp||''; }
-function distKm(a){ const g1=geo(myCp()), g2=geo(a.vendeur&&a.vendeur.cp); if(!g1||!g2) return null; const R=6371,toR=x=>x*Math.PI/180; const dLat=toR(g2[0]-g1[0]), dLon=toR(g2[1]-g1[1]); const h=Math.sin(dLat/2)**2+Math.cos(toR(g1[0]))*Math.cos(toR(g2[0]))*Math.sin(dLon/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
+function distKm(a){ const g1=S.userGeo||geo(myCp()), g2=(Array.isArray(a.geo)&&a.geo.length===2?a.geo:null)||geo(a.vendeur&&a.vendeur.cp); if(!g1||!g2) return null; const R=6371,toR=x=>x*Math.PI/180; const dLat=toR(g2[0]-g1[0]), dLon=toR(g2[1]-g1[1]); const h=Math.sin(dLat/2)**2+Math.cos(toR(g1[0]))*Math.cos(toR(g2[0]))*Math.sin(dLon/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
 const distTxt=a=>{ const d=distKm(a); return d==null?'':(d<1?'< 1 km':'≈ '+d+' km'); };
 
 /* ---- expiration des annonces ---- */
@@ -2021,8 +2060,8 @@ const ageDays=a=>(Date.now()-(a.renewedAt||a.createdAt||0))/DAY;
 const isExpired=a=>ageDays(a)>75; const toConfirm=a=>ageDays(a)>60&&!isExpired(a);
 
 /* ---- filtres ---- */
-function applyFilters(list){ const f=S.flt; return list.filter(a=>(!f.marque||norm(a.marque)===norm(f.marque))&&(!f.etat||a.etat===f.etat)&&(!f.pmin||a.prix>=+f.pmin)&&(!f.pmax||a.prix<=+f.pmax)&&(!f.vtype||((a.vendeur&&a.vendeur.type)||'particulier')===f.vtype)&&(!f.retrait||canPickup(a))&&(!f.garage||garageMatch(a))); }
-const fltCount=()=>['marque','etat','pmin','pmax','vtype'].filter(k=>S.flt[k]).length+(S.flt.retrait?1:0);
+function applyFilters(list){ const f=S.flt; return list.filter(a=>(!f.marque||norm(a.marque)===norm(f.marque))&&(!f.etat||a.etat===f.etat)&&(!f.pmin||a.prix>=+f.pmin)&&(!f.pmax||a.prix<=+f.pmax)&&(!f.vtype||((a.vendeur&&a.vendeur.type)||'particulier')===f.vtype)&&(!f.retrait||canPickup(a))&&(!f.garage||garageMatch(a))&&(!f.rayon||(d=>d!=null&&d<=+f.rayon)(distKm(a)))); }
+const fltCount=()=>['marque','etat','pmin','pmax','vtype','rayon'].filter(k=>S.flt[k]).length+(S.flt.retrait?1:0);
 function openFilters(){ const act=activeAnnonces(); const marques=[...new Set(act.map(a=>a.marque).filter(Boolean))].sort(); const f=S.flt;
   setSheet(`<div class="sheet-title"><h2>Filtres</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="field"><label for="fMarque">Marque de la pièce</label><select class="input" id="fMarque"><option value="">Toutes</option>${marques.map(m=>`<option ${norm(f.marque)===norm(m)?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
@@ -2031,7 +2070,9 @@ function openFilters(){ const act=activeAnnonces(); const marques=[...new Set(ac
     <div class="field"><label>Vendeur</label><div class="seg scroll">${[['','Tous'],...Object.entries(TYPES)].map(([k,l])=>`<button type="button" class="${f.vtype===k?'on':''}" data-act="flt-set" data-k="vtype" data-v="${k}">${l}</button>`).join('')}</div></div>
     <label class="row small" style="gap:8px"><input type="checkbox" id="fRetrait" ${f.retrait?'checked':''}> Remise en magasin possible uniquement</label>
     ${garageList().length?`<label class="row small" style="gap:8px"><input type="checkbox" id="fGarage" ${f.garage?'checked':''}> Compatible avec mes véhicules (${garageList().map(g=>esc(g.nom||g.label)).join(', ')})</label>`:''}
-    <div class="field"><label for="fCp">Votre code postal (pour la distance)</label><input class="input num" id="fCp" inputmode="numeric" maxlength="5" value="${esc(myCp())}" placeholder="92000"></div>
+    <div class="field"><label>Autour de moi</label><div class="seg scroll">${RAYONS.map(([k,l])=>`<button type="button" class="${(f.rayon||'')===k?'on':''}" data-act="flt-set" data-k="rayon" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:8px"><input class="input num grow" id="fCp" inputmode="numeric" maxlength="5" value="${esc(myCp())}" placeholder="Code postal, ex. 92000" aria-label="Votre code postal"><button type="button" class="btn ghost sm" data-act="geo-me" style="flex:none">${ico('pin')} ${S.userGeo?'Localisé':'Me localiser'}</button></div>
+      <p class="help">Distance à vol d’oiseau jusqu’à la ville du vendeur. Son adresse exacte n’est jamais affichée.</p></div>
     <div class="row"><button class="btn ghost grow" data-act="flt-reset">Réinitialiser</button><button class="btn primary grow" data-act="flt-apply">Appliquer</button></div>`); }
 
 /* ---- panier ---- */
@@ -2116,7 +2157,7 @@ function openDemande(vk,pk){ if(!isLogged()){ requireAccount(()=>openDemande(vk,
     <div class="field"><label for="dmLabel">Pièce recherchée</label><input class="input" id="dmLabel" value="${esc(p?p.l:'')}" placeholder="Rétroviseur gauche, kit embrayage…"></div>
     <div class="field"><label for="dmTexte">Précisions (côté, phase, finition, budget…)</label><textarea class="input" id="dmTexte" placeholder="Phase 2, coque noire, électrique, budget 80 € max."></textarea></div>
     <button class="btn primary block" data-act="demande-send" data-vk="${esc(v?(v.key||vk||''):'')}" data-pk="${esc(pk||'')}">Diffuser ma demande</button>
-    <p class="help">Les pros répondent par message ou publient la pièce : vous êtes prévenu dans Activité. Gratuit.</p>`); }
+    <p class="help">Les pros répondent par message ou publient la pièce : vous êtes prévenu par e-mail dès qu’une pièce correspondante est mise en ligne. Gratuit.</p>`); }
 async function sendDemande(vk,pk){ const plaque=($('#dmPlaque')?.value||'').trim(), label=($('#dmLabel')?.value||'').trim(), texte=($('#dmTexte')?.value||'').trim(); if(!label){ toast('Indiquez la pièce recherchée.'); return; } const v=findVehicle(plaque); const d={id:uid('d'),userId:S.me,nom:myCompte().nom,vk:v?v.key:(vk||''),pk:pk||'',veh:v?vehLabel(v)+' '+v.annee:'',plaque:fmtPlate(plaque),label,texte,status:'ouverte',createdAt:Date.now()};
   try{ await dbSet('demandes',d.id,d); mailLog('demande','pros@repieces.fr',{label}); notify('demande',d.id); if(v&&pk){ await dbSet('alertes',uid('al'),{id:uid('al'),vk:v.key,pk,userId:S.me,label,createdAt:Date.now()}).catch(()=>{}); } closeSheet(); toast('Demande diffusée aux pros'); }catch(e){ toast(writeErr(e)); } }
 function demandesHtml(forPro){ const list=S.demandes.filter(d=>d.status==='ouverte').sort((a,b)=>b.createdAt-a.createdAt); if(!list.length) return `<div class="card empty">${ico('bell')}<h3>Aucune demande ouverte</h3><p class="muted small">Les demandes « Je cherche » des acheteurs apparaîtront ici.</p></div>`;
@@ -2391,6 +2432,9 @@ const ACT = {
   'int-key':async()=>{ const c=myCompte(); if(!c) return; if(S.mode==='db'){ if(c.apiKeyPrefix&&!confirm('Régénérer la clé ? L’ancienne cessera immédiatement de fonctionner.')) return; try{ const r=await apiCall('/v1/key',{action:'create'}); S.newApiKey=r; c.apiKeyPrefix=r.prefix; render(); toast('Clé API créée : copiez-la maintenant'); }catch(e){ toast(e.message); } return; } const key='rp_live_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10); const ad={...((c.integrations||{}).autodecision||{mois:6,remise:30,auto:false,webhook:''}),key}; try{ await dbUpdate('comptes',c.id,{integrations:{...(c.integrations||{}),autodecision:ad}}); toast('Clé API générée'); }catch(e){ toast(writeErr(e)); } },
   'int-save':async()=>{ const c=myCompte(); if(!c) return; const ad={...((c.integrations||{}).autodecision||{}),mois:+($('#intMois')?.value||6),remise:+($('#intRemise')?.value||30),auto:!!$('#intAuto')?.checked,webhook:($('#intWebhook')?.value||'').trim()}; try{ await dbUpdate('comptes',c.id,{integrations:{...(c.integrations||{}),autodecision:ad}}); toast(ad.auto?'Publication automatique activée':'Réglages enregistrés'); }catch(e){ toast(writeErr(e)); } },
   'int-sync':async()=>{ if(S.mode==='db'){ try{ await supaLoadPublic(); render(); toast('Annonces rechargées'); }catch(e){ toast(e.message); } return; } adSync(); },
+  'estim':()=>openEstim(),
+  'estim-go':()=>{ closeSheet(); if(!isLogged()){ requireAccount(()=>{ location.hash='import'; }); return; } location.hash='import'; },
+  'mycar':()=>{ S.flt.garage=!S.flt.garage; render(); },
   'garage-add':()=>{ if(!isLogged()){ requireAccount(()=>openGarageAdd()); return; } openGarageAdd(); },
   'garage-save':()=>garageSaveFromForm(),
   'garage-del':el=>garageRemove(el.dataset.key),
@@ -2431,8 +2475,10 @@ const ACT = {
   'retire':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{status:'retiree'}); toast('Annonce retirée'); }catch(e){ toast(writeErr(e)); } },
   'flt-open':()=>openFilters(),
   'flt-set':el=>{ S.flt[el.dataset.k]=el.dataset.v; openFilters(); },
-  'flt-apply':()=>{ S.flt.marque=$('#fMarque')?.value||''; S.flt.pmin=$('#fPmin')?.value||''; S.flt.pmax=$('#fPmax')?.value||''; S.flt.retrait=!!$('#fRetrait')?.checked; S.flt.garage=!!$('#fGarage')?.checked; const cp=($('#fCp')?.value||'').replace(/\D/g,''); if(cp.length===5){ S.userCp=cp; try{ localStorage.setItem('rp2_cp',cp); }catch{} } closeSheet(); render(); },
-  'flt-reset':()=>{ S.flt={marque:'',etat:'',pmin:'',pmax:'',vtype:'',retrait:false,garage:false}; closeSheet(); render(); },
+  'flt-apply':()=>{ S.flt.marque=$('#fMarque')?.value||''; S.flt.pmin=$('#fPmin')?.value||''; S.flt.pmax=$('#fPmax')?.value||''; S.flt.retrait=!!$('#fRetrait')?.checked; S.flt.garage=!!$('#fGarage')?.checked; const cp=($('#fCp')?.value||'').replace(/\D/g,''); if(S.flt.rayon) S.sort='dist'; if(cp.length===5){ if(cp!==S.userCp) S.userGeo=null; S.userCp=cp; geoFetch(cp); try{ localStorage.setItem('rp2_cp',cp); }catch{} } closeSheet(); render(); },
+  'geo-me':()=>{ if(!navigator.geolocation){ toast('Localisation indisponible : indiquez votre code postal'); return; } toast('Localisation…'); navigator.geolocation.getCurrentPosition(p=>{ S.userGeo=[+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)]; if(!S.flt.rayon) S.flt.rayon='25'; S.sort='dist'; toast('Position trouvée'); if(S.sheet) openFilters(); else render(); },()=>toast('Localisation refusée : indiquez votre code postal'),{timeout:10000,maximumAge:600000}); },
+  'rayon':el=>{ S.flt.rayon=el.dataset.v; if(el.dataset.v&&!S.userGeo&&!myCp()){ openFilters(); toast('Indiquez votre code postal ou localisez-vous'); return; } if(el.dataset.v) S.sort='dist'; render(); },
+  'flt-reset':()=>{ S.flt={marque:'',etat:'',pmin:'',pmax:'',vtype:'',retrait:false,garage:false,rayon:''}; closeSheet(); render(); },
   'demande-open':el=>openDemande(el.dataset.vk||'',el.dataset.pk||''),
   'demande-send':el=>sendDemande(el.dataset.vk,el.dataset.pk),
   'demande-close':async el=>{ try{ await dbUpdate('demandes',el.dataset.id,{status:'close',closedAt:Date.now()}); toast('Demande clôturée'); }catch(e){ toast(writeErr(e)); } },
