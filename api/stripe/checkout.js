@@ -90,6 +90,11 @@ module.exports = C.handler(async (req, res) => {
     adresse: mode === 'dom' ? { nom: sl(adr.nom, 80), rue: sl(adr.rue, 160), cp: sl(adr.cp, 10), ville: sl(adr.ville, 80) } : null,
     pose: !!b.pose, prixRef: a0.prixRef || null,
     client: (cl.nom || cl.plaque || cl.devis) ? { nom: sl(cl.nom, 80), plaque: sl(cl.plaque, 12), devis: sl(cl.devis, 40) } : null,
+    dossier: (() => { const d = b.dossier || {}; const v = d.vehicule || {};
+      return { at: Date.now(), ref: sl((a0.refs || [])[0] || '', 40), marque: sl(a0.marque || '', 40), etat: a0.etat || '', eurocode: sl(a0.eurocode || '', 20),
+        vehicule: v.label ? { label: sl(v.label, 120), plaque: sl(v.plaque, 12), key: sl(v.key, 60) } : null,
+        compat: ['ok', 'verif', 'non'].includes(d.compat) ? d.compat : 'inconnu', source: sl(d.source, 120), sourceDate: sl(d.sourceDate, 30),
+        criteres: sl(d.criteres, 300), acheteurVerifie: !!d.acheteurVerifie, vendeurCompat: (a0.compat || []).length ? 'déclarée par le vendeur' : '' }; })(),
     buyerId: user.id, sellerId,
     vendeur: { nom: (seller && seller.nom) || (a0.vendeur && a0.vendeur.nom) || '', ville: (seller && seller.ville) || (a0.vendeur && a0.vendeur.ville) || '', cp: (seller && seller.cp) || (a0.vendeur && a0.vendeur.cp) || '' },
     acheteurNom: mode === 'dom' ? sl(adr.nom, 80) : buyer.nom,
