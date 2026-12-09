@@ -388,6 +388,7 @@ body:has(.adm) .fab{display:none}
 .adr-ac{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-top:4px;overflow:hidden}.adr-ac button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:#fff;cursor:pointer;font:inherit;border-bottom:1px solid var(--line,#eee)}.adr-ac button:hover{background:var(--violet-soft)}.adr-ac button span{display:block;font-size:12px;color:var(--muted)}.adr-src{font-size:11px;color:var(--muted);padding:6px 12px;text-align:right}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slot{position:relative;aspect-ratio:1/1;border:1.5px dashed var(--line,#d1d5db);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px;font:inherit;color:var(--muted);overflow:hidden}.slot b{font-size:12px;color:var(--ink,#111)}.slot span{font-size:10px;line-height:1.2}.slot svg{width:22px;height:22px;color:var(--violet)}button.slot{cursor:pointer;border-color:var(--violet)}.slot.off{opacity:.55}.slot.on{border:1px solid var(--line);background:#fff;padding:0}.slot.on img{width:100%;height:100%;object-fit:contain}.slot .cov{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;background:var(--violet);color:#fff;border-radius:999px;padding:2px 7px;border:0}.slot .cov.set{background:rgba(255,255,255,.92);color:var(--violet);cursor:pointer}.slot .pq{position:absolute;left:4px;top:4px;font-size:10px;font-weight:700;background:var(--warn);color:#fff;border-radius:999px;padding:2px 7px}.slot .rm{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}.slot .rm svg{width:14px;height:14px;color:#fff}.qbar{height:8px;border-radius:999px;background:var(--bg);overflow:hidden}.qbar span{display:block;height:100%;border-radius:999px;transition:width .3s}.lc .save{position:absolute;left:8px;bottom:8px;background:var(--ok);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .slot .crop{position:absolute;right:4px;bottom:4px;font-size:10px;font-weight:700;background:rgba(255,255,255,.92);color:var(--violet);border:0;border-radius:999px;padding:2px 7px;cursor:pointer}.cropbox{width:100%;max-width:420px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);touch-action:none}.cropbox canvas{width:100%;height:100%;display:block;cursor:grab}ul.todo{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+table.ofr{width:100%;border-collapse:collapse;font-size:13px}table.ofr th,table.ofr td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.ofr th.num,table.ofr td.num{text-align:right}table.ofr tr.cur{background:var(--violet-soft)}button.lnk{background:none;border:0;padding:0;color:var(--violet);font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .adm-mnav{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .adm-mnav>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.adm-mnav>summary::-webkit-details-marker{display:none}
 .adm-mnav>summary .grow{display:grid;line-height:1.2}.adm-mnav-c{display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--violet,#5b21b6);white-space:nowrap}
@@ -820,9 +821,10 @@ async function stripeCheckout(){
   const co=S.co; if(!co||co.paying) return;
   if(!isLogged()){ requireAccount(()=>stripeCheckout()); return; }
   const nom=(co.nom||'').trim(); if(!((myCompte()||{}).nom)&&co.mode!=='dom'&&nom.length<2){ toast('Indiquez votre nom complet.'); return; }
+  if(coNeedVerif(co)&&!co.verifOk){ toast('Confirmez d’abord la vérification de compatibilité.'); const n=$('#coVerif'); if(n) n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
   co.paying=true; renderCheckout();
   try{
-    const {url}=await apiCall('/stripe/checkout',{nom,items:(co.items||[]).map(it=>({aid:it.aid,qte:it.qte||1})),mode:co.mode,cp:co.cp,relais:co.mode==='relay'?(relaisFor(co.cp).find(r=>r.id===co.relais)||null):null,adresse:co.mode==='dom'?co.adr:null,offerId:co.offerId||null,promoCode:co.promo?co.promo.code:null,pose:!!co.pose,client:co.client||null});
+    const {url}=await apiCall('/stripe/checkout',{nom,items:(co.items||[]).map(it=>({aid:it.aid,qte:it.qte||1})),mode:co.mode,cp:co.cp,relais:co.mode==='relay'?(relaisFor(co.cp).find(r=>r.id===co.relais)||null):null,adresse:co.mode==='dom'?co.adr:null,offerId:co.offerId||null,promoCode:co.promo?co.promo.code:null,pose:!!co.pose,client:co.client||null,dossier:dossierCompat(co)});
     if(!url) throw new Error('Pas d’URL de paiement');
     location.href=url;
   }catch(e){ co.paying=false; renderCheckout(); toast(e.message||'Paiement indisponible'); }
@@ -1113,6 +1115,7 @@ function openAnnonce(id){
       ${lk?`<p class="small muted">${esc(lk.label)} · ${CATS[lk.cat]}</p>`:`<p class="small muted">${CATS[a.cat]||''} ${a.marque?'· '+esc(a.marque):''}</p>`}</div>
     ${compatList.length?`<div class="stack" style="gap:6px"><h3>Véhicules compatibles</h3><div class="chips">${compatList.map(x=>`<span class="chip">${esc(vehLabel(x))}</span>`).join('')}</div></div>`:''}
     ${achatHtml(a)}
+    ${offresHtml(a)}
     ${a.desc?`<div class="stack" style="gap:6px"><h3>Description</h3><p class="small" style="white-space:pre-wrap">${esc(a.desc)}</p></div>`:''}
     <button class="card pad row" style="gap:12px;text-align:left;width:100%" data-act="shop" data-sid="${esc(a.sellerId)}"><div class="avatar sm" style="background:${v.type==='particulier'?'var(--ok)':v.type==='garage'?'var(--blue)':'var(--violet)'}">${esc(initials(v.nom))}</div><div class="grow"><b>${esc(v.nom||'Vendeur')}</b><div class="small muted">${TYPES[v.type]||''} · ${esc(v.ville||'')}${distTxt(a)?' · <span class="dist">'+distTxt(a)+'</span>':''} · ${nbSeller} annonce${nbSeller>1?'s':''}</div>${(()=>{const r=sellerRating(a.sellerId); return r.n?`<div>${starsHtml(r.avg,r.n)}</div>`:`<div class="xs muted">Pas encore d’avis</div>`;})()}</div>${kycOk(sc)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">non vérifié</span>`}</button>
     <div class="stack" style="gap:8px"><h3>Livraison</h3>
@@ -1171,6 +1174,7 @@ function renderCheckout(){
     setSheet(head+recap+promoHtml()+`<div class="stack" style="gap:8px"><h3>Paiement</h3>
       ${on?`<div class="note grey">${ico('shield')}<div>Paiement sécurisé par Stripe : l’argent est bloqué jusqu’à la réception de la pièce, puis reversé au vendeur.</div></div>`:`<div class="note warn">${ico('info')}<div><b>Les paiements ouvrent le jour du lancement.</b> En attendant, posez vos questions au vendeur depuis l’annonce : vous serez prévenu dès l’ouverture.</div></div>`}
       ${isAdmin()?`<div class="note blue">${ico('shield')}<div>Mode admin : paiement Stripe possible même avant l’ouverture (carte de test en sandbox), ou commande test sans Stripe.</div></div>`:''}
+      ${coVerifHtml(co)}
       ${needNom?`<div class="field full"><label for="coNom">Votre nom complet <span class="muted" style="font-weight:400">(enregistré sur votre compte)</span></label><input class="input" id="coNom" value="${esc(co.nom||'')}" data-co="nom" autocomplete="name" placeholder="Prénom Nom"></div>`:''}</div>
       <div class="sticky-cta">${canPay?`<button class="btn primary block" data-act="co-stripe" ${co.paying?'disabled':''}>${co.paying?'<span class="spin"></span> Redirection vers le paiement…':`Payer ${eur(total)} avec Stripe`}</button>${!on&&isAdmin()?`<button class="btn ghost block" data-act="co-pay-test" ${co.paying?'disabled':''} style="margin-top:8px">Commande test sans Stripe (${eur(total)})</button>`:''}`:`<button class="btn ghost block" data-act="close">Fermer</button>`}</div>`);
   } else if(co.step===2){
@@ -1255,7 +1259,7 @@ function orderCard(c,adminView){
   if(c.client&&buyer) actions+=`<div class="note grey" style="padding:8px 12px">${ico('user')}<div><b>Client :</b> ${esc(c.client.nom||'—')}${c.client.plaque?' · '+esc(c.client.plaque):''}${c.client.devis?' · devis '+esc(c.client.devis):''}${c.prixRef>c.prix?` · <span style="color:var(--ok)">marge ${eur(c.prixRef-c.prix)} au prix magasin</span>`:''}</div></div>`;
   return `<article class="card pad stack" style="gap:12px">
     <div class="row" style="align-items:flex-start"><div class="li" style="padding:0;border:0;width:auto"><div class="ph">${c.photo?`<img src="${c.photo}" alt="">`:art(c.cat)}</div></div><div class="grow"><div class="row between" style="align-items:flex-start"><b style="line-height:1.3">${esc(c.titre)}</b><span class="pill ${c.status==='terminee'?'ok':c.status==='expediee'||c.status==='retour'?'blue':['litige','remboursee','annulee'].includes(c.status)?'bad':'warn'}" style="flex:none">${STATUS_L[c.status]||c.status}</span></div><div class="xs muted">N° ${esc(c.id.slice(1,9).toUpperCase())} · ${new Date(c.createdAt).toLocaleDateString('fr-FR')} · ${seller&&!buyer?'Acheteur : '+esc(c.acheteurNom||'client'):'Vendeur : '+esc(c.vendeur?.nom||'')}</div><div class="small num" style="margin-top:4px">${eur(c.prix)} + ${c.ship?eur(c.ship)+' livraison':'retrait'} + ${eur(c.fee)} protection = <b>${eur(c.total)}</b></div></div></div>
-    ${stepper(c)}${actions}</article>`;
+    ${stepper(c)}${actions}${dossierHtml(c)}</article>`;
 }
 function viewCommandes(){
   if(!isLogged()) return `<div class="stack"><h1>Commandes</h1>${loginCard('Connectez-vous pour voir vos achats et vos ventes.')}</div>`;
@@ -1373,6 +1377,27 @@ function achatHtml(a){ const v=a.vendeur||{}; const pro=(a.vendeurType||v.type)&
     ['Vendeur',pro?'Professionnel':'Particulier'],['Vos protections',pro?'Vente par un professionnel : garanties légales applicables et droit de rétractation selon les conditions du vendeur. Paiement bloqué jusqu’à la réception.':'Vente entre particuliers : la garantie légale de conformité ne s’applique pas. Paiement bloqué jusqu’à la réception, litige possible pendant 48 h.']].filter(Boolean);
   return `<div class="stack" style="gap:6px"><h3>Ce que vous achetez</h3><div class="kv">${rows.map(([k,v])=>`<div><span>${k}</span><span style="text-align:right">${v}</span></div>`).join('')}</div>${a.etat==='neuf-emballe'&&a.scelle?`<p class="help">Boîte scellée : le vendeur n’a pas ouvert l’emballage. Les photos montrent la boîte et son étiquette.</p>`:''}</div>`; }
 
+/* Même pièce, plusieurs offres : uniquement même marque ET même référence exacte (jamais sur une ressemblance) */
+function memePiece(a,b){ if(a.id===b.id) return false; const mk=x=>norm(x||''); if(!a.marque||mk(a.marque)!==mk(b.marque)) return false; const ra=new Set((a.refs||[]).slice(0,1).map(refKey).filter(Boolean)); return (b.refs||[]).slice(0,1).map(refKey).some(k=>ra.has(k)); }
+function coutTotal(a){ const port=pickupOnly(a)?0:shipPrice(a.taille||'M','relay'); return {total:r2(a.prix+fee(a.prix)+port),port,retraitSeul:pickupOnly(a)}; }
+function offresHtml(a){ const autres=activeAnnonces().filter(b=>memePiece(a,b)); if(!autres.length) return '';
+  const all=[a,...autres].sort((x,y)=>coutTotal(x).total-coutTotal(y).total).slice(0,6);
+  return `<div class="stack" style="gap:6px"><h3>${autres.length+1} offres pour cette référence</h3><p class="help" style="margin:0">Même marque, même référence exacte. Comparez le coût total, l’état et la récupération.</p><div class="card" style="overflow-x:auto"><table class="ofr"><thead><tr><th>Offre</th><th>État</th><th>Récupération</th><th class="num">Total estimé</th></tr></thead><tbody>${all.map(b=>{ const c=coutTotal(b), v=b.vendeur||{}; return `<tr class="${b.id===a.id?'cur':''}"><td>${b.id===a.id?'<b>Cette offre</b>':`<button class="lnk" data-act="open" data-id="${b.id}">${esc(v.nom||'Vendeur')}</button>`}<div class="xs muted">${v.type&&v.type!=='particulier'?'Pro':'Particulier'} · ${esc(v.ville||'')}${distTxt(b)?' · '+distTxt(b):''}</div></td><td>${ETATS_C[b.etat]||''}</td><td>${c.retraitSeul?'Main propre':b.retrait?'Envoi ou retrait':'Envoi'}</td><td class="num"><b>${eur(c.total)}</b><div class="xs muted">${eur(b.prix)} + protection${c.port?' + envoi dès '+eur(c.port):''}</div></td></tr>`; }).join('')}</tbody></table></div></div>`; }
+
+/* Dossier de compatibilité : ce qui a conduit à présenter la pièce, conservé sur la commande */
+function coAnn(co){ const it=(co.items||[])[0]; return it?S.annonces.find(x=>x.id===it.aid):null; }
+function coNeedVerif(co){ const a=coAnn(co); if(!a) return false; return !S.veh||compatState(S.veh,a)!=='ok'; }
+function dossierCompat(co){ const a=coAnn(co); const v=S.veh; const s=v&&a?compatState(v,a):null;
+  return {vehicule:v?{label:vehLabel(v)+(v.annee?' '+v.annee:''),plaque:v.plate||S.plate||'',key:v.key||''}:null,compat:s||'inconnu',source:s==='ok'?'Correspondances de références REpieces (catalogue)':'Aucune donnée de compatibilité confirmée',sourceDate:new Date().toISOString().slice(0,10),criteres:(co.criteres||'').trim(),acheteurVerifie:!!co.verifOk}; }
+function coVerifHtml(co){ if(!coNeedVerif(co)) return S.veh?`<div class="note ok">${ico('check')}<div>Compatibilité confirmée par nos données pour votre ${esc(vehLabel(S.veh))}. Ces éléments sont conservés avec votre commande.</div></div>`:'';
+  const a=coAnn(co); const ref=a&&(a.refs||[])[0];
+  return `<div class="note warn" id="coVerif">${ico('info')}<div><b>Compatibilité à vérifier avant de payer</b><br>${S.veh?`Nos données ne confirment pas cette pièce pour votre ${esc(vehLabel(S.veh))}.`:'Vous n’avez pas indiqué de véhicule.'} Comparez la référence${ref?' <b>'+esc(ref)+'</b>':''} avec celle de votre pièce d’origine (motorisation, date, côté, connectique).
+    <div class="field" style="margin-top:8px"><label for="coCrit">Précisions utiles <span style="font-weight:400">(facultatif : côté, nombre de broches, dimensions…)</span></label><input class="input" id="coCrit" data-co="criteres" value="${esc(co.criteres||'')}" placeholder="Côté gauche, connecteur 6 broches"></div>
+    <label class="row small" style="gap:8px;margin-top:6px"><input type="checkbox" data-co-chk="verifOk" ${co.verifOk?'checked':''}> J’ai vérifié que cette référence correspond à mon véhicule</label></div></div>`; }
+
+function dossierHtml(c){ const d=c.dossier; if(!d) return ''; const L={ok:'Compatible selon nos données',verif:'Non confirmée par nos données',non:'Non compatible selon nos données',inconnu:'Aucun véhicule indiqué'};
+  return `<details class="small"><summary><b>Dossier de compatibilité</b> · ${L[d.compat]||'—'}</summary><div class="kv" style="margin-top:6px">${[['Véhicule',d.vehicule?esc(d.vehicule.label)+(d.vehicule.plaque?' · '+esc(d.vehicule.plaque):''):'Non indiqué'],['Référence achetée',esc([d.marque,d.ref].filter(Boolean).join(' '))+(d.eurocode?' · Eurocode '+esc(d.eurocode):'')],['Compatibilité',L[d.compat]||'—'],['Source',esc(d.source||'—')+(d.sourceDate?' · '+esc(d.sourceDate):'')],['Précisions de l’acheteur',esc(d.criteres||'—')],['Vérification acheteur',d.acheteurVerifie?'Oui, confirmée avant paiement':'—'],['Vendeur',esc(d.vendeurCompat||'Pas de déclaration')]].map(([k,v])=>`<div><span>${k}</span><span style="text-align:right">${v}</span></div>`).join('')}</div></details>`; }
+
 /* ---------- VENDRE ---------- */
 function newSell(){ const c=myCompte()||{}; const pro=c.type&&c.type!=='particulier'; return {photos:[],ref:'',noRef:false,lk:null,checked:false,titre:'',marque:'',cat:'',etat:'neuf-emballe',qte:1,prix:'',prixRef:'',motif:'',ia:null,iaBusy:false,ean:'',eurocode:'',taille:'M',ville:c.ville||'',cp:c.cp||'',retrait:!!pro,desc:'',busy:false}; }
 function viewVendre(){
@@ -1446,7 +1471,7 @@ async function publish(draft){
   { const cpS=String(f.cp||c.cp||'').replace(/\D/g,''); if(cpS.length===5){ const g=await geoFetch(cpS).catch(()=>null); if(g) a.geo=g; } }
   let size=JSON.stringify(a).length; while(size>240000&&a.photos.length){ a.photos.pop(); size=JSON.stringify(a).length; toast('Photo retirée : annonce trop lourde.'); }
   if(!(a.prix>0)) a.prix=0; if(pol.controle){ a.status='controle'; a.controleMotif=pol.controle; } if(draft) a.status='brouillon';
-  if(ed){ const keep={status:ed.status==='brouillon'||ed.status==='controle'?a.status:ed.status,sellerId:ed.sellerId,createdAt:ed.createdAt,boost:ed.boost,boostUntil:ed.boostUntil,vues:ed.vues,confirmedAt:ed.confirmedAt}; for(const k in keep) if(keep[k]===undefined) delete keep[k]; Object.assign(a,keep,{vendeur:{...(ed.vendeur||{}),...a.vendeur,ventes:(ed.vendeur||{}).ventes||a.vendeur.ventes,note:(ed.vendeur||{}).note||0},updatedAt:Date.now()}); if(!(f.ia&&f.ia.src)&&ed.marche) a.marche=ed.marche; a.prixHist=ed.prix!==a.prix?[...(ed.prixHist||[]),{prix:ed.prix,at:Date.now()}].slice(-20):(ed.prixHist||[]); if(!br&&ed.baisse&&ed.prix===a.prix) a.baisse=ed.baisse;
+  if(ed){ const keep={status:['brouillon','controle','stock','refusee'].includes(ed.status)?a.status:ed.status,sellerId:ed.sellerId,createdAt:ed.createdAt,boost:ed.boost,boostUntil:ed.boostUntil,vues:ed.vues,confirmedAt:ed.confirmedAt}; for(const k in keep) if(keep[k]===undefined) delete keep[k]; Object.assign(a,keep,{vendeur:{...(ed.vendeur||{}),...a.vendeur,ventes:(ed.vendeur||{}).ventes||a.vendeur.ventes,note:(ed.vendeur||{}).note||0},updatedAt:Date.now()}); if(!(f.ia&&f.ia.src)&&ed.marche) a.marche=ed.marche; a.prixHist=ed.prix!==a.prix?[...(ed.prixHist||[]),{prix:ed.prix,at:Date.now()}].slice(-20):(ed.prixHist||[]); if(!br&&ed.baisse&&ed.prix===a.prix) a.baisse=ed.baisse;
     f.busy=true; render(); try{ await dbSet('annonces',id,a); const i=S.annonces.findIndex(x=>x.id===id); if(i>=0) S.annonces[i]=a; S.sell=null; go('annonces'); toast(a.status==='brouillon'?'Brouillon enregistré':a.status==='controle'?'Annonce envoyée en contrôle':'Annonce modifiée'); setTimeout(()=>openAnnonce(id),250); }catch(e){ toast(writeErr(e)); if(S.sell) S.sell.busy=false; render(); } return; }
   f.busy=true; render();
   if(a.status!=='active'){ f.busy=true; render(); try{ await dbSet('annonces',id,a); S.sell=null; go('annonces'); toast(a.status==='brouillon'?'Brouillon enregistré : complétez-le quand vous voulez':'Annonce envoyée en contrôle : publiée après vérification'); }catch(e){ toast(writeErr(e)); if(S.sell){ S.sell.busy=false; render(); } } return; }
@@ -1463,7 +1488,7 @@ function addPhotos(files){
 /* ---------- MES ANNONCES ---------- */
 function viewAnnonces(){
   if(!isLogged()) return `<div class="stack"><h1>Mes annonces</h1>${loginCard('Connectez-vous pour gérer vos annonces.')}</div>`;
-  const mine=S.annonces.filter(a=>a.sellerId===S.me).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const mine=S.annonces.filter(a=>a.sellerId===S.me&&a.status!=='stock').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const favs=S.annonces.filter(a=>S.fav.has(a.id)&&a.status==='active');
   const sold=mine.filter(a=>a.status==='vendue'), act=mine.filter(a=>a.status==='active');
   return `<div class="stack"><div class="row between"><div class="row"><a class="icon-btn" href="#compte" aria-label="Retour">${ico('back')}</a><h1>Mes annonces</h1></div><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre</a></div>
@@ -1640,6 +1665,7 @@ function viewStock(){
   const pub=S.annonces.filter(a=>a.sellerId===S.me&&a.source==='stock'&&a.status==='active');
   const sel=st.lines.filter(l=>l.sel&&l.prix>0); const val=sel.reduce((s,l)=>s+l.qte*l.prix*(1-st.remise/100),0); const reco=sel.filter(l=>l.lk).length;
   return `<div class="stack"><div class="row between"><div class="row"><a class="icon-btn" href="#compte" aria-label="Retour">${ico('back')}</a><div><h1>Mon stock</h1><p class="small">${slog('perd','quiet')}</p></div></div></div>
+    ${stockPriveHtml()}
     <button class="card pad row" data-act="estim" style="gap:14px;text-align:left;width:100%"><span class="imp-ic">${ico('tag')}</span><div class="grow"><b>Combien vaut mon stock dormant ?</b><div class="small muted">Estimez en 10 secondes ce que vous pouvez récupérer.</div></div>${ico('chev')}</button>
     <a class="card pad row imp-cta" href="#import" style="gap:14px;text-decoration:none;color:inherit;border-color:var(--violet)"><span class="imp-ic">${ico('box')}</span><div class="grow"><b>Importer un fichier ou coller depuis Excel</b><div class="small muted">Des centaines de références d’un coup : colonnes reconnues, erreurs signalées, mise à jour sans doublon.</div></div>${ico('chev')}</a>
     <section class="card pad stack" style="${proOk?'':'opacity:.5;pointer-events:none'}">
@@ -1845,6 +1871,14 @@ function estimCalc(){ const v=+($('#esVal')?.value||0), m=+($('#esAge')?.value||
    <div class="row between small"><span>Déjà perdu en dépréciation</span><b style="color:var(--bad)">−${E(perte)}</b></div>
    <div class="row between small"><span>Ce que coûte une année de plus sur l’étagère</span><b style="color:var(--bad)">−${E(an)}</b></div></div>`; }
 document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='esVal'||t.id==='esAge')) estimCalc(); });
+
+/* Stock privé : pièces importées non publiées, rapprochées des recherches en cours */
+function stockPriveHtml(){ const L=S.annonces.filter(a=>a.sellerId===S.me&&a.status==='stock'); if(!L.length) return '';
+  dmMatchOf(L[0]); const det=S.dmDetail||{}; const opp=L.filter(a=>det[a.id]).sort((a,b)=>(det[b.id].fiable-det[a.id].fiable)||(det[b.id].n-det[a.id].n));
+  const row=a=>{ const m=det[a.id]; return `<div class="li" style="align-items:center"><div class="grow"><b>${esc(a.titre)}</b><div class="small muted">${esc(a.marque||'')} ${esc((a.refs||[])[0]||'')} · qté ${a.qte||1}${a.prix?' · '+eur(a.prix):''}</div>${m?`<div class="small" style="margin-top:4px"><span class="pill ${m.fiable?'ok':'warn'}">${m.n} recherche${m.n>1?'s':''} en cours${m.fiable?'':' · à confirmer'}</span> ${m.exemples&&m.exemples[0]?`<span class="muted">« ${esc(m.exemples[0])} »</span>`:''}</div>`:''}</div><button class="btn ${m?'primary':'ghost'} sm" data-act="ann-edit" data-id="${a.id}">${m?'Compléter et proposer':'Préparer'}</button></div>`; };
+  return `<section class="card pad stack" style="gap:8px"><div class="row between"><h3>Mon stock privé</h3><span class="pill grey">${L.length} pièce${L.length>1?'s':''} · non visibles</span></div>
+    ${S.dmDetail===undefined||S.dmMatch===null?`<p class="small muted">Recherche des demandes correspondantes…</p>`:opp.length?`<div class="note ok">${ico('bell')}<div><b>${opp.length} pièce${opp.length>1?'s':''} de votre stock correspond${opp.length>1?'ent':''} à une recherche en cours.</b> Complétez l’annonce (photos, état, prix, disponibilité) pour la proposer.</div></div>`:`<p class="small muted">Aucune recherche en cours ne correspond pour l’instant. Vous serez prévenu par e-mail dès qu’un acheteur cherche l’une de ces pièces.</p>`}
+    <div>${[...opp,...L.filter(a=>!det[a.id])].slice(0,40).map(row).join('')}</div>${L.length>40?`<p class="help">${L.length-40} autres pièces dans votre stock privé.</p>`:''}</section>`; }
 
 /* ---------- ESPACE MÉTIER (magasins & garages) ---------- */
 const AD_FEED = [
@@ -2689,6 +2723,7 @@ document.addEventListener('input',e=>{
   if(t.id==='stRemise'){ S.stock.remise=+t.value; render(); return; }
   if(t.dataset.st){ const l=S.stock.lines[+t.dataset.i]; if(!l) return; const k=t.dataset.st; if(k==='sel'){ l.sel=t.checked; render(); return; } if(k==='qte') l.qte=Math.max(1,parseInt(t.value)||1); else if(k==='prix') l.prix=parseFloat(String(t.value).replace(',','.'))||''; else l[k]=t.value; return; }
   if(t.dataset.s){ const k=t.dataset.s; const f=S.sell; if(!f) return; if(t.type==='checkbox'){ f[k]=t.checked; if(k==='noRef'){ f.checked=false; f.lk=null; render(); } return; } f[k]=t.value; if(k==='ref') f.checked=false; if(k==='prix'){ const p=parseFloat(String(t.value).replace(',','.'))||0; const kv=$('#prixInfo'); if(kv) kv.innerHTML=prixInfo(p); } if(k==='achat'){ const kv=$('#prixInfo'); if(kv) kv.innerHTML=prixInfo(parseFloat(String(f.prix).replace(',','.'))||0); } return; }
+  if(t.dataset.coChk&&S.co){ S.co[t.dataset.coChk]=t.checked; return; }
   if(t.dataset.co){ const path=t.dataset.co.split('.'); if(path.length===2) S.co[path[0]][path[1]]=t.value; else S.co[path[0]]=t.value; if(t.id==='coCp'&&t.value.length===5){ S.co.relais=null; renderCheckout(); } return; }
   if(t.id==='ccNum'){ t.value=t.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '); return; }
   if(t.id==='ccExp'){ t.value=t.value.replace(/\D/g,'').slice(0,4).replace(/(\d{2})(?=\d)/,'$1/'); return; }
@@ -2850,6 +2885,8 @@ function impCheckHtml(){
   const badge=l=>l.err?`<span class="pill bad">${esc(l.err)}</span>`:l.dup?`<span class="pill warn">Doublon de la ligne ${l.dup}</span>`:({creer:'<span class="pill ok">Nouvelle</span>',maj:'<span class="pill blue">Mise à jour</span>',retirer:'<span class="pill grey">Retirée (qté 0)</span>',ignorer:'<span class="pill grey">Déjà en ligne, ignorée</span>',rien:'<span class="pill grey">Qté 0, rien à faire</span>'}[l.status]||'')+(l.warn.length?` <span class="pill warn" title="${esc(l.warn.join(', '))}">${ico('info')} ${l.warn.length}</span>`:'');
   return `<section class="card pad stack" style="gap:12px">
     <div class="kpis imp-kpis"><div class="kpi"><span class="v num">${st.total}</span><span class="l">lignes lues</span></div><div class="kpi"><span class="v num" style="color:var(--ok)">${st.creer}</span><span class="l">nouvelles annonces</span></div><div class="kpi"><span class="v num">${st.maj}</span><span class="l">mises à jour</span></div><div class="kpi"><span class="v num" style="color:${st.err?'var(--bad)':'inherit'}">${st.err}</span><span class="l">erreurs à corriger</span></div></div>
+    <div class="field"><label>Où mettre ces pièces ?</label><div class="seg" role="radiogroup"><button type="button" class="${!d.prive?'on':''}" data-act="imp-prive" data-v="">Publier maintenant</button><button type="button" class="${d.prive?'on':''}" data-act="imp-prive" data-v="1">Stock privé</button></div>
+      <p class="help">${d.prive?'Vos pièces restent invisibles. REpieces les rapproche des recherches des acheteurs et vous prévient quand une pièce est demandée : vous complétez alors l’annonce (photos, état, prix) pour la proposer.':'Les annonces sont publiées dès l’import, sans photo si le fichier n’en contient pas.'}</p></div>
     <div class="field"><label>Que faire des références déjà en ligne ?</label><div class="seg" role="radiogroup">${[['set','Remplacer les quantités'],['add','Ajouter aux quantités'],['create','Créer uniquement les nouvelles']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${im.mode===k}" class="${im.mode===k?'on':''}" data-act="imp-mode" data-v="${k}" ${busy?'disabled':''}>${l}</button>`).join('')}</div>
       <p class="help">${im.mode==='set'?'La quantité du fichier devient la quantité en ligne ; une quantité 0 retire l’annonce.':im.mode==='add'?'La quantité du fichier s’ajoute à celle déjà en ligne (réassort).':'Les références déjà publiées ne sont pas modifiées.'}</p></div>
     <details class="imp-opts"><summary><b>Conditions pour tout le fichier</b> <span class="small muted">· ${ETATS[d.etat]} · ${d.visibilite==='pro'?'Réservé aux pros':'Visible par tous'}${d.remise?` · −${d.remise} %`:''}${d.retrait?' · retrait magasin':''}</span></summary>
@@ -2915,6 +2952,7 @@ Object.assign(ACT,{
   'imp-back-map':()=>{ S.imp.step='map'; render(); },
   'imp-mode':el=>{ S.imp.mode=el.dataset.v; impBuild(); render(); },
   'imp-def':el=>{ S.imp.defaults[el.dataset.k]=el.dataset.v; render(); },
+  'imp-prive':el=>{ S.imp.defaults.prive=!!el.dataset.v; render(); },
   'imp-filter':el=>{ S.imp.filter=el.dataset.v; render(); },
   'imp-publish':()=>impPublish(),
   'imp-errcsv':()=>{ const im=S.imp; const rows=(im.result&&im.result.errors&&im.result.errors.length)?im.result.errors.map(e=>[e.line,'',e.ref,'','',e.error]):im.lines.filter(l=>l.err).map(l=>[l.line,l.marque,l.ref,l.qty,l.price,l.err]); impDownload('erreurs-import-repieces.csv','Ligne;Marque;Référence;Quantité;Prix;Erreur\n'+rows.map(r=>r.map(csvCell).join(';')).join('\n')); }
@@ -3219,7 +3257,7 @@ function resultatsHtml(){
 }
 
 /* --- recherches acheteurs compatibles avec mon stock (comptées par le serveur, identités masquées) --- */
-function dmMatchOf(a){ if(S.mode!=='db'||!isLogged()) return 0; if(S.dmMatch===undefined){ S.dmMatch=null; apiCall('/stock-import',{action:'demandes'}).then(r=>{ S.dmMatch=r.match||{}; render(); }).catch(()=>{ S.dmMatch={}; }); } return (S.dmMatch||{})[a.id]||0; }
+function dmMatchOf(a){ if(S.mode!=='db'||!isLogged()) return 0; if(S.dmMatch===undefined){ S.dmMatch=null; apiCall('/stock-import',{action:'demandes'}).then(r=>{ S.dmMatch=r.match||{}; S.dmDetail=r.detail||{}; render(); }).catch(()=>{ S.dmMatch={}; }); } return (S.dmMatch||{})[a.id]||0; }
 Object.assign(ACT,{
   'prevenir':async el=>{ try{ el.disabled=true; const r=await apiCall('/stock-import',{action:'prevenir',aid:el.dataset.id}); toast(r.envoyes?`${r.envoyes} acheteur${r.envoyes>1?'s':''} prévenu${r.envoyes>1?'s':''} par e-mail`:'Ces acheteurs ont déjà été prévenus pour cette pièce'); if(S.dmMatch) delete S.dmMatch[el.dataset.id]; render(); }catch(e){ el.disabled=false; toast(e.message||'Envoi impossible'); } },
   'baisse-open':el=>{ if(el.dataset.scope==='sel'&&!(S.stkSel&&S.stkSel.size)){ toast('Sélectionnez des annonces'); return; } openBaisse(baisseScope(el)); },
@@ -3286,6 +3324,7 @@ Object.assign(ICONS,{
   upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
   euro:'<path d="M17 6.5A6.5 6.5 0 007 12a6.5 6.5 0 0010 5.5"/><path d="M4 10h9M4 14h9"/>',
   gavel:'<path d="M14 4l6 6M11 7l6 6M8 10l3-3M14 16l3-3M3 21l7-7"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   rocket:'<path d="M5 15c-1 1-2 5-2 5s4-1 5-2M9 13l2 2M14 4c3 0 6 3 6 6l-7 7-6-6 7-7z"/><circle cx="15" cy="9" r="1.5"/>',
   brush:'<path d="M20 4L9 15M7 15c-2 0-3 2-3 5 3 0 5-1 5-3"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
@@ -3305,6 +3344,7 @@ const ADM_SECS=[
   {k:'paiements',l:'Paiements et commissions',i:'euro',p:'finance'},
   {k:'litiges',l:'Litiges et modération',i:'gavel',p:'support'},
   {k:'whatsapp',l:'WhatsApp clients',i:'chat',p:'support'},
+  {k:'pilotage',l:'Pilotage : ventes réussies',i:'chart'},
   {k:'croissance',l:'Croissance et ventes',i:'rocket'},
   {k:'contenus',l:'Contenus et identité',i:'brush',p:'owner'},
   {k:'params',l:'Paramètres et sécurité',i:'lock'}
@@ -3386,7 +3426,7 @@ function viewAdmin(){
   if(S.mode==='db'&&!a.perms.length) return admGate(a.permsErr);
   const secs=ADM_SECS.filter(s=>!s.p||admCan(s.p)); if(!secs.some(s=>s.k===a.sec)) a.sec='vue';
   const badge=k=>{ const n=k==='litiges'?S.litiges.filter(l=>l.status==='ouvert').length+S.signalements.filter(s=>s.status==='ouvert').length:k==='commandes'?lateOrders().length:k==='users'?S.comptes.filter(c=>c.kyc==='pending').length:k==='paiements'?payAnomalies().length:k==='imports'?(a.imports||[]).filter(i=>i.nErrors>0&&!i.vu).length:k==='whatsapp'?(a.wa||[]).filter(c=>c.unread>0||(c.humanUntil&&c.humanUntil>Date.now()&&c.demande&&(!c.turns.length||c.turns[c.turns.length-1].role==='user'))).length:0; return n?`<span class="adm-badge">${n}</span>`:''; };
-  const body=({vue:admVue,users:admUsers,annonces:admAnnonces,imports:admImports,commandes:admCommandes,paiements:admPaiements,litiges:admLitiges,whatsapp:admWhatsapp,croissance:admCroissance,contenus:admContenus,params:admParams})[a.sec]();
+  const body=({vue:admVue,users:admUsers,annonces:admAnnonces,imports:admImports,commandes:admCommandes,paiements:admPaiements,litiges:admLitiges,whatsapp:admWhatsapp,croissance:admCroissance,pilotage:admPilotage,contenus:admContenus,params:admParams})[a.sec]();
   return `<div class="adm">
     <aside class="adm-side"><div class="adm-brand"><b><span>RE</span>pieces</b><span class="pill">${ico('shield')} ${admPerms().map(p=>ADM_PERM_L[p]||p).join(' · ')}</span></div>
       <nav>${secs.map(s=>`<button class="adm-nav ${a.sec===s.k?'on':''}" data-act="adm-sec" data-sec="${s.k}">${ico(s.i)}<span>${s.l}</span>${badge(s.k)}</button>`).join('')}</nav>
@@ -3806,6 +3846,33 @@ async function admCtrl(id,ok){ const a=S.annonces.find(x=>x.id===id); if(!a) ret
   const hist=[...(a.moderation||[]),{at:Date.now(),par:S.authEmail||'admin',decision:ok?'validee':'refusee',motif:motif.trim()}];
   const patch={status:ok?'active':'refusee',moderation:hist,updatedAt:Date.now()}; if(ok&&a.reco) patch.reco={par:a.reco.par||'',verifie:true};
   try{ await dbUpdate('annonces',id,patch); Object.assign(a,patch); render(); toast(ok?'Annonce validée et publiée':'Annonce refusée'); }catch(e){ toast(writeErr(e)); } }
+
+/* ---------- Pilotage fondé sur les ventes réussies (données réelles uniquement) ---------- */
+const STRIPE_PCT=0.015, STRIPE_FIX=0.25; // estimation cartes européennes : à remplacer par les frais réels Stripe
+function margeCommande(c){ const comm=+c.commission||0, f=+c.fee||0, lab=c.mode&&c.mode!=='retrait'?(+cfg().labelMargin||0):0, stripe=r2((+c.total||0)*STRIPE_PCT+STRIPE_FIX), promo=c.promoId?(+c.remise||0):0; return {brut:r2(comm+f+lab),stripe,promo,net:r2(comm+f+lab-stripe-promo)}; }
+function med(arr){ if(!arr.length) return null; const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; }
+function jours(ms){ return ms==null?'—':ms<36e5?Math.max(1,Math.round(ms/6e4))+' min':ms<864e5?Math.round(ms/36e5)+' h':Math.round(ms/864e5)+' j'; }
+function admPilotage(){ const now=Date.now(), J30=30*864e5; const C=S.commandes.filter(c=>!c.test), A=S.annonces, D=S.demandes;
+  const payees=C.filter(c=>['payee','expediee','livree','terminee','retour'].includes(c.status)||c.paidAt), ok=C.filter(c=>c.status==='terminee');
+  const annul=C.filter(c=>c.status==='annulee'), annulDispo=annul.filter(c=>/dispo|stock|vendu/i.test(String(c.annuleMotif||c.motif||''))), retours=C.filter(c=>c.status==='retour'||c.retour), retCompat=retours.filter(c=>/compat|monte pas|mauvaise r[ée]f|ne correspond/i.test(String((c.retour||{}).motif||'')));
+  const dDone=D.filter(d=>d.status&&d.status!=='ouverte'), dRec=D.filter(d=>now-(d.createdAt||0)<J30);
+  const delaisRep=D.filter(d=>d.premiereOffreAt&&d.createdAt).map(d=>d.premiereOffreAt-d.createdAt);
+  const imp=A.filter(a=>a.source==='import'||a.motif==='stock-dormant'), impPub=imp.filter(a=>a.status!=='stock'&&a.status!=='brouillon');
+  const pubVente=payees.map(c=>{ const a=A.find(x=>x.id===c.aid); return a&&a.createdAt&&c.paidAt?c.paidAt-a.createdAt:null; }).filter(x=>x!=null);
+  const M=payees.map(margeCommande); const tot=k=>r2(M.reduce((s,m)=>s+m[k],0));
+  const pct=(a,b)=>b?Math.round(a/b*100)+' %':'—';
+  const kpi=(v,l,h)=>`<div class="kpi"><span class="v num">${v}</span><span class="l">${l}</span>${h?`<span class="xs muted">${h}</span>`:''}</div>`;
+  // Stock à aller chercher : demandes ouvertes récentes, dédupliquées par acheteur
+  const seen=new Set(), groupes={}; for(const d of D.filter(d=>d.status==='ouverte'&&now-(d.createdAt||0)<J30)){ const k=norm(d.label||'').slice(0,40)||'?'; const u=d.userId+'|'+k; if(seen.has(u)) continue; seen.add(u); const g=groupes[k]||(groupes[k]={label:d.label||'?',n:0,cps:new Set(),veh:new Set(),dernier:0}); g.n++; if(d.cp||d.plaque) g.cps.add(String(d.cp||'').slice(0,2)); if(d.veh) g.veh.add(d.veh); g.dernier=Math.max(g.dernier,d.createdAt||0); }
+  const G=Object.values(groupes).filter(g=>!activeAnnonces().some(a=>norm(a.titre).includes(norm(g.label).split(' ')[0]||'#'))).sort((a,b)=>b.n-a.n).slice(0,12);
+  return `<div class="stack">
+    <p class="small muted" style="margin:0">Tous les chiffres sont calculés sur les données réelles de la base (commandes de test exclues). « — » signifie qu’il n’y a pas encore assez de données.</p>
+    <section class="card pad stack"><h3>Ventes réussies</h3><div class="kpis">${kpi(payees.length,'commandes payées')}${kpi(ok.length,'ventes terminées')}${kpi(pct(annulDispo.length,payees.length),'annulées : stock indisponible',annulDispo.length+' / '+annul.length+' annulations')}${kpi(pct(retCompat.length,payees.length),'retours pour incompatibilité',retCompat.length+' / '+retours.length+' retours')}${kpi(jours(med(pubVente)),'délai médian publication → vente')}</div></section>
+    <section class="card pad stack"><h3>Demandes des acheteurs</h3><div class="kpis">${kpi(D.length,'demandes « Je cherche »',dRec.length+' sur 30 j')}${kpi(pct(dDone.length,D.length),'demandes ayant trouvé une solution')}${kpi(jours(med(delaisRep)),'délai médian jusqu’à une offre',delaisRep.length?'':'non mesuré pour l’instant')}</div></section>
+    <section class="card pad stack"><h3>Stock importé</h3><div class="kpis">${kpi(imp.length,'pièces importées')}${kpi(pct(impPub.length,imp.length),'effectivement publiées')}${kpi(A.filter(a=>a.status==='stock').length,'en stock privé')}</div></section>
+    <section class="card pad stack"><h3>Ce que rapporte une commande</h3><div class="kpis">${kpi(eur(tot('brut')),'revenus bruts','commission + protection + marge étiquette')}${kpi('−'+eur(tot('stripe')),'frais de paiement (estimés)','1,5 % + 0,25 € par paiement')}${kpi('−'+eur(tot('promo')),'codes promo')}${kpi(eur(tot('net')),'marge nette',payees.length?'soit '+eur(r2(tot('net')/payees.length))+' par commande':'')}</div><p class="help">Non inclus : aides à la livraison, avantages ambassadeurs et coût de traitement (support, litiges), à ajouter dès qu’ils existent. Les frais Stripe sont estimés : remplacez-les par les frais réels du relevé Stripe.</p></section>
+    <section class="card pad stack"><h3>Stock à aller chercher</h3><p class="small muted" style="margin:0">Demandes ouvertes des 30 derniers jours, un acheteur compté une seule fois par pièce, sans annonce correspondante en ligne.</p>${G.length?`<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Pièce recherchée</th><th class="num">Acheteurs</th><th>Véhicules</th><th>Départements</th><th>Dernière</th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(g.label)}</td><td class="num">${g.n}</td><td class="small">${esc([...g.veh].slice(0,2).join(', ')||'—')}</td><td class="small">${esc([...g.cps].filter(Boolean).join(', ')||'—')}</td><td class="small">${new Date(g.dernier).toLocaleDateString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small">Aucune demande ouverte sans offre pour l’instant.</p>`}</section>
+    <section class="card pad stack"><h3>Pas encore mesuré</h3><p class="small" style="margin:0">Recherches sans résultat, abandons de publication et consultations : il faut d’abord enregistrer ces événements (table dédiée). Rien n’est affiché tant que la donnée n’existe pas.</p></section></div>`; }
 </script>
 </body>
 </html>
