@@ -1935,7 +1935,7 @@ async function aiPriceSell(){
   const f=S.sell; if(!f) return; if(!f.ref){ toast('Indiquez d’abord la référence exacte de la pièce.'); return; }
   f.iaBusy=true; render();
   try{
-    if(S.mode==='db'){ const [r]=await marketPrices([{ref:f.ref,marque:f.marque,titre:f.titre}]);
+    if(S.mode==='db'){ const [r]=await marketPrices([{ref:f.ref,marque:f.marque,titre:f.titre,ean:f.ean||''}]);
       if(!r||!r.trouve){ f.ia={none:true}; toast('Aucun prix trouvé en ligne pour cette référence exacte : fixez-le vous-même.'); return; }
       const pct=remiseEtat(f.etat); f.ia={pub:r.livre,pct,portConnu:r.portConnu,src:{site:r.site,url:r.url,at:r.at,prix:r.prix,port:r.port},autres:r.autres||[],conf:'source'};
       if(!f.titre&&r.designation) f.titre=r.designation; f.prixRef=String(r.livre.toFixed(2)).replace('.',','); f.prix=String(r2(Math.max(1,r.livre*(1-pct/100))).toFixed(2)).replace('.',',');
