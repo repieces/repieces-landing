@@ -1854,7 +1854,12 @@ const SCAN_PROMPT=`Photo de la boîte ou de l'étiquette d'une pièce automobile
 - categorie : une valeur parmi freinage, filtration, moteur, transmission, suspension, carrosserie, vitrage, eclairage, electrique, autre.
 N'invente rien : laisse vide ce que tu ne lis pas.`;
 function scanBox(target){
-  const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.setAttribute('capture','environment');
+  setSheet(`<div class="sheet-title"><h2>${target==='search'?'Chercher avec une photo':'Photo de la boîte'}</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+    <button class="btn primary block" data-act="scan-cam" data-target="${target}">${ico('camera')} Prendre une photo</button>
+    <button class="btn ghost block" data-act="scan-gal" data-target="${target}">${ico('box')} Choisir une photo existante</button>
+    <p class="help">Cadrez l’étiquette de près, bien éclairée, sans reflet.</p>`); }
+function scanPick(target,cam){
+  const i=document.createElement('input'); i.type='file'; i.accept='image/*'; if(cam) i.setAttribute('capture','environment');
   i.onchange=()=>{ const f=i.files[0]; if(f) runScan(f,target); };
   i.click();
 }
@@ -2424,7 +2429,7 @@ const ACT = {
   'doute-ask':()=>askDoute(),
   'scan':el=>scanBox(el.dataset.target),
   'scan-use':el=>scanUse(el.dataset.target),
-  'scan-next':()=>{ scanUse('stock'); scanBox('stock'); },
+  'scan-next':()=>{ scanUse('stock'); scanPick('stock',true); },
   'ai-price-sell':()=>aiPriceSell(),
   'ai-price-stock':()=>aiPriceStock(),
   'pro-tab':el=>{ S.proTab=el.dataset.tab; render(); },
@@ -2433,6 +2438,8 @@ const ACT = {
   'int-key':async()=>{ const c=myCompte(); if(!c) return; if(S.mode==='db'){ if(c.apiKeyPrefix&&!confirm('Régénérer la clé ? L’ancienne cessera immédiatement de fonctionner.')) return; try{ const r=await apiCall('/v1/key',{action:'create'}); S.newApiKey=r; c.apiKeyPrefix=r.prefix; render(); toast('Clé API créée : copiez-la maintenant'); }catch(e){ toast(e.message); } return; } const key='rp_live_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10); const ad={...((c.integrations||{}).autodecision||{mois:6,remise:30,auto:false,webhook:''}),key}; try{ await dbUpdate('comptes',c.id,{integrations:{...(c.integrations||{}),autodecision:ad}}); toast('Clé API générée'); }catch(e){ toast(writeErr(e)); } },
   'int-save':async()=>{ const c=myCompte(); if(!c) return; const ad={...((c.integrations||{}).autodecision||{}),mois:+($('#intMois')?.value||6),remise:+($('#intRemise')?.value||30),auto:!!$('#intAuto')?.checked,webhook:($('#intWebhook')?.value||'').trim()}; try{ await dbUpdate('comptes',c.id,{integrations:{...(c.integrations||{}),autodecision:ad}}); toast(ad.auto?'Publication automatique activée':'Réglages enregistrés'); }catch(e){ toast(writeErr(e)); } },
   'int-sync':async()=>{ if(S.mode==='db'){ try{ await supaLoadPublic(); render(); toast('Annonces rechargées'); }catch(e){ toast(e.message); } return; } adSync(); },
+  'scan-cam':el=>scanPick(el.dataset.target,true),
+  'scan-gal':el=>scanPick(el.dataset.target,false),
   'estim':()=>openEstim(),
   'estim-go':()=>{ closeSheet(); if(!isLogged()){ requireAccount(()=>{ location.hash='import'; }); return; } location.hash='import'; },
   'mycar':()=>{ S.flt.garage=!S.flt.garage; render(); },
