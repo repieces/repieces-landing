@@ -88,6 +88,27 @@ module.exports = C.handler(async (req, res) => {
           html: `<p>« ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${al.label ? ` (votre alerte : ${C.esc(al.label)})` : ''}. Les pièces de déstockage partent vite.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 50) break;
       }
+      // Demandes « Je cherche » ouvertes : même véhicule + pièce, même réf / Eurocode, ou désignation qui correspond
+      const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
+      const W = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+      if (a.eurocode) refs.add(N(a.eurocode));
+      const titre = new Set(W(`${a.titre} ${a.marque || ''}`));
+      const { data: dm } = await sb.from('demandes').select('data').limit(2000);
+      for (const row of dm || []) {
+        const d = row.data || {};
+        if (!d.userId || d.userId === me || d.status !== 'ouverte' || seen.has(d.userId)) continue;
+        if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
+        const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(N).filter((x) => x.length >= 5);
+        const byRef = toks.some((x) => refs.has(x));
+        const byVeh = d.vk && compat.has(String(d.vk)) && (!d.pk || !a.pk || d.pk === a.pk);
+        const lw = W(d.label);
+        const byTxt = (d.vk ? compat.has(String(d.vk)) : true) && lw.length > 0 && lw.every((w) => titre.has(w));
+        if (!byRef && !byVeh && !byTxt) continue;
+        seen.add(d.userId);
+        sent += +(await mailTo(sb, d.userId, { pref: 'alertes', subject: `Trouvée : ${a.titre}`, title: 'Une pièce correspond à votre demande',
+          html: `<p>Vous cherchiez « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>. Vérifiez la compatibilité avec votre plaque avant d’acheter.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
+        if (seen.size >= 80) break;
+      }
     }
   } else throw C.httpErr(400, 'Type inconnu');
 
