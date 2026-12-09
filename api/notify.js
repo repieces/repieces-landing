@@ -69,6 +69,20 @@ module.exports = C.handler(async (req, res) => {
     const d = await C.getDoc(sb, 'demandes', id);
     if (!d || d.userId !== me) throw C.httpErr(403, 'Accès refusé');
     if (await once(sb, `demande:${id}`)) { await C.sendMail({ to: ADMIN, subject: `Je cherche : ${d.label || d.texte || 'pièce'}`, title: 'Nouvelle demande « Je cherche »', html: `<p>${C.esc(d.label || '')} ${d.texte ? '— ' + C.esc(String(d.texte).slice(0, 300)) : ''}</p>` }); sent++; }
+    // Stock privé des pros : proposer au vendeur de compléter l'annonce quand une pièce correspond de façon fiable
+    if (await once(sb, `demande-stock:${id}`)) {
+      const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
+      const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(N).filter((x) => x.length >= 5);
+      const { data: st } = await sb.from('annonces').select('id,data').eq('data->>status', 'stock').limit(20000);
+      const vendeurs = new Map();
+      for (const row of st || []) { const a = row.data || {}; if (!a.sellerId || a.sellerId === me) continue;
+        const refs = new Set((a.refs || []).map(N)); const byRef = toks.some((x) => refs.has(x)); const byVeh = d.vk && d.pk && (a.compat || []).map(String).includes(String(d.vk)) && a.pk === d.pk;
+        if (!byRef && !byVeh) continue; if (!vendeurs.has(a.sellerId)) vendeurs.set(a.sellerId, []); vendeurs.get(a.sellerId).push(a); }
+      for (const [sid, list] of [...vendeurs].slice(0, 30)) {
+        sent += +(await mailTo(sb, sid, { pref: 'alertes', subject: `Une pièce de votre stock est recherchée : ${list[0].titre}`, title: 'Une recherche correspond à votre stock',
+          html: `<p>Un acheteur cherche « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. Votre stock privé contient <b>${C.esc(list[0].titre)}</b>${list.length > 1 ? ` et ${list.length - 1} autre(s) pièce(s) correspondante(s)` : ''}.</p><p>Complétez l’annonce (photos, état, prix, disponibilité) pour la proposer. Votre stock reste confidentiel tant que vous ne publiez pas.</p>${btn('Compléter mon annonce', '#stock')}` }));
+      }
+    }
   } else if (type === 'annonce') {
     const a = await C.getDoc(sb, 'annonces', id);
     if (!a || a.sellerId !== me || a.status !== 'active') throw C.httpErr(403, 'Accès refusé');
