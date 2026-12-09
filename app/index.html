@@ -140,7 +140,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 @media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
 .lc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative;box-shadow:var(--sh)}
 .lc .ph{aspect-ratio:1/1;background:var(--bg);display:grid;place-items:center;position:relative;overflow:hidden;width:100%}
-.lc .ph img{width:100%;height:100%;object-fit:cover}
+.lc .ph{background:#fff}.lc .ph img{width:100%;height:100%;object-fit:contain;padding:6px}
 .lc .ph svg.art{width:58%;height:58%}
 .lc .body{padding:10px 11px 12px;display:grid;gap:4px;width:100%}
 .lc .t{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -189,7 +189,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .gallery::-webkit-scrollbar{display:none}
 .gallery .g{flex:none;width:78%;height:200px;border-radius:14px;background:var(--bg);scroll-snap-align:start;display:grid;place-items:center;overflow:hidden}
-.gallery .g img{width:100%;height:100%;object-fit:cover}
+.gallery .g{background:#fff}.gallery .g img{width:100%;height:100%;object-fit:contain}
 .gallery .g svg.art{width:45%;height:45%}
 .price-big{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em}
 .kv{display:grid;gap:8px}
@@ -385,6 +385,7 @@ body:has(.adm) .fab{display:none}
 @media(max-width:719px){.adm-fd>summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:14px;padding:4px 2px;list-style:none}.adm-fd>summary::-webkit-details-marker{display:none}.adm-f{min-width:0;flex:1 1 calc(50% - 8px)}.adm-f.grow{flex-basis:100%}}
 .cmp{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;background:rgba(16,185,129,.06)}.cmp-l{list-style:none;margin:6px 0;padding:0;font-size:14px}.cmp-l li{padding:3px 0}.cmp-l li:last-child{border-top:1px dashed var(--line,#e5e7eb);margin-top:3px;padding-top:6px}.mycar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .pwd-w{position:relative;display:block}.pwd-w>input{width:100%;padding-right:46px}.pwd-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted,#6b7280);cursor:pointer;border-radius:10px}.pwd-eye:hover{color:var(--violet)}
+.adr-ac{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-top:4px;overflow:hidden}.adr-ac button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:#fff;cursor:pointer;font:inherit;border-bottom:1px solid var(--line,#eee)}.adr-ac button:hover{background:var(--violet-soft)}.adr-ac button span{display:block;font-size:12px;color:var(--muted)}.adr-src{font-size:11px;color:var(--muted);padding:6px 12px;text-align:right}
 .adm-mnav{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .adm-mnav>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}.adm-mnav>summary::-webkit-details-marker{display:none}
 .adm-mnav>summary .grow{display:grid;line-height:1.2}.adm-mnav-c{display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:var(--violet,#5b21b6);white-space:nowrap}
@@ -1851,19 +1852,20 @@ function fileToDataUrl(file,max=640){ return new Promise((res,rej)=>{ const img=
 function loadZXing(){ if(window.ZXing) return Promise.resolve(); return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 async function readBarcode(file){ await loadZXing(); const url=URL.createObjectURL(file); try{ const r=await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url); return (r.getText()||'').trim()||null; }catch{ return null; } finally{ URL.revokeObjectURL(url); } }
 const SCAN_PROMPT=`Photo de la boîte ou de l'étiquette d'une pièce automobile. Lis ce qui est imprimé et réponds UNIQUEMENT avec un objet JSON de cette forme :
-{"marque":"","reference":"","autres_references":[],"ean":"","designation":"","categorie":""}
+{"marque":"","reference":"","autres_references":[],"ean":"","designation":"","categorie":"","cadre":[0,0,100,100]}
 - marque : fabricant de la pièce (Bosch, Valeo, Purflux, Renault, Peugeot…), "" si absent.
 - reference : la référence principale du fabricant telle qu'imprimée (ex. "0 986 479 R56", "LS933", "402064151R"), "" si illisible.
 - autres_references : autres codes lisibles (références OE constructeur, équivalences), tableau vide sinon.
 - ean : code à 13 chiffres sous le code-barres, "" sinon.
 - designation : nom de la pièce en français court (ex. "Disques de frein avant"), "" si inconnu.
 - categorie : une valeur parmi freinage, filtration, moteur, transmission, suspension, carrosserie, vitrage, eclairage, electrique, autre.
+- cadre : rectangle [gauche, haut, droite, bas] en pourcentage de l'image (0 à 100) qui entoure au plus près la boîte ou la pièce principale, sans le décor autour.
 N'invente rien : laisse vide ce que tu ne lis pas.`;
 function scanBox(target){
   setSheet(`<div class="sheet-title"><h2>${target==='search'?'Chercher avec une photo':'Photo de la boîte'}</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <button class="btn primary block" data-act="scan-cam" data-target="${target}">${ico('camera')} Prendre une photo</button>
     <button class="btn ghost block" data-act="scan-gal" data-target="${target}">${ico('box')} Choisir une photo existante</button>
-    <p class="help">Cadrez l’étiquette de près, bien éclairée, sans reflet.</p>`); }
+    <div class="note blue">${ico('camera')}<div><b>Pour une belle annonce</b><br>1. Posez la boîte seule sur un comptoir ou une table.<br>2. Étiquette face à vous, bien éclairée, sans reflet.<br>3. Rien autour : l’appli recadre automatiquement sur la pièce.</div></div>`); }
 function scanPick(target,cam){
   const i=document.createElement('input'); i.type='file'; i.accept='image/*'; if(cam) i.setAttribute('capture','environment');
   i.onchange=()=>{ const f=i.files[0]; if(f) runScan(f,target); };
@@ -1899,7 +1901,15 @@ async function runScan(file,target){
     ${target==='stock'?`<button class="btn blue block" data-act="scan-next" ${ref||designation||ean?'':'disabled'}>${ico('scan')} Ajouter et scanner la boîte suivante</button><p class="help" style="text-align:center">Mode rafale : enchaînez les boîtes, puis « Prix cassés IA » et publiez tout d’un coup.</p>`:''}
     ${!ia?`<p class="help">La lecture de l’étiquette par IA s’active quand la page est ouverte dans l’application Claude ; ici seul le code-barres est lu.</p>`:''}</div>`;
   S.scanPhoto=dataUrl;
+  if(dataUrl&&Array.isArray(r.cadre)){ cropDataUrl(dataUrl,r.cadre).then(c=>{ if(c&&S.scanPhoto===dataUrl){ S.scanPhoto=c; const pv=$('#scanPrev'); if(pv) pv.innerHTML=`<img src="${c}" alt=""><span class="xs muted" style="display:block;text-align:center">Photo recadrée sur la pièce</span>`; } }).catch(()=>{}); }
 }
+/* Recadre la photo sur la pièce (cadre en % renvoyé par la lecture IA), avec une petite marge */
+function cropDataUrl(src,cadre){ return new Promise(res=>{ let [x0,y0,x1,y1]=cadre.map(Number); if(![x0,y0,x1,y1].every(v=>isFinite(v))) return res(null);
+  [x0,x1]=[Math.min(x0,x1),Math.max(x0,x1)]; [y0,y1]=[Math.min(y0,y1),Math.max(y0,y1)]; const m=4; x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(100,x1+m); y1=Math.min(100,y1+m);
+  const area=(x1-x0)*(y1-y0)/1e4; if(area>0.85||area<0.06) return res(null);
+  const img=new Image(); img.onload=()=>{ const sx=img.width*x0/100, sy=img.height*y0/100, sw=img.width*(x1-x0)/100, sh=img.height*(y1-y0)/100; const side=Math.max(sw,sh); const sc=Math.min(1,900/side);
+    const cv=document.createElement('canvas'); cv.width=Math.round(side*sc); cv.height=Math.round(side*sc); const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+    g.drawImage(img,sx,sy,sw,sh,(cv.width-sw*sc)/2,(cv.height-sh*sc)/2,sw*sc,sh*sc); res(cv.toDataURL('image/jpeg',0.82)); }; img.onerror=()=>res(null); img.src=src; }); }
 function scanUse(target){
   const ref=($('#scRef')?.value||'').trim(), marque=($('#scMarque')?.value||'').trim(), des=($('#scDes')?.value||'').trim(), ean=($('#scEan')?.value||'').trim(), cat=$('#scCat')?.value||'';
   if(target==='search'){ const lk=ref?lookupRef(ref):null; S.q=ref||des||ean; S.veh=null; S.cat='all'; S.scanPhoto=null; closeSheet(); go('acheter'); render(); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },120); toast(lk?'Référence reconnue : '+lk.label:'Recherche : '+S.q); return; }
@@ -3667,6 +3677,22 @@ function pwdEyes(root){ (root||document).querySelectorAll('input[type="password"
 const EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.3 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 try{ new MutationObserver(()=>pwdEyes()).observe(document.body,{childList:true,subtree:true}); pwdEyes(); }catch{}
+
+/* Saisie d'adresse assistée (Base Adresse Nationale, IGN Géoplateforme) sur tous les champs « adresse » */
+const ADR_API='https://data.geopf.fr/geocodage/search';
+function adrBox(inp){ let b=inp.parentNode.querySelector('.adr-ac'); if(!b){ b=document.createElement('div'); b.className='adr-ac'; b.setAttribute('role','listbox'); inp.parentNode.style.position='relative'; inp.parentNode.appendChild(b); } return b; }
+function adrClose(){ document.querySelectorAll('.adr-ac').forEach(b=>b.remove()); }
+function adrSet(el,v){ if(!el) return; el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); }
+async function adrSearch(inp){ const q=inp.value.trim(); if(q.length<4){ adrClose(); return; } const my=++adrSearch.n;
+  try{ const r=await fetch(`${ADR_API}?q=${encodeURIComponent(q)}&autocomplete=1&limit=5&index=address`); const j=await r.json(); if(my!==adrSearch.n||document.activeElement!==inp) return;
+    const f=(j.features||[]).map(x=>x.properties||{}).filter(p=>p.label); if(!f.length){ adrClose(); return; }
+    const b=adrBox(inp); b.innerHTML=f.map((p,i)=>`<button type="button" data-i="${i}"><b>${esc(p.name||p.label)}</b><span>${esc([p.postcode,p.city].filter(Boolean).join(' '))}</span></button>`).join('')+`<div class="adr-src">Adresses officielles (BAN)</div>`;
+    b.querySelectorAll('button').forEach(btn=>btn.addEventListener('mousedown',e=>{ e.preventDefault(); const p=f[+btn.dataset.i]; adrPick(inp,p); })); }catch{} }
+adrSearch.n=0;
+function adrPick(inp,p){ const root=inp.closest('.card-form,.sheet,section,form,.stack')||document; const cp=[...root.querySelectorAll('input')].find(x=>x!==inp&&/cp$/i.test(x.id)); const vi=[...root.querySelectorAll('input')].find(x=>x!==inp&&/ville$/i.test(x.id));
+  if(cp||vi){ adrSet(inp,p.name||p.label); adrSet(cp,p.postcode||''); adrSet(vi,p.city||''); } else adrSet(inp,p.label); adrClose(); inp.blur(); }
+document.addEventListener('input',e=>{ const t=e.target; if(!t||t.tagName!=='INPUT'||t.getAttribute('autocomplete')!=='street-address'||!e.isTrusted) return; clearTimeout(t._adrT); t._adrT=setTimeout(()=>adrSearch(t),250); });
+document.addEventListener('focusout',e=>{ if(e.target&&e.target.getAttribute&&e.target.getAttribute('autocomplete')==='street-address') setTimeout(adrClose,150); });
 </script>
 </body>
 </html>
