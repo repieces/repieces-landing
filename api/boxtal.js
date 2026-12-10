@@ -33,7 +33,8 @@ async function bx(method, path, body) {
   if (!r.ok) {
     const det = (e) => { if (!e || typeof e !== 'object') return String(e); const f = e.field || e.path || e.propertyPath || e.property || e.target || ''; const d = e.message || e.detail || e.description || ''; const sub = e.violations || e.details || e.errors || e.fieldErrors || e.context; return [e.code, f, d, sub ? JSON.stringify(sub).slice(0, 400) : ''].filter(Boolean).join(' · '); };
     const list = Array.isArray(j.errors) ? j.errors : Array.isArray(j) ? j : null;
-    const msg = (list && list.map(det).join(' ; ')) || [j.message, j.detail, j.violations && JSON.stringify(j.violations).slice(0, 400)].filter(Boolean).join(' · ') || j.error || j.raw || r.status;
+    let msg = (list && list.map(det).join(' ; ')) || [j.message, j.detail, j.violations && JSON.stringify(j.violations).slice(0, 400)].filter(Boolean).join(' · ') || j.error || j.raw || r.status;
+    if (String(msg).length < 60) msg += ' — ' + t.replace(/\s+/g, ' ').slice(0, 500);
     console.error('boxtal', method, path, r.status, t.slice(0, 1500));
     throw C.httpErr(r.status === 401 || r.status === 403 ? 502 : 400, 'Boxtal : ' + msg);
   }
@@ -80,7 +81,7 @@ function relayDest(o, buyer) {
 }
 function splitName(n) { const p = String(n || '').trim().split(/\s+/); return { firstName: p[0] || 'Client', lastName: p.slice(1).join(' ') || p[0] || 'Repieces' }; }
 function phone(t) { const d = String(t || '').replace(/[^\d+]/g, ''); return d.startsWith('0') ? '+33' + d.slice(1) : (d || '+33100000000'); }
-function parseAdr(s) { const m = String(s || '').trim().match(/^(\d+\s*(?:bis|ter)?)\s+(.*)$/i); return m ? { number: m[1], street: m[2] } : { number: '', street: String(s || '').trim() }; }
+function parseAdr(s) { const v = String(s || '').trim(); const m = v.match(/^(\d+(?:\s*[-/]\s*\d+)?\s*(?:bis|ter|b|t)?)[,\s]+(.*)$/i); return m && m[2] ? { number: m[1].replace(/\s+/g, ''), street: m[2].trim() } : { street: v || 'Adresse' }; }
 
 let CONTENT = null;
 async function contentId() {
