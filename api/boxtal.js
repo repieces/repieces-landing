@@ -113,6 +113,17 @@ async function createShipment(sb, o) {
   const seller = await C.getDoc(sb, 'comptes', o.sellerId); const buyer = await C.getDoc(sb, 'comptes', o.buyerId);
   if (!seller || !seller.adresseMag && !seller.adresse) throw C.httpErr(400, 'Adresse d’expédition du vendeur manquante (Compte → adresse)');
   const sAdr = seller.adresseMag ? { ...parseAdr(seller.adresseMag), postalCode: seller.cp, city: seller.ville } : { ...parseAdr(seller.adresse.rue), postalCode: seller.adresse.cp, city: seller.adresse.ville };
+  if (o.mode === 'relay' && !(o.relais && o.relais.id)) {
+    // Ancienne commande sans code de point relais : on le retrouve par code postal + nom.
+    const rl = o.relais || {}; const m = String(rl.adr || '').match(/(\d{5})\s+([^,]+)\s*$/);
+    const cp = rl.cp || (m && m[1]); if (!cp) throw C.httpErr(400, 'Point relais sans code postal : impossible de créer l’étiquette');
+    const { relais: list } = await relais({ json: { cp, ville: rl.ville || (m && m[2]) || '' } });
+    const n = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const hit = list.find((x) => n(x.nom) === n(rl.nom)) || list.find((x) => n(x.adr).startsWith(n(String(rl.adr || '').split(',')[0])) && n(String(rl.adr || '').split(',')[0]).length > 5) || list.find((x) => n(x.nom).includes(n(rl.nom)) || n(rl.nom).includes(n(x.nom)));
+    if (!hit) throw C.httpErr(400, 'Point relais « ' + (rl.nom || '?') + ' » introuvable chez Mondial Relay : contactez l’acheteur pour en choisir un autre.');
+    o.relais = { ...rl, id: hit.id, cp: hit.cp, ville: hit.ville };
+    await C.patchDoc(sb, 'commandes', o.id, { relais: o.relais });
+  }
   const dims = PARCEL[o.taille] || PARCEL.M;
   const dest = o.mode === 'dom'
     ? { type: 'RESIDENTIAL', contact: { ...splitName(o.adresse.nom), email: (buyer && buyer.email) || 'contact@repieces.fr', phone: phone(o.adresse.tel || (buyer && buyer.tel)) }, location: { ...parseAdr(o.adresse.rue), postalCode: o.adresse.cp, city: o.adresse.ville, countryIsoCode: 'FR' } }
