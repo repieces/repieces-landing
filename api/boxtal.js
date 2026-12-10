@@ -89,6 +89,11 @@ async function label(req, sb) {
   const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable');
   if (o.sellerId !== user.id && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
+  return createShipment(sb, o);
+}
+
+// Crée l'envoi Boxtal d'une commande payée (appelé par le vendeur, l'admin, ou automatiquement au paiement).
+async function createShipment(sb, o) {
   if (o.boxtal && o.boxtal.orderId) return { already: true, boxtal: o.boxtal };
   if (o.status !== 'payee') throw C.httpErr(409, 'La commande doit être payée et pas encore expédiée');
   if (!OFFERS[o.mode]) throw C.httpErr(400, 'Pas d’étiquette pour un retrait en magasin');
@@ -185,3 +190,4 @@ module.exports = async (req, res) => {
   return main(req, res);
 };
 module.exports.config = { api: { bodyParser: false } };
+module.exports.createShipment = createShipment;
