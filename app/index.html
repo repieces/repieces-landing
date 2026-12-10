@@ -244,7 +244,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .thread{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:4px 0}
 .bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.35;background:var(--bg);border:1px solid var(--line);justify-self:start;white-space:pre-wrap;word-break:break-word}
 .bub.me{background:var(--violet);color:#fff;border-color:var(--violet);justify-self:end}
-.bub time{display:block;font-size:10px;opacity:.7;margin-top:3px}
+.bub time{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;opacity:.75;margin-top:3px}.bub:not(.me) time{justify-content:flex-start}.bub .tk{display:inline-flex;color:rgba(255,255,255,.75)}.bub .tk.lu{color:#53bdeb;filter:drop-shadow(0 0 .5px #fff)}.bub.me time{opacity:1;color:rgba(255,255,255,.8)}
 .stars{display:inline-flex;gap:2px;color:#F59E0B;vertical-align:middle}
 .stars svg{width:15px;height:15px;fill:currentColor;stroke:none}
 .stars svg.off{color:var(--line)}
@@ -685,6 +685,27 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .inv-info{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#FAFAFD;border:1px solid var(--line);font-size:12px}.inv-info dt{color:var(--muted)}.inv-info dd{margin:0;text-align:right;font-weight:600}
 .tip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A;color:#713F12;font-size:13px;line-height:1.45}.tip b{color:#78350F}.tip>div>b:first-child{display:block;font-family:var(--display);font-size:13.5px;margin-bottom:2px}.tip-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:#FBBF24;color:#fff;box-shadow:0 0 0 5px rgba(251,191,36,.22),0 6px 14px -6px rgba(217,119,6,.7)}.tip-ic svg{width:18px;height:18px}
 .oemb{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#FAFAFD;font-size:13px}.oemb.ok{background:#F0FDF4;border-color:#BBF7D0}.oemb.ia{background:#FFFBEB;border-color:#FDE68A}.oemb-h{display:flex;align-items:center;gap:8px}.oemb-h svg{width:17px;height:17px}.oemb-h b{flex:1}.oemb .refs .ref{background:#fff}
+
+/* FAQ */
+.faq-hero{background:linear-gradient(135deg,var(--violet),#2a1470);color:#fff;border-radius:var(--r,18px);padding:26px 20px 20px;text-align:center;box-shadow:0 10px 30px rgba(60,20,140,.25)}
+.faq-hero h1{color:#fff;font-size:26px;margin:8px 0 4px}.faq-hero p{color:rgba(255,255,255,.82);font-size:14px;margin:0 0 14px}
+.faq-hi{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:inline-grid;place-items:center}.faq-hi .i{width:24px;height:24px}
+.faq-search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 14px;height:50px;color:var(--muted);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.faq-search input{flex:1;border:0;outline:0;font:inherit;font-size:16px;color:var(--ink,#111);background:transparent;min-width:0}
+.faq-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;margin:0 -2px}.faq-cats::-webkit-scrollbar{display:none}
+.faq-cat{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card,#fff);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink,#222);cursor:pointer}
+.faq-cat .i{width:15px;height:15px}.faq-cat.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.faq-grp h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 4px 8px;color:var(--violet)}.faq-grp h3 .i{width:18px;height:18px}
+.faq-list{background:var(--card,#fff);border:1px solid var(--line);border-radius:var(--r,18px);overflow:hidden}
+.faq-it+.faq-it{border-top:1px solid var(--line)}
+.faq-q{width:100%;display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;background:none;border:0;padding:15px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink,#111);cursor:pointer}
+.faq-q i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .2s}.faq-q i .i{width:16px;height:16px;transform:rotate(90deg)}
+.faq-it.open .faq-q i{transform:rotate(180deg);background:var(--violet);color:#fff}
+.faq-it.open .faq-q{color:var(--violet)}
+.faq-a{padding:0 16px 16px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.faq mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.faq-help{background:var(--bg);border:1px dashed var(--line);border-radius:var(--r,18px);padding:18px;display:grid;gap:12px}.faq-help h3{margin:0 0 4px}.faq-help p{margin:0;font-size:14px;color:var(--muted)}
+@media(min-width:1000px){.faq-hero{padding:40px 30px 30px}.faq-hero h1{font-size:34px}.faq-search{max-width:560px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -970,7 +991,7 @@ function supaSubscribe(){
     _chan.on('postgres_changes',{event:'*',schema:'public',table:col},p=>{
       if(p.eventType==='DELETE'){ localRemove(col,p.old&&p.old.id); }
       else { const doc={...(p.new.data||{}),id:p.new.id}; if(col==='comptes'){ localUpsert('_comptesFull',doc); S.comptes=mergeComptes(S._comptesPub||[],S._comptesFull||[]); } else localUpsert(col,doc); }
-      render();
+      render(); if(col==='messages'&&typeof refreshThread==='function') refreshThread();
     });
   }
   _chan.on('postgres_changes',{event:'UPDATE',schema:'public',table:'config'},p=>{ if(p.new&&p.new.key==='app'){ S.cfg={...CFG_DEFAULT,...(p.new.value||{})}; render(); } });
@@ -1538,7 +1559,14 @@ function openLitige(id){
 }
 
 /* ---------- Messagerie & avis ---------- */
-function threadHtml(t){ const list=S.messages.filter(m=>m.thread===t.thread).sort((a,b)=>a.createdAt-b.createdAt); if(!list.length) return `<p class="small muted" style="text-align:center;padding:16px 0">Aucun message pour l’instant. Posez votre question, le vendeur est prévenu.</p>`; return list.map(m=>`<div class="bub ${m.from===S.me?'me':''}">${esc(m.text)}<time>${m.from===S.me?'Vous':esc(m.fromNom||'')} · ${new Date(m.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</time></div>`).join(''); }
+const TICK1='<svg viewBox="0 0 16 11" width="14" height="10" aria-hidden="true"><path d="M1.5 6l3 3 6.5-7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TICK2='<svg viewBox="0 0 20 11" width="17" height="10" aria-hidden="true"><path d="M1.5 6l3 3 6.5-7.5M8.5 8.2l.8.8 6.5-7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function tickHtml(m){ if(m.from!==S.me) return ''; const lu=!!(m.lu||m.readAt); return `<span class="tk ${lu?'lu':''}" title="${lu?'Lu'+(m.readAt?' le '+new Date(m.readAt).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''):'Envoyé'}">${lu?TICK2:TICK1}</span>`; }
+function threadHtml(t){ const list=S.messages.filter(m=>m.thread===t.thread).sort((a,b)=>a.createdAt-b.createdAt); if(!list.length) return `<p class="small muted" style="text-align:center;padding:16px 0">Aucun message pour l’instant. Posez votre question, le vendeur est prévenu.</p>`; return list.map(m=>`<div class="bub ${m.from===S.me?'me':''}">${esc(m.text)}<time>${m.from===S.me?'':esc(m.fromNom||'')+' · '}${new Date(m.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${tickHtml(m)}</time></div>`).join(''); }
+/* accusés de lecture : le destinataire marque lu à l’ouverture (le trigger serveur n’autorise que lu/readAt) */
+let _markBusy=false;
+async function markThreadRead(t){ if(!t||!S.me||_markBusy) return; const un=S.messages.filter(m=>m.thread===t.thread&&m.to===S.me&&!m.lu); if(!un.length) return; _markBusy=true; const now=Date.now(); try{ for(const m of un){ m.lu=true; m.readAt=now; if(S.mode==='db'){ const {error}=await sb.rpc('doc_patch',{p_col:'messages',p_id:m.id,p_patch:{lu:true,readAt:now}}); if(error) throw error; } } if(S.mode!=='db') persistLocal(); }catch(e){} finally{ _markBusy=false; } }
+function refreshThread(){ const t=S.msgThread, th=$('#thread'); if(!t||!th) return; const atBottom=th.scrollHeight-th.scrollTop-th.clientHeight<40; th.innerHTML=threadHtml(t); if(atBottom) th.scrollTop=th.scrollHeight; if(document.visibilityState!=='hidden'){ S.seen[seenKey(t.thread)]=Date.now(); try{ localStorage.setItem('rp2_seen',JSON.stringify(S.seen)); }catch{} markThreadRead(t); } }
 function openThread(t){
   if(!isLogged()){ requireAccount(()=>openThread(t)); return; }
   if(/^q:[^:]+:$/.test(t.thread)) t.thread=t.thread+S.me;
@@ -1548,7 +1576,7 @@ function openThread(t){
     <div class="thread" id="thread">${threadHtml(t)}</div>
     <div class="row"><input class="input grow" id="msgText" placeholder="Votre message…" autocomplete="off"><button class="btn primary" data-act="msg-send" aria-label="Envoyer">${ico('send')}</button></div>
     <p class="help">Les échanges restent sur Repieces et servent en cas de litige. Ne communiquez jamais de coordonnées bancaires.</p>`);
-  const th=$('#thread'); th.scrollTop=th.scrollHeight; render();
+  const th=$('#thread'); th.scrollTop=th.scrollHeight; render(); markThreadRead(t);
 }
 async function sendMessage(){
   const t=S.msgThread; const inp=$('#msgText'); const text=(inp?.value||'').trim(); if(!t||!text) return; if(text.length>1000){ toast('Message trop long.'); return; }
@@ -1792,7 +1820,7 @@ function viewCompte(){
   return `<div class="stack dsk2">
     <section class="card pad stack" style="gap:12px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(c.nom))}</div><div class="grow"><h1 style="font-size:21px">${esc(c.nom)}</h1><div class="small muted">${TYPES[c.type]}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')}</div></div>${isAdmin()?`<a class="pill" href="#admin" style="text-decoration:none">${ico('shield')} Admin</a>`:''}</div>
       <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span></div>
-      <div class="acc-btns">${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost wide" disabled>Vérification en cours…</button>`:`<button class="btn primary wide" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}<button class="btn ghost" data-act="edit-profile">Mon profil</button><button class="btn ghost" data-act="fisc-open">Infos fiscales</button></div></section>${fiscBanner()}
+      <div class="acc-btns">${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost wide" disabled>Vérification en cours…</button>`:`<button class="btn primary wide" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}<button class="btn ghost" data-act="edit-profile">Mon profil</button><button class="btn ghost" data-act="fisc-open">Infos fiscales</button><a class="btn ghost" href="#aide">${ico('chat')} Aide & FAQ</a></div></section>${fiscBanner()}
     ${vendeur?'':`<a class="card pad sellcta" href="#vendre"><span class="pi">${ico('plus')}</span><span class="grow"><b>Une pièce qui dort dans le garage ?</b><span>Une photo de la boîte suffit. Vous fixez le prix, payé à la vente.</span></span>${ico('chev','chev')}</a>`}
     ${vendeur?`<section class="card pad row between" style="gap:10px"><div><b>${ico('trend')} Baisse automatique par défaut</b><div class="small muted">${(()=>{const d=baisseDefOf(c); return d.on?`Proposée : −${d.pct} % tous les ${d.jours} j, plancher ${d.plancherPct} % du prix`:'Non proposée par défaut';})()}</div></div><button class="btn ghost sm" data-act="compte-baisse">Régler</button></section>`:''}
     ${S.mode==='db'?`<section class="card pad stack" style="gap:8px"><div class="row between"><b>${ico('shield')} Mes virements (Stripe)</b>${c.stripePayoutsOk?`<span class="pill ok">Activés</span>`:c.stripeAccountId?`<span class="pill warn">À terminer</span>`:`<span class="pill grey">Non activés</span>`}</div>
@@ -2774,11 +2802,55 @@ function adminMails(){ const list=mails(); return `<div class="note">${ico('chat
   ${list.length?`<section class="card">${list.slice(0,60).map(m=>`<div class="li" style="flex-direction:column;gap:3px;align-items:flex-start"><div class="row between" style="width:100%"><b class="small">${esc(m.s)}</b><span class="xs muted" style="flex:none">${timeAgo(m.at)}</span></div><div class="xs muted">À : ${esc(m.toNom||'')} ${esc(m.to)} · <span class="pill grey" style="padding:0 6px">${esc(m.type)}</span></div><p class="xs">${esc(m.b)}</p></div>`).join('')}</section>`:`<p class="small muted">Aucun e-mail envoyé pour l’instant sur cet appareil.</p>`}`; }
 
 /* ---- Aide ---- */
-function viewAide(){ const faq=faqPairs(); const extra=[['Retrait en magasin : comment ça marche ?','Après paiement, vous recevez un code à 4 chiffres. Le vendeur le saisit dans l’appli à la remise : les fonds lui sont alors libérés. Sans code, pas de remise.'],['Puis-je retourner une pièce ?','Oui si le vendeur est un professionnel : 14 jours de rétractation après réception, étiquette de retour générée, frais de retour déduits. Entre particuliers, le litige « pièce non conforme » reste possible sous 48 h.'],['Comment sont faits les virements ?','Fonds libérés à votre confirmation de réception (ou validation du code de retrait), virés sous 48 h sur le RIB vérifié. Un relevé de vente est disponible pour chaque commande.'],['Vendeur pro : TVA et facture ?','Vous facturez la pièce TTC à l’acheteur ; Repieces vous adresse un relevé de commission (HT + TVA). Export CSV comptable depuis Stats & boutique.'],['Mon véhicule n’est pas reconnu','La démo connaît ${Object.keys(VEHICLES).length} véhicules. En production, l’identification passe par le SIV (plaque) et TecDoc (compatibilités).']];
-  const all=[...faq,...extra]; const open=S.aideOpen==null?0:S.aideOpen;
-  return `<div class="stack"><div><h1>Aide</h1><p class="small">${slog('perd','quiet')}</p></div>
-    <section class="card">${all.map(([q,a],i)=>`<button class="prow ${open===i?'open':''}" data-act="aide-open" data-i="${i}" aria-expanded="${open===i}"><div class="grow"><div class="n">${esc(q)}</div></div>${ico('chev','chev')}</button>${open===i?`<div class="pdetail small" style="padding-bottom:12px">${esc(a)}</div>`:''}`).join('')}</section>
-    <section class="card pad stack" style="gap:8px"><h3>Besoin d’autre chose ?</h3><div class="row"><button class="btn primary grow" data-act="chat">${ico('chat')} Poser une question</button>${hasOrdered()?`<a class="btn okb grow" href="${waHuman('Bonjour Repieces, j’ai une question : ')}" target="_blank" rel="noopener">${ico('chat')} WhatsApp</a>`:''}</div><p class="help">L’assistant répond immédiatement. Après une commande, un conseiller humain est joignable sur WhatsApp depuis la commande.</p></section>
+function faqCats(){ const c=cfg(); const prot=`${Math.round((+c.feeRate||0)*100)} % + ${eur(+c.feeFix||0)}`; const sh=c.ship||{}; const rel=sh.S&&sh.S.relay?eur(sh.S.relay):'';
+  return [
+  {k:'acheter',i:'search',t:'Acheter',q:[
+    ['Comment savoir si une pièce va sur ma voiture ?','Tapez votre plaque d’immatriculation : on identifie le véhicule exact (type moteur, version). Les pièces marquées « Compatible » ont été vérifiées en croisant leurs références d’origine (OEM) avec votre véhicule, comme le font les pros sur leurs catalogues constructeur. En cas de doute, utilisez « Un doute sur la compatibilité ? » sur la fiche ou écrivez au vendeur avant d’acheter.'],
+    ['Les pièces sont-elles neuves ?','Chaque annonce affiche son état : « Jamais montée » (neuve, souvent une erreur de commande ou un stock de garage), « Occasion » ou « Reconditionnée ». Les photos sont celles de la vraie pièce.'],
+    ['Comment je paie ? Est-ce sécurisé ?','Par carte bancaire, via Stripe. Votre argent est bloqué par Repieces et n’est versé au vendeur qu’une fois la pièce reçue et confirmée par vous. Vous ne payez jamais le vendeur directement.'],
+    ['Quels sont les frais pour l’acheteur ?',`Le prix de la pièce, plus une protection acheteur de ${prot}, plus la livraison si vous ne la retirez pas en magasin. Le total est affiché avant de payer, sans surprise.`],
+    ['Puis-je négocier le prix ?','Oui : sur la plupart des annonces, « Faire une offre ». Le vendeur accepte, refuse ou fait une contre-proposition.'],
+    ['Comment contacter le vendeur ?','Bouton « Message » sur la fiche ou la commande. Comme sur WhatsApp, une coche ✓ indique que votre message est envoyé, deux coches bleues ✓✓ qu’il a été lu.'],
+    ['Où trouver ma facture ?','Dans Commandes, bouton « Ma facture » sur la commande, ou dans Compte → Mes factures. Téléchargeable en PDF.']]},
+  {k:'livraison',i:'truck',t:'Livraison & retrait',q:[
+    ['Quels modes de livraison ?',`Point relais Mondial Relay${rel?' (à partir de '+rel+')':''} ou livraison à domicile Colissimo. Certains vendeurs proposent aussi le retrait gratuit en magasin.`],
+    ['Sous combien de temps est envoyée ma pièce ?','Le vendeur a 5 jours pour déposer le colis. Dès qu’il est déposé, vous recevez le lien de suivi dans votre commande.'],
+    ['Retrait en magasin : comment ça marche ?','Après paiement, vous recevez un code à 4 chiffres. Donnez-le au vendeur au moment de la remise : il le saisit dans l’appli et la vente est validée. Sans code, pas de remise.'],
+    ['Le vendeur n’a pas expédié, que se passe-t-il ?','Si le colis n’est pas déposé dans les délais, la commande peut être annulée et vous êtes remboursé intégralement.']]},
+  {k:'probleme',i:'shield',t:'Problème & retour',q:[
+    ['La pièce ne correspond pas ou est abîmée','Ne confirmez pas la réception : ouvrez un litige depuis la commande dans les 48 h, avec des photos. Les fonds restent bloqués, Repieces tranche sous 48 h (remboursement, échange ou paiement du vendeur).'],
+    ['Puis-je retourner une pièce ?','Si le vendeur est un professionnel : 14 jours de rétractation après réception. Entre particuliers, le litige « pièce non conforme » reste possible sous 48 h.'],
+    ['Quand suis-je remboursé ?','Dès la décision, sur la carte utilisée pour payer. Comptez 3 à 5 jours ouvrés selon votre banque.']]},
+  {k:'vendre',i:'tag',t:'Vendre',q:[
+    ['Qui peut vendre sur Repieces ?','Les particuliers comme les professionnels (garages, magasins, casses, négociants). Un compte suffit, la vérification d’identité est demandée avant le premier virement.'],
+    ['Combien ça coûte de vendre ?',`Publier est gratuit, sans abonnement. Une commission n’est prélevée que si la pièce est vendue : ${commTxt('particulier')} pour un particulier, ${commTxt('magasin')} pour un pro.`],
+    ['Comment mettre une pièce en ligne ?','Prenez la boîte en photo : la référence est lue automatiquement, on retrouve ses références d’origine (OEM) et les véhicules compatibles, et on vous conseille un prix. Vous vérifiez, vous publiez. Moins d’une minute.'],
+    ['Comment j’envoie la pièce ?','L’étiquette d’envoi est créée automatiquement après la vente. Imprimez-la, collez-la sur le colis, déposez-le dans n’importe quel point Mondial Relay et appuyez sur « J’ai déposé le colis ».'],
+    ['Quand suis-je payé ?','Dès que l’acheteur confirme la réception (ou que le code de retrait est validé), l’argent est viré sous 48 h sur votre RIB vérifié.'],
+    ['Quelles factures je reçois ?','Pour chaque vente : un relevé de vente. Chaque mois : une facture des frais Repieces (commission HT, TVA, TTC, détail ligne par ligne). Tout est dans Compte → Mes factures.']]},
+  {k:'pro',i:'store',t:'Professionnels',q:[
+    ['Qu’est-ce qu’un ambassadeur Repieces ?','Les pros partenaires reçoivent l’outil gratuitement pour écouler leur stock dormant, libérer de la place et vendre tranquillement. Pas d’objectif de publication, pas d’engagement : vous mettez en ligne ce que vous voulez, quand vous voulez.'],
+    ['Puis-je importer tout mon stock d’un coup ?','Oui : importez un fichier Excel, CSV ou même un PDF d’inventaire. Les colonnes sont reconnues automatiquement et chaque référence est rapprochée du catalogue. Réimporter met à jour les pièces sans créer de doublons.'],
+    ['TVA et comptabilité','Vous vendez la pièce TTC à l’acheteur ; Repieces vous facture uniquement sa commission (HT + TVA). Export CSV comptable disponible dans Stats.'],
+    ['Comment marche le parrainage ?','Partagez votre code ou votre QR code depuis votre compte : chaque pro ou client qui s’inscrit avec rejoint votre réseau.']]},
+  {k:'compte',i:'user',t:'Compte & sécurité',q:[
+    ['Pourquoi vérifier mon identité ?','C’est une obligation pour recevoir des virements et cela protège les acheteurs. Les vendeurs vérifiés affichent un badge sur leurs annonces.'],
+    ['Quelles pièces sont interdites ?','Airbags et prétensionneurs pyrotechniques, contrefaçons et répliques, pièces de provenance douteuse, et kits de suppression antipollution (FAP, EGR, AdBlue). Certaines pièces sensibles (calculateurs, compteurs, batteries haute tension) sont contrôlées avant publication.'],
+    ['Un conseil de sécurité ?','Restez sur Repieces pour payer et échanger : vos messages servent de preuve en cas de litige. Ne communiquez jamais de coordonnées bancaires et ne payez jamais en dehors de l’appli.'],
+    ['Comment supprimer mon compte ?','Écrivez-nous depuis « Poser une question » : la suppression est faite sous 30 jours, hors données que la loi nous oblige à conserver (factures).']]}
+  ]; }
+function viewAide(){ const cats=faqCats(); const q=(S.aideQ||'').trim(); const nq=norm(q); const cat=S.aideCat||'';
+  const list=[]; for(const c of cats){ if(!nq&&cat&&c.k!==cat) continue; c.q.forEach(([t,a],n)=>{ if(nq&&!norm(t+' '+a).includes(nq)) return; list.push({c,t,a,id:c.k+n}); }); }
+  const open=S.aideOpen==null?(list[0]&&list[0].id):S.aideOpen;
+  const hl=s=>{ const e=esc(s); if(!nq||q.length<2) return e; try{ return e.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'); }catch{ return e; } };
+  const groups=[]; for(const it of list){ let g=groups.find(x=>x.c===it.c); if(!g) groups.push(g={c:it.c,items:[]}); g.items.push(it); }
+  return `<div class="stack faq">
+    <section class="faq-hero"><div class="faq-hi">${ico('chat')}</div><h1>Comment peut-on vous aider ?</h1><p>Toutes les réponses sur l’achat, la vente, la livraison et les paiements.</p>
+      <label class="faq-search">${ico('search')}<input id="aideQ" type="search" placeholder="Ex. livraison, remboursement, facture…" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></label></section>
+    <div class="faq-cats"><button class="faq-cat ${!cat&&!nq?'on':''}" data-act="aide-cat" data-k="">Tout</button>${cats.map(c=>`<button class="faq-cat ${cat===c.k&&!nq?'on':''}" data-act="aide-cat" data-k="${c.k}">${ico(c.i)} ${c.t}</button>`).join('')}</div>
+    ${groups.length?groups.map(g=>`<section class="faq-grp"><h3>${ico(g.c.i)} ${g.c.t}</h3><div class="faq-list">${g.items.map(it=>`<div class="faq-it ${open===it.id?'open':''}"><button class="faq-q" data-act="aide-open" data-i="${it.id}" aria-expanded="${open===it.id}"><span>${hl(it.t)}</span><i>${ico('chev')}</i></button>${open===it.id||nq?`<div class="faq-a">${hl(it.a)}</div>`:''}</div>`).join('')}</div></section>`).join('')
+      :`<section class="card pad" style="text-align:center"><b>Aucune réponse pour « ${esc(q)} »</b><p class="small muted">Essayez un autre mot, ou posez directement votre question.</p></section>`}
+    <section class="faq-help"><div><h3>Vous ne trouvez pas ?</h3><p>Notre assistant répond tout de suite, 7j/7. Après une commande, un conseiller est joignable sur WhatsApp.</p></div><div class="row"><button class="btn primary grow" data-act="chat">${ico('chat')} Poser une question</button>${hasOrdered()?`<a class="btn okb grow" href="${waHuman('Bonjour Repieces, j’ai une question : ')}" target="_blank" rel="noopener">${ico('chat')} WhatsApp</a>`:''}</div></section>
     <div class="foot">${slog('main')}${legalLinks()}</div></div>`; }
 
 /* ---- Factures de frais Repieces (au vendeur) + espace « Mes factures » ---- */
@@ -2826,6 +2898,7 @@ function facturesHtml(){ if(!isLogged()) return ''; const achats=S.commandes.fil
     ${achats.length?`<div class="fac-g"><span class="inv-l">Mes achats</span>${(all?achats:achats.slice(0,4)).map(c=>row('box',esc(c.titre),'Commande '+esc(c.id.slice(1,9).toUpperCase())+' · '+new Date(c.createdAt).toLocaleDateString('fr-FR'),eur(c.total),`<button class="btn ghost sm" data-act="invoice" data-id="${c.id}" data-kind="achat">Voir</button>`)).join('')}</div>`:''}
     ${fo.length?`<div class="fac-g"><span class="inv-l">Frais Repieces (factures au magasin)</span>${(all?mois:mois.slice(0,3)).map(k=>{ const l=fo.filter(c=>moisKey(feeDate(c))===k); const t=l.reduce((s,c)=>s+(c.commission||0),0); return row('store','Facture de frais · '+moisLabel(k),l.length+' vente'+(l.length>1?'s':''),eur(t)+' TTC',`<button class="btn ghost sm" data-act="fee-open" data-kind="mois" data-ref="${k}">Voir</button>`); }).join('')}</div>`:''}
     ${(achats.length>4||mois.length>3)&&!all?`<button class="btn ghost sm block" data-act="fac-all">Tout afficher</button>`:''}</section>`; }
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='aideQ'){ S.aideQ=t.value; S.aideOpen=null; clearTimeout(S._aideT); S._aideT=setTimeout(()=>{ const pos=t.selectionStart; render(); const n=$('#aideQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch{} } },200); } });
 
 Object.assign(ICONS,{ filter:'<path d="M4 5h16l-6 8v6l-4-2v-4L4 5Z"/>', flag:'<path d="M5 21V4h11l-1.5 4L16 12H5"/>', chat:'<path d="M4 5h16v11H9l-5 4V5Z"/>', share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>', send:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/>', scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 9v6M10 9v6M13 9v6M17 9v6"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>', star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>', eyeoff:'<path d="M3 3l18 18M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.1A10 10 0 0 1 21 12a10.6 10.6 0 0 1-2.2 3M6.2 6.2A10.6 10.6 0 0 0 3 12a10 10 0 0 0 13.8 4.8"/>' });
 
@@ -2947,7 +3020,8 @@ const ACT = {
   'promo-create':()=>promoCreate(),
   'promo-toggle':async el=>{ const p=S.promos.find(x=>x.id===el.dataset.id); if(!p) return; try{ await dbUpdate('promos',p.id,{actif:!p.actif}); }catch(e){ toast(writeErr(e)); } },
   'co-saved':el=>{ S.co.useSaved=el.dataset.v==='1'; renderCheckout(); },
-  'aide-open':el=>{ S.aideOpen=S.aideOpen===+el.dataset.i?-1:+el.dataset.i; render(); },
+  'aide-open':el=>{ const i=el.dataset.i; const cur=S.aideOpen==null?null:S.aideOpen; S.aideOpen=cur===i?'':i; render(); },
+  'aide-cat':el=>{ S.aideCat=el.dataset.k; S.aideQ=''; S.aideOpen=null; render(); },
   'cart-add':el=>cartAdd(el.dataset.id,1),
   'cart-open':()=>openCart(),
   'cart-qte':el=>{ const it=S.cart.find(x=>x.aid===el.dataset.id); const a=S.annonces.find(x=>x.id===el.dataset.id); if(!it) return; it.qte+= +el.dataset.d; if(it.qte<=0||(a&&it.qte<(+a.minQte||1))) S.cart=S.cart.filter(x=>x!==it); else if(a) it.qte=Math.min(a.qte||1,it.qte); cartSave(); openCart(); render(); },
