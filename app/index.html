@@ -484,6 +484,7 @@ button.adm-mi:hover{border-color:#d8d2ee}
  .adm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
  .adm-grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 }
+.mya{padding:12px;display:grid;gap:10px}.mya-top{display:flex;gap:12px;align-items:flex-start}.mya .ph{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.mya .ph img{width:100%;height:100%;object-fit:contain}.mya .ph svg{max-width:70%}.mya-t{display:block;text-align:left;font-weight:700;line-height:1.3;font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mya-p{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px}.mya-p b{font-size:17px}.mya-p .pill{padding:2px 8px;font-size:12px}.mya-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px}.mya-b .btn{padding:8px 4px;font-size:12.5px;justify-content:center;white-space:nowrap;min-width:0}.icon-btn.sm{width:36px;height:36px}
 </style>
 </head>
 <body>
@@ -1269,6 +1270,7 @@ function viewCommandes(){
   if(!isLogged()) return `<div class="stack"><h1>Commandes</h1>${loginCard('Connectez-vous pour voir vos achats et vos ventes.')}</div>`;
   const achats=S.commandes.filter(c=>c.buyerId===S.me).sort((a,b)=>b.createdAt-a.createdAt);
   const ventes=S.commandes.filter(c=>c.sellerId===S.me).sort((a,b)=>b.createdAt-a.createdAt);
+  if(!S.cmdTabSet&&!achats.length&&ventes.length) S.cmdTab='ventes';
   const list=S.cmdTab==='achats'?achats:ventes;
   return `<div class="stack"><h1>Commandes</h1>
     <div class="seg"><button class="${S.cmdTab==='achats'?'on':''}" data-act="cmd-tab" data-tab="achats">Mes achats (${achats.length})</button><button class="${S.cmdTab==='ventes'?'on':''}" data-act="cmd-tab" data-tab="ventes">Mes ventes (${ventes.length})</button></div>
@@ -1497,10 +1499,32 @@ function viewAnnonces(){
   const sold=mine.filter(a=>a.status==='vendue'), act=mine.filter(a=>a.status==='active');
   return `<div class="stack"><div class="row between"><div class="row"><a class="icon-btn" href="#compte" aria-label="Retour">${ico('back')}</a><h1>Mes annonces</h1></div><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre</a></div>
     ${mine.length?`<div class="row wrap" style="gap:6px"><span class="pill ok">${act.length} en ligne</span><span class="pill grey">${sold.length} vendue${sold.length>1?'s':''}</span></div>`:''}
-    ${mine.length?`<section class="card">${mine.map(a=>`<div class="li" style="align-items:center"><button class="ph" data-act="open" data-id="${a.id}">${photoOrArt(a)}</button><div class="grow"><button style="text-align:left;font-weight:600;line-height:1.3;display:block" data-act="open" data-id="${a.id}">${esc(a.titre)}</button><div class="row wrap" style="gap:6px;margin-top:4px"><span class="pill ${a.status==='active'?'ok':a.status==='masquee'?'bad':'grey'}" style="padding:2px 8px">${a.status==='active'?'En ligne':a.status==='brouillon'?'Brouillon':a.status==='controle'?'En contrôle':a.status==='refusee'?'Refusée'+(a.moderation&&a.moderation.length?' : '+a.moderation[a.moderation.length-1].motif:''):a.status==='masquee'?'Masquée par Repieces':a.status==='retiree'?'Retirée':'Vendue'}</span>${isBoosted(a)?`<span class="pill" style="padding:2px 8px">★ Boostée</span>`:a.status==='active'?`<button class="pill" style="padding:2px 8px;background:var(--violet-soft)" data-act="boost-open" data-id="${a.id}">${ico('star')} Booster ${eur(cfg().boostPrix)}</button>`:''}${['active','brouillon','controle'].includes(a.status)?`<button class="pill" style="padding:2px 8px" data-act="ann-edit" data-id="${a.id}">✏️ Modifier</button>`:''}<span class="small num"><b>${eur(a.prix)}</b>${a.qte>1?' · x'+a.qte:''}</span><span class="xs muted">${a.vues||0} vue${(a.vues||0)>1?'s':''}</span>${a.verifie===false?`<span class="pill warn" style="padding:2px 8px">compat. à vérifier</span>`:''}${a.status==='active'&&isExpired(a)?`<span class="pill bad" style="padding:2px 8px">Expirée · hors catalogue</span>`:a.status==='active'&&toConfirm(a)?`<span class="pill warn" style="padding:2px 8px">À confirmer</span>`:''}</div>${a.status==='active'?stkLine(a)+`<div class="row wrap" style="gap:6px;margin-top:6px"><button class="btn ghost sm" data-act="baisse-open" data-id="${a.id}">${ico('trend')} ${bEtat(a)==='off'?'Activer la baisse':'Baisse auto'}</button><button class="btn ghost sm" data-act="prix-open" data-id="${a.id}">Prix</button></div>`:''}${a.status==='active'&&(toConfirm(a)||isExpired(a))?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn okb sm" data-act="renew" data-id="${a.id}">${ico('check')} Toujours disponible</button><button class="btn ghost sm" data-act="retire" data-id="${a.id}">Retirer</button></div>`:''}</div>${a.status==='active'?`<button class="icon-btn" data-act="delete-annonce" data-id="${a.id}" aria-label="Supprimer">${ico('trash')}</button>`:''}</div>`).join('')}</section>`
+    ${mine.length?`<div class="stack" style="gap:10px">${mine.map(annRow).join('')}</div>`
     :`<div class="card empty">${ico('tag')}<h3>Vous n’avez rien en vente</h3><p>${slog('revanche')}</p><p class="muted small">Une pièce achetée par erreur, un stock qui dort ? Publiez-la en 2 minutes, commission uniquement à la vente.</p><a class="btn primary sm" href="#vendre">${ico('plus')} Publier une annonce</a></div>`}
     ${favs.length?`<div class="section-h"><h2>Favoris</h2><span class="xs muted">${favs.length}</span></div><div class="grid">${favs.map(cardItem).join('')}</div>`:''}
   </div>`;
+}
+
+function annStatut(a){ return a.status==='active'?'En ligne':a.status==='brouillon'?'Brouillon':a.status==='controle'?'En contrôle':a.status==='refusee'?'Refusée':a.status==='masquee'?'Masquée par Repieces':a.status==='retiree'?'Retirée':a.status==='reservee'?'Réservée':'Vendue'; }
+function annRow(a){
+  const act=a.status==='active', motif=a.status==='refusee'&&a.moderation&&a.moderation.length?a.moderation[a.moderation.length-1].motif:'';
+  const cls=act?'ok':a.status==='masquee'||a.status==='refusee'?'bad':a.status==='controle'?'warn':'grey';
+  const btns=[];
+  if(['active','brouillon','controle','refusee'].includes(a.status)) btns.push(`<button class="btn ghost sm" data-act="ann-edit" data-id="${a.id}">✏️ Modifier</button>`);
+  if(act) btns.push(`<button class="btn ghost sm" data-act="prix-open" data-id="${a.id}">€ Prix</button>`,`<button class="btn ghost sm" data-act="baisse-open" data-id="${a.id}">${ico('trend')} ${bEtat(a)==='off'?'Baisse':'Baisse auto'}</button>`);
+  if(act&&!isBoosted(a)) btns.push(`<button class="btn soft sm" data-act="boost-open" data-id="${a.id}">${ico('star')} Booster</button>`);
+  return `<section class="card mya">
+    <div class="mya-top"><button class="ph" data-act="open" data-id="${a.id}">${photoOrArt(a)}</button>
+      <div class="grow" style="min-width:0"><button class="mya-t" data-act="open" data-id="${a.id}">${esc(a.titre)}</button>
+        <div class="mya-p"><b class="num">${eur(a.prix)}</b>${a.qte>1?`<span class="muted small"> · x${a.qte}</span>`:''}<span class="pill ${cls}">${annStatut(a)}</span>${isBoosted(a)?`<span class="pill">★ Boostée</span>`:''}</div>
+        ${act?stkLine(a):''}</div>
+      ${act||a.status==='brouillon'?`<button class="icon-btn sm" data-act="delete-annonce" data-id="${a.id}" aria-label="Supprimer">${ico('trash')}</button>`:''}</div>
+    ${motif?`<div class="note bad small">${ico('info')}<div>Motif : ${esc(motif)}</div></div>`:''}
+    ${a.verifie===false?`<span class="pill warn">Compatibilité à vérifier</span>`:''}
+    ${act&&isExpired(a)?`<div class="note bad small">${ico('info')}<div>Expirée : hors catalogue tant que vous ne confirmez pas.</div></div>`:act&&toConfirm(a)?`<div class="note warn small">${ico('info')}<div>Toujours disponible ? Confirmez pour rester en tête.</div></div>`:''}
+    ${act&&(toConfirm(a)||isExpired(a))?`<div class="mya-b"><button class="btn okb sm" data-act="renew" data-id="${a.id}">${ico('check')} Toujours disponible</button><button class="btn ghost sm" data-act="retire" data-id="${a.id}">Retirer</button></div>`:''}
+    ${btns.length?`<div class="mya-b">${btns.join('')}</div>`:''}
+  </section>`;
 }
 
 /* ---------- COMPTE / CONNEXION ---------- */
@@ -2551,7 +2575,7 @@ const ACT = {
   'marge-virer':async()=>{ const amt=parseFloat(String($('#margeAmt')?.value||'0').replace(',','.'))||0; if(!(amt>=1)){ toast('Montant minimum : 1 €'); return; } if(!confirm(`Virer ${eur(amt)} du solde Stripe Repieces vers ton compte bancaire ?`)) return; S.margeBusy=true; render(); try{ const r=await apiCall('/stripe/marge',{action:'virer',amount:amt}); S.marge={...r,lastPayout:r.payout}; toast(`${eur(amt)} en route vers ton compte bancaire`); }catch(e){ toast(e.message); } S.margeBusy=false; render(); },
   'stripe-status':()=>stripeConnectStatus(true),
   'payout-retry':async el=>{ el.disabled=true; try{ const o=await releaseOrder(el.dataset.id,null,'payout'); toast(o.payoutPending?('Toujours en attente : '+(o.payoutError||'')):'Virement envoyé au vendeur'); }catch(e){ toast(e.message); } el.disabled=false; },
-  'cmd-tab':el=>{ S.cmdTab=el.dataset.tab; render(); },
+  'cmd-tab':el=>{ S.cmdTab=el.dataset.tab; S.cmdTabSet=1; render(); },
   'label':el=>openLabel(el.dataset.id),
   'ship':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(c.mode==='retrait'&&S.mode==='db'){ toast('Saisissez le code de retrait présenté par l’acheteur pour clôturer.'); return; } if(c.mode==='retrait'){ await dbUpdate('commandes',c.id,{status:'terminee',remisAt:Date.now(),termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Pièce remise · ${eur(c.prix)} libérés`); } else { await dbUpdate('commandes',c.id,{status:'expediee',expedieAt:Date.now(),updatedAt:Date.now()}); mailLog('expedie',c.buyerId,{tracking:c.tracking}); notify('expedie',c.id); toast('Colis marqué expédié, acheteur prévenu'); } closeSheet(); }catch(e){ toast(writeErr(e)); } },
   'receive':async el=>{ const c=S.commandes.find(x=>x.id===el.dataset.id); if(!c) return; try{ if(S.mode==='db'){ const o=await releaseOrder(c.id); toast(o.payoutPending?`Merci ! ${eur(c.net!=null?c.net:c.prix)} seront versés au vendeur dès l’activation de ses virements.`:`Merci ! ${eur(c.net!=null?c.net:c.prix)} versés au vendeur.`); return; } await dbUpdate('commandes',c.id,{status:'terminee',termineeAt:Date.now(),updatedAt:Date.now()}); mailLog('termine',c.sellerId,{net:c.net!=null?c.net:c.prix}); toast(`Merci ! ${eur(c.prix)} versés au vendeur.`); }catch(e){ toast(writeErr(e)); } },
@@ -3829,8 +3853,8 @@ function pwdEyes(root){ (root||document).querySelectorAll('input[type="password"
   b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); const show=inp.type==='password'; inp.type=show?'text':'password'; b.innerHTML=show?EYE_OFF:EYE_ON; b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe'); inp.focus(); }); }); }
 const EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.3 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function fabMode(){ const f=document.getElementById('fab'); if(f) f.classList.toggle('mini',/^#(vendre|stock|import|admin)/.test(location.hash)||!!document.querySelector('#sheet.show')); }
-try{ new MutationObserver(()=>{ pwdEyes(); fabMode(); }).observe(document.body,{childList:true,subtree:true}); pwdEyes(); fabMode(); window.addEventListener('hashchange',fabMode); }catch{}
+function fabMode(){ const f=document.getElementById('fab'); if(f) f.classList.toggle('mini',/^#(vendre|stock|import|admin|annonces|commandes|compte|pro)/.test(location.hash)||(window.scrollY>120)||!!document.querySelector('#sheet.show')); }
+try{ new MutationObserver(()=>{ pwdEyes(); fabMode(); }).observe(document.body,{childList:true,subtree:true}); pwdEyes(); fabMode(); window.addEventListener('hashchange',fabMode); window.addEventListener('scroll',fabMode,{passive:true}); }catch{}
 
 /* Saisie d'adresse assistée (Base Adresse Nationale, IGN Géoplateforme) sur tous les champs « adresse » */
 const ADR_API='https://data.geopf.fr/geocodage/search';
