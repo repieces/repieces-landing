@@ -31,7 +31,10 @@ async function bx(method, path, body) {
   const r = await fetch(BASE + path, { method, headers: { Authorization: 'Bearer ' + await bearer(), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (_) { j = { raw: t.slice(0, 300) }; }
   if (!r.ok) {
-    const msg = (j.errors && j.errors.map((e) => e.message || e.code).join(' ; ')) || j.message || j.error || j.raw || r.status;
+    const det = (e) => { if (!e || typeof e !== 'object') return String(e); const f = e.field || e.path || e.propertyPath || e.property || e.target || ''; const d = e.message || e.detail || e.description || ''; const sub = e.violations || e.details || e.errors || e.fieldErrors || e.context; return [e.code, f, d, sub ? JSON.stringify(sub).slice(0, 400) : ''].filter(Boolean).join(' · '); };
+    const list = Array.isArray(j.errors) ? j.errors : Array.isArray(j) ? j : null;
+    const msg = (list && list.map(det).join(' ; ')) || [j.message, j.detail, j.violations && JSON.stringify(j.violations).slice(0, 400)].filter(Boolean).join(' · ') || j.error || j.raw || r.status;
+    console.error('boxtal', method, path, r.status, t.slice(0, 1500));
     throw C.httpErr(r.status === 401 || r.status === 403 ? 502 : 400, 'Boxtal : ' + msg);
   }
   return j;
@@ -68,6 +71,13 @@ async function relais(req) {
   return { relais: out };
 }
 
+function relayDest(o, buyer) {
+  const rl = o.relais || {}; const adr = String(rl.adr || '');
+  const m = adr.match(/(\d{5})\s+([^,]+)\s*$/);
+  const rue = adr.split(',')[0].trim() || 'Point relais';
+  return { type: 'RESIDENTIAL', contact: { ...splitName(o.acheteurNom || (buyer && buyer.nom)), email: (buyer && buyer.email) || 'contact@repieces.fr', phone: phone(buyer && buyer.tel) },
+    location: { ...parseAdr(rue), postalCode: rl.cp || (m && m[1]) || '', city: rl.ville || (m && m[2].trim()) || '', countryIsoCode: 'FR' } };
+}
 function splitName(n) { const p = String(n || '').trim().split(/\s+/); return { firstName: p[0] || 'Client', lastName: p.slice(1).join(' ') || p[0] || 'Repieces' }; }
 function phone(t) { const d = String(t || '').replace(/[^\d+]/g, ''); return d.startsWith('0') ? '+33' + d.slice(1) : (d || '+33100000000'); }
 function parseAdr(s) { const m = String(s || '').trim().match(/^(\d+\s*(?:bis|ter)?)\s+(.*)$/i); return m ? { number: m[1], street: m[2] } : { number: '', street: String(s || '').trim() }; }
@@ -89,7 +99,8 @@ async function label(req, sb) {
   const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable');
   if (o.sellerId !== user.id && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
-  return createShipment(sb, o);
+  try { const out = await createShipment(sb, o); if (o.boxtalError) await C.patchDoc(sb, 'commandes', o.id, { boxtalError: null }); return out; }
+  catch (e) { try { await C.patchDoc(sb, 'commandes', o.id, { boxtalError: String(e && e.message || e).slice(0, 600) }); } catch (_) {} throw e; }
 }
 
 // Crée l'envoi Boxtal d'une commande payée (appelé par le vendeur, l'admin, ou automatiquement au paiement).
@@ -104,7 +115,7 @@ async function createShipment(sb, o) {
   const dims = PARCEL[o.taille] || PARCEL.M;
   const dest = o.mode === 'dom'
     ? { type: 'RESIDENTIAL', contact: { ...splitName(o.adresse.nom), email: (buyer && buyer.email) || 'contact@repieces.fr', phone: phone(o.adresse.tel || (buyer && buyer.tel)) }, location: { ...parseAdr(o.adresse.rue), postalCode: o.adresse.cp, city: o.adresse.ville, countryIsoCode: 'FR' } }
-    : { type: 'RESIDENTIAL', contact: { ...splitName(o.acheteurNom || (buyer && buyer.nom)), email: (buyer && buyer.email) || 'contact@repieces.fr', phone: phone(buyer && buyer.tel) }, location: { street: String(o.relais && o.relais.adr || 'Point relais').split(',')[0], postalCode: (o.relais && o.relais.cp) || o.cp || '', city: (o.relais && o.relais.ville) || '', countryIsoCode: 'FR' } };
+    : relayDest(o, buyer);
   const body = {
     shippingOfferCode: OFFERS[o.mode], labelType: 'PDF_10x15', insured: false,
     shipment: {
