@@ -86,6 +86,11 @@ async function onPaid(sb, stripe, s) {
   if (o.promoId) { try { const p = await C.getDoc(sb, 'promos', o.promoId); if (p) await C.patchDoc(sb, 'promos', p.id, { used: (p.used || 0) + 1 }); } catch (_) {} }
   if (o.mode === 'dom' && o.adresse) { try { await C.patchDoc(sb, 'comptes', o.buyerId, { adresse: o.adresse }); } catch (_) {} }
 
+  // Étiquette Boxtal créée automatiquement : le vendeur la trouve prête dans sa commande et par e-mail.
+  if (o.mode !== 'retrait' && process.env.BOXTAL_LABELS === 'on') {
+    try { await require('../boxtal').createShipment(sb, { ...o, ...upd, status: 'payee' }); }
+    catch (e) { console.error('boxtal auto', e && e.message); try { await C.patchDoc(sb, 'commandes', id, { boxtalError: String(e && e.message || e).slice(0, 200) }); } catch (_) {} }
+  }
   const buyer = await C.getDoc(sb, 'comptes', o.buyerId); const seller = await C.getDoc(sb, 'comptes', o.sellerId);
   await notifySeller(seller, upd).catch((e) => console.error('webhook vendeur', e && e.message));
   const buyerEmail = (s.customer_details && s.customer_details.email) || (buyer && buyer.email);
