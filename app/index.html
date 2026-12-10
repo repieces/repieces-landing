@@ -485,6 +485,23 @@ button.adm-mi:hover{border-color:#d8d2ee}
  .adm-grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 }
 .mya{padding:12px;display:grid;gap:10px}.mya-top{display:flex;gap:12px;align-items:flex-start}.mya .ph{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.mya .ph img{width:100%;height:100%;object-fit:contain}.mya .ph svg{max-width:70%}.mya-t{display:block;text-align:left;font-weight:700;line-height:1.3;font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mya-p{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px}.mya-p b{font-size:17px}.mya-p .pill{padding:2px 8px;font-size:12px}.mya-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px}.mya-b .btn{padding:8px 4px;font-size:12.5px;justify-content:center;white-space:nowrap;min-width:0}.icon-btn.sm{width:36px;height:36px}
+.jr{padding:16px;display:grid;gap:14px;background:linear-gradient(150deg,#1B1438 0%,#2D1B69 60%,#4C1DB0 100%);color:#fff;border:0}
+.jr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.jr-h h2{font-size:22px;color:#fff;margin:2px 0}.jr-h p{font-size:14px;color:#D9D3F5;margin:0}
+.jr-d{font-size:12px;text-transform:capitalize;color:#A99EE0;font-weight:600;letter-spacing:.02em}
+.jr-cta{background:#4ADE80;color:#0B2A17;border:0;font-weight:800;flex:none}
+.jr-list{display:grid;gap:6px}
+.jr-t{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;text-align:left;width:100%;border:1px solid rgba(255,255,255,.08)}
+.jr-t b{display:block;font-size:14px}.jr-t span.grow>span{display:block;font-size:12px;color:#BEB6E8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jr-t .grow{min-width:0}
+.jr-t .chev{opacity:.6;width:16px;height:16px}
+.jr-i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)}.jr-i svg{width:18px;height:18px}
+.jr-t.hot .jr-i{background:#F97316;color:#fff}.jr-t.ok .jr-i{background:#22C55E;color:#fff}
+.jr-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jr-s>div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px;display:grid;gap:2px}.jr-s b{font-size:16px}.jr-s span{font-size:11.5px;color:#BEB6E8}
+.jr-g{display:grid;gap:6px;font-size:13px;color:#D9D3F5}.jr-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.jr-bar i{display:block;height:100%;background:linear-gradient(90deg,#4ADE80,#A3E635);border-radius:99px}
+.jr-ok{color:#4ADE80;font-weight:700;display:flex;align-items:center;gap:6px}.jr-ok svg{width:16px;height:16px}
+.acc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acc-btns .wide{grid-column:1/-1}
+.sellcta{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:linear-gradient(135deg,#ECFDF3,#F5F3FF)}.sellcta .pi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--ok);color:#fff;flex:none}.sellcta b{display:block}.sellcta span.grow>span{font-size:13px;color:var(--muted)}
+@media (max-width:700px){.fab span{display:none}.fab{padding:13px}}
+.fab{border:2px solid #fff}.brandhero.compact .hero-h1{font-size:20px}.brandhero.compact .lead{display:none}
 </style>
 </head>
 <body>
@@ -997,7 +1014,8 @@ function viewAcheter(){
   if(!S.veh){
     const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
     const nbVend=new Set(act.map(a=>a.sellerId)).size; const nbVeh=Object.keys(VEHICLES).length;
-    out+=`<section class="card hero brandhero stack">
+    const jr=typeof journeeHtml==='function'?journeeHtml():'';
+    out+=jr+`<section class="card hero brandhero stack${jr?' compact':''}">
       <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">${esc(typeof heroLead==='function'?heroLead():'Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.')}</p></div>
       <form class="stack" data-form="plate" style="gap:10px">
         <label class="small muted" for="plateIn" style="font-weight:600">Votre plaque : on trouve les pièces compatibles</label>
@@ -1007,9 +1025,9 @@ function viewAcheter(){
       </form>
     </section>
     <div class="paths">
-      <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Jamais montée ou d’occasion, référence exacte, paiement protégé jusqu’à la réception.</span></span></a>
-      <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit. Vos pièces dorment ? Faites-les repartir.</span></span></a>
-      <a class="path pro" href="#import"><span class="pi">${ico('store')}</span><span><b>Déstocker en pro</b><span class="d">Votre stock dormant. Leur prochaine vente. Import Excel en 2 minutes.</span></span></a>
+      <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Référence exacte, payé seulement à la réception.</span></span></a>
+      <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit.</span></span></a>
+      <a class="path pro" href="#import"><span class="pi">${ico('store')}</span><span><b>Déstocker en pro</b><span class="d">Votre stock dormant en ligne en 2 min.</span></span></a>
     </div>
     <div class="trust">${[['car','Compatibilité vérifiée par plaque'],['shield','Paiement bloqué jusqu’à réception'],['truck','Étiquette d’envoi générée'],['check','Vendeurs à identité vérifiée']].map(([i,t])=>`<span class="tchip">${ico(i)}${t}</span>`).join('')}</div>
     ${boosted.length?`<div class="section-h"><h2>★ Sélection du moment</h2><span class="xs muted">${boosted.length}</span></div><div class="hscroll">${boosted.map(a=>`<div class="hcard">${cardItem(a)}</div>`).join('')}</div>`:''}
@@ -1408,7 +1426,7 @@ function dossierHtml(c){ const d=c.dossier; if(!d) return ''; const L={ok:'Compa
 function newSell(){ const c=myCompte()||{}; const pro=c.type&&c.type!=='particulier'; return {photos:[],ref:'',noRef:false,lk:null,checked:false,titre:'',marque:'',cat:'',etat:'neuf-emballe',qte:1,prix:'',prixRef:'',motif:'',ia:null,iaBusy:false,ean:'',eurocode:'',taille:'M',ville:c.ville||'',cp:c.cp||'',retrait:!!pro,desc:'',busy:false}; }
 function viewVendre(){
   if(!isLogged()) return `<div class="stack"><div><h1>Vendre une pièce</h1><p>${slog('perd','quiet')}</p><p class="muted small">Vous fixez le prix. Commission uniquement quand la pièce est vendue (${commTxt('particulier')} particuliers, ${commTxt('magasin')} pros) : elle finance la vérification de compatibilité, le paiement protégé et l’étiquette.</p></div>${loginCard('Créez votre compte pour publier une annonce : 1 minute, gratuit.')}
-    <section class="card pad stack" style="gap:10px"><h3>Comment ça marche</h3><div class="kv"><div><span>1 · Photo + référence</span><span>on reconnaît la pièce et les véhicules compatibles</span></div><div><span>2 · Prix</span><span>vous fixez, commission seulement à la vente</span></div><div><span>3 · Vente</span><span>étiquette générée, vous déposez le colis</span></div><div><span>4 · Réception</span><span>virement sous 48 h</span></div></div></section></div>`;
+    <section class="card pad stack" style="gap:10px"><h3>Comment ça marche</h3><div class="steps3"><div><span class="n">1</span><b>Photo + référence</b><span>On reconnaît la pièce et les véhicules compatibles.</span></div><div><span class="n">2</span><b>Votre prix</b><span>Vous le fixez, commission seulement à la vente.</span></div><div><span class="n">3</span><b>Vendue</b><span>Étiquette générée, vous déposez le colis.</span></div><div><span class="n">4</span><b>Payé</b><span>Virement sous 48 h après réception.</span></div></div></section></div>`;
   const c=myCompte();
   if(c.statut==='bloque') return `<div class="stack"><h1>Vendre une pièce</h1><div class="note bad">${ico('info')}<div>Votre compte vendeur est suspendu. Contactez Repieces pour le réactiver.</div></div></div>`;
   if(!S.sell) S.sell=newSell();
@@ -1550,15 +1568,17 @@ function viewCompte(){
   const c=myCompte();
   const mine=S.annonces.filter(a=>a.sellerId===S.me); const ventes=S.commandes.filter(x=>x.sellerId===S.me); const achats=S.commandes.filter(x=>x.buyerId===S.me);
   const encaisse=ventes.filter(x=>x.status==='terminee').reduce((s,x)=>s+x.prix,0); const enAttente=ventes.filter(x=>['payee','expediee','litige'].includes(x.status)).reduce((s,x)=>s+x.prix,0);
+  const vendeur=c.type!=='particulier'||mine.length||ventes.length;
   return `<div class="stack">
     <section class="card pad stack" style="gap:12px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(c.nom))}</div><div class="grow"><h1 style="font-size:21px">${esc(c.nom)}</h1><div class="small muted">${TYPES[c.type]}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')}</div></div>${isAdmin()?`<a class="pill" href="#admin" style="text-decoration:none">${ico('shield')} Admin</a>`:''}</div>
       <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span></div>
-      <div class="row"><button class="btn ghost grow" data-act="edit-profile">Mon profil</button><button class="btn ghost grow" data-act="fisc-open">Infos fiscales</button>${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost grow" disabled>Vérification en cours…</button>`:`<button class="btn primary grow" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}</div></section>${fiscBanner()}
-    <section class="card pad row between" style="gap:10px"><div><b>${ico('trend')} Baisse automatique par défaut</b><div class="small muted">${(()=>{const d=baisseDefOf(c); return d.on?`Proposée : −${d.pct} % tous les ${d.jours} j, plancher ${d.plancherPct} % du prix`:'Non proposée par défaut';})()}</div></div><button class="btn ghost sm" data-act="compte-baisse">Régler</button></section>
+      <div class="acc-btns">${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost wide" disabled>Vérification en cours…</button>`:`<button class="btn primary wide" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}<button class="btn ghost" data-act="edit-profile">Mon profil</button><button class="btn ghost" data-act="fisc-open">Infos fiscales</button></div></section>${fiscBanner()}
+    ${vendeur?'':`<a class="card pad sellcta" href="#vendre"><span class="pi">${ico('plus')}</span><span class="grow"><b>Une pièce qui dort dans le garage ?</b><span>Une photo de la boîte suffit. Vous fixez le prix, payé à la vente.</span></span>${ico('chev','chev')}</a>`}
+    ${vendeur?`<section class="card pad row between" style="gap:10px"><div><b>${ico('trend')} Baisse automatique par défaut</b><div class="small muted">${(()=>{const d=baisseDefOf(c); return d.on?`Proposée : −${d.pct} % tous les ${d.jours} j, plancher ${d.plancherPct} % du prix`:'Non proposée par défaut';})()}</div></div><button class="btn ghost sm" data-act="compte-baisse">Régler</button></section>`:''}
     ${S.mode==='db'?`<section class="card pad stack" style="gap:8px"><div class="row between"><b>${ico('shield')} Mes virements (Stripe)</b>${c.stripePayoutsOk?`<span class="pill ok">Activés</span>`:c.stripeAccountId?`<span class="pill warn">À terminer</span>`:`<span class="pill grey">Non activés</span>`}</div>
       <p class="small muted">${c.stripePayoutsOk?'Vos ventes vous sont versées automatiquement sur votre compte bancaire, commission déduite, une fois la pièce reçue.':'Pour recevoir l’argent de vos ventes, créez votre compte de versement Stripe (2 min : identité, IBAN). Vos fonds restent en sécurité chez Repieces en attendant.'}</p>
       <div class="row">${c.stripePayoutsOk?`<button class="btn ghost grow" data-act="stripe-dash">Voir mes virements</button><button class="btn ghost" data-act="stripe-status">Actualiser</button>`:`<button class="btn primary grow" data-act="stripe-onboard">${c.stripeAccountId?'Terminer mon inscription Stripe':'Activer mes virements'}</button>${c.stripeAccountId?`<button class="btn ghost" data-act="stripe-status">Actualiser</button>`:''}`}</div></section>`:''}
-    <div class="kpis"><div class="kpi"><span class="v num">${mine.filter(a=>a.status==='active').length}</span><span class="l">annonces en ligne</span></div><div class="kpi"><span class="v num">${ventes.length}</span><span class="l">ventes</span></div><div class="kpi"><span class="v num">${eur(encaisse)}</span><span class="l">encaissé</span></div><div class="kpi"><span class="v num">${eur(enAttente)}</span><span class="l">en attente de libération</span></div></div>
+    ${vendeur?`<div class="kpis"><div class="kpi"><span class="v num">${mine.filter(a=>a.status==='active').length}</span><span class="l">annonces en ligne</span></div><div class="kpi"><span class="v num">${ventes.length}</span><span class="l">ventes</span></div><div class="kpi"><span class="v num">${eur(encaisse)}</span><span class="l">encaissé</span></div><div class="kpi"><span class="v num">${eur(enAttente)}</span><span class="l">en attente de libération</span></div></div>`:''}
     ${!kycOk(c)&&enAttente>0?`<div class="note warn">${ico('shield')}<div>${eur(enAttente)} seront versés après vérification de votre identité.</div></div>`:''}
     ${(()=>{ const n=notifs(); const tone={chat:'blue',truck:'warn',box:'warn',star:'amber',bell:''}; return `<div class="section-h"><h2>Activité</h2>${n.length?`<span class="pill bad">${n.length} à voir</span>`:`<span class="xs muted">à jour</span>`}</div><section class="card">${n.length?n.map(x=>`<button class="notif" data-act="notif" data-n="${esc(JSON.stringify({act:x.act,data:x.data}))}"><span class="ic ${tone[x.icon]||''}">${ico(x.icon)}</span><span class="grow"><b>${esc(x.title)}</b><span class="sub ellip">${esc(x.sub)}</span></span><span class="dot"></span>${ico('chev','chev')}</button>`).join(''):`<div class="empty-sm">${ico('check')}<span>Rien de nouveau. Les messages, ventes, colis et pièces disponibles apparaîtront ici.</span></div>`}</section>`; })()}
     <section class="card pad stack" style="gap:6px"><h3>Comment Repieces se rémunère</h3><div class="kv"><div><span>Vendeur particulier</span><b>${commTxt('particulier')}</b></div><div><span>Vendeur pro (garage, magasin)</span><b>${commTxt('magasin')}</b></div><div><span>Acheteur</span><b>protection ${Math.round(cfg().feeRate*100)} % + ${eur(cfg().feeFix)} et livraison</b></div><div><span>Option</span><b>Boost ${eur(cfg().boostPrix)} / ${cfg().boostJours} j</b></div></div></section>
@@ -1923,13 +1943,13 @@ const AD_FEED = [
   {ref:'NGK LKR7B-9',designation:'Bougies NGK LKR7B-9 (x3)',qte:8,prixPublic:27.00,dernierMvt:'2026-09-20'},
   {ref:'XYZ-TURBO-99',designation:'Durite de turbo universelle',qte:2,prixPublic:45.00,dernierMvt:'2026-02-01'}
 ];
-function proTabs(){ const n=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length; return [['sourcing','Sourcing'],['demandes','Demandes'+(n?' ('+n+')':'')],['stock','Stock'],['stats','Stats & boutique'],['integrations','Intégrations'],['ventes','Ventes']]; }
+function proTabs(){ const n=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length; return [['sourcing','Sourcing'],['demandes','Demandes'+(n?' ('+n+')':'')],['stock','Stock'],['stats','Stats'],['integrations','Intégrations'],['ventes','Ventes']]; }
 function viewPro(){
   if(!isLogged()) return `<div class="stack"><h1>Espace Métier</h1>${loginCard('Connectez-vous avec un compte garage ou magasin.')}</div>`;
   const c=myCompte(); if(c.type==='particulier') return `<div class="stack"><h1>Espace Métier</h1><div class="note">${ico('store')}<div>Réservé aux garages et magasins. Passez votre compte en professionnel depuis <a href="#compte">Mon compte</a>.</div></div></div>`;
   const ad=(c.integrations&&c.integrations.autodecision)||null;
   const ventes=S.commandes.filter(x=>x.sellerId===S.me), achats=S.commandes.filter(x=>x.buyerId===S.me);
-  return `<div class="stack"><div class="row between"><div><h1>Espace Métier</h1><p class="small muted">${esc(c.nom)} · ${TYPES[c.type]}${ad&&ad.auto?' · <span style="color:var(--ok)">Autodecision connecté</span>':''}</p><p class="small">${slog('repare','quiet')}</p></div><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre</a></div>
+  return `<div class="stack"><div class="row between"><div><h1>Espace Métier</h1><p class="small muted">${esc(c.nom)} · ${TYPES[c.type]}${ad&&ad.auto?' · <span style="color:var(--ok)">Autodecision connecté</span>':''}</p></div><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre</a></div>
     <div class="kpis"><div class="kpi"><span class="v num">${S.annonces.filter(a=>a.sellerId===S.me&&a.status==='active').length}</span><span class="l">références en ligne</span></div><div class="kpi"><span class="v num">${eur(ventes.filter(x=>x.status==='terminee').reduce((s,x)=>s+(x.net!=null?x.net:x.prix),0))}</span><span class="l">encaissé net</span></div><div class="kpi"><span class="v num">${achats.length}</span><span class="l">achats sourcing</span></div><div class="kpi"><span class="v num">${eur(achats.reduce((s,x)=>s+((x.prixRef||0)>x.prix?(x.prixRef-x.prix):0),0))}</span><span class="l">économisé vs prix magasin</span></div></div>
     <div class="seg scroll">${proTabs().map(([k,l])=>`<button class="${S.proTab===k?'on':''}" data-act="pro-tab" data-tab="${k}">${l}</button>`).join('')}</div>
     ${({sourcing:proSourcing,demandes:()=>`<div class="note">${ico('bell')}<div><b>Les acheteurs cherchent ces pièces.</b> Répondez par message ou publiez-la : la vente est quasi faite.</div></div>`+demandesHtml(true),stock:proStock,stats:proStats,integrations:proIntegrations,ventes:proVentes})[S.proTab]()}</div>`;
@@ -3665,7 +3685,7 @@ function admCroissance(){
 
 /* ---------- 9. contenus et identité ---------- */
 const CONT_KEYS=[['main','Accroche principale'],['perd','Titre de l’accueil'],['chance','Sous-slogan'],['repare','Slogan acheteurs'],['repart','Slogan étiquettes / partage'],['revanche','Slogan vendeurs']];
-var HERO_LEAD_DEF='Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.';
+var HERO_LEAD_DEF='Pièces jamais montées, d’occasion ou reconditionnées, vendues par des garages, magasins et particuliers. Compatibilité vérifiée, paiement protégé.';
 function contenus(){ return cfg().contenus||{}; }
 function sloganOf(k){ const c=contenus(); return (c.slogans&&c.slogans[k])||SLOGANS_DEF[k]||''; }
 function admContenus(){
@@ -3844,7 +3864,7 @@ document.addEventListener('keydown',e=>{ if(S.route!=='admin') return; if((e.ctr
 /* textes du site pilotés depuis l'administration (avec repli sur les textes d'origine) */
 var SLOGANS_DEF={...SLOGANS};
 function applyContenus(){ if(!SLOGANS_DEF) return; const s=(contenus().slogans)||{}; for(const k of Object.keys(SLOGANS_DEF)) SLOGANS[k]=(s[k]&&String(s[k]).trim())||SLOGANS_DEF[k]; }
-function heroLead(){ if(!HERO_LEAD_DEF) return 'Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.'; return (contenus().heroLead&&String(contenus().heroLead).trim())||HERO_LEAD_DEF; }
+function heroLead(){ if(!HERO_LEAD_DEF) return 'Pièces jamais montées, d’occasion ou reconditionnées, vendues par des garages, magasins et particuliers. Compatibilité vérifiée, paiement protégé.'; return (contenus().heroLead&&String(contenus().heroLead).trim())||HERO_LEAD_DEF; }
 
 /* Œil afficher / masquer sur tous les champs mot de passe */
 function pwdEyes(root){ (root||document).querySelectorAll('input[type="password"]:not([data-eye]),input[data-eye="txt"]:not([data-eyed])').forEach(inp=>{ if(inp.dataset.eyed) return; inp.dataset.eye=inp.dataset.eye||'pwd'; inp.dataset.eyed='1';
@@ -3904,6 +3924,52 @@ function admPilotage(){ const now=Date.now(), J30=30*864e5; const C=S.commandes.
     <section class="card pad stack"><h3>Ce que rapporte une commande</h3><div class="kpis">${kpi(eur(tot('brut')),'revenus bruts','commission + protection + marge étiquette')}${kpi('−'+eur(tot('stripe')),'frais de paiement (estimés)','1,5 % + 0,25 € par paiement')}${kpi('−'+eur(tot('promo')),'codes promo')}${kpi(eur(tot('net')),'marge nette',payees.length?'soit '+eur(r2(tot('net')/payees.length))+' par commande':'')}</div><p class="help">Non inclus : aides à la livraison, avantages ambassadeurs et coût de traitement (support, litiges), à ajouter dès qu’ils existent. Les frais Stripe sont estimés : remplacez-les par les frais réels du relevé Stripe.</p></section>
     <section class="card pad stack"><h3>Stock à aller chercher</h3><p class="small muted" style="margin:0">Demandes ouvertes des 30 derniers jours, un acheteur compté une seule fois par pièce, sans annonce correspondante en ligne.</p>${G.length?`<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Pièce recherchée</th><th class="num">Acheteurs</th><th>Véhicules</th><th>Départements</th><th>Dernière</th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(g.label)}</td><td class="num">${g.n}</td><td class="small">${esc([...g.veh].slice(0,2).join(', ')||'—')}</td><td class="small">${esc([...g.cps].filter(Boolean).join(', ')||'—')}</td><td class="small">${new Date(g.dernier).toLocaleDateString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small">Aucune demande ouverte sans offre pour l’instant.</p>`}</section>
     <section class="card pad stack"><h3>Pas encore mesuré</h3><p class="small" style="margin:0">Recherches sans résultat, abandons de publication et consultations : il faut d’abord enregistrer ces événements (table dédiée). Rien n’est affiché tant que la donnée n’existe pas.</p></section></div>`; }
+/* ---------- MA JOURNÉE : le tableau du matin ---------- */
+function journeeHtml(){
+  if(!isLogged()) return '';
+  const c=myCompte(); if(!c) return '';
+  const pro=c.type!=='particulier';
+  const mine=S.annonces.filter(a=>a.sellerId===S.me), act=mine.filter(a=>a.status==='active');
+  const ventes=S.commandes.filter(x=>x.sellerId===S.me), achats=S.commandes.filter(x=>x.buyerId===S.me);
+  if(!pro&&!mine.length&&!ventes.length&&!achats.length) return '';
+  const h=new Date().getHours(), salut=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  const jour=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const nom=(c.prenom||c.nom||'').trim();
+  const msgs=notifs().filter(n=>n.icon==='chat');
+  const nMsg=msgs.reduce((s,n)=>s+(parseInt(n.title)||1),0);
+  const aExp=ventes.filter(x=>x.status==='payee').length;
+  const aRec=achats.filter(x=>x.status==='expediee').length;
+  const dm=act.reduce((s,a)=>s+(typeof dmMatchOf==='function'?dmMatchOf(a):0),0);
+  const conf=act.filter(a=>(typeof toConfirm==='function'&&toConfirm(a))||(typeof isExpired==='function'&&isExpired(a))).length;
+  const fiche=act.filter(a=>typeof annDiag==='function'&&annDiag(a).some(d=>d.k==='fiche')).length;
+  const brou=mine.filter(a=>a.status==='brouillon').length;
+  const dem=pro?S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length:0;
+  const T=[];
+  if(aExp) T.push({i:'truck',t:`${aExp} commande${aExp>1?'s':''} à expédier`,s:'Étiquette prête, dépôt sous 48 h',href:'#commandes',tone:'hot'});
+  if(nMsg) T.push({i:'chat',t:`${nMsg} message${nMsg>1?'s':''} non lu${nMsg>1?'s':''}`,s:msgs[0].sub||'Répondez vite : une réponse rapide fait vendre',n:msgs[0],tone:'hot'});
+  if(aRec) T.push({i:'box',t:`${aRec} colis à confirmer`,s:'Confirmez la réception pour clôturer',href:'#commandes'});
+  if(dm) T.push({i:'bell',t:`${dm} acheteur${dm>1?'s':''} cherche${dm>1?'nt':''} vos pièces`,s:'Prévenez-les depuis Mes annonces',href:'#annonces',tone:'ok'});
+  if(dem) T.push({i:'search',t:`${dem} demande${dem>1?'s':''} d’acheteurs ouvertes`,s:'Une pièce en stock ? La vente est presque faite',href:'#pro',tab:'demandes',tone:'ok'});
+  if(conf) T.push({i:'check',t:`${conf} annonce${conf>1?'s':''} à confirmer`,s:'Toujours disponible ? Un clic pour rester en tête',href:'#annonces'});
+  if(brou) T.push({i:'tag',t:`${brou} brouillon${brou>1?'s':''} à terminer`,s:'Il manque peu de chose pour les publier',href:'#annonces'});
+  if(fiche) T.push({i:'tag',t:`${fiche} fiche${fiche>1?'s':''} à compléter`,s:'Photo, référence ou véhicules : plus de clics',href:'#annonces'});
+  const enVente=act.reduce((s,a)=>s+(+a.prix||0)*(+a.qte||1),0);
+  const vues=act.reduce((s,a)=>s+(+a.vues||0),0);
+  const d0=new Date(); d0.setDate(1); d0.setHours(0,0,0,0);
+  const mois=ventes.filter(x=>x.status==='terminee'&&(x.createdAt||0)>=d0.getTime()).reduce((s,x)=>s+(x.net!=null?x.net:x.prix),0);
+  const t0=new Date(); t0.setHours(0,0,0,0);
+  const auj=mine.filter(a=>(a.createdAt||0)>=t0.getTime()).length, but=pro?5:1, pct=Math.min(100,Math.round(auj/but*100));
+  const head=T.length?`${T.length} chose${T.length>1?'s':''} à faire ce matin`:(act.length?'Tout est à jour. Belle journée pour vendre.':'Prêt à remettre vos pièces en circulation ?');
+  const row=x=>x.n?`<button class="jr-t ${x.tone||''}" data-act="notif" data-n="${esc(JSON.stringify({act:x.n.act,data:x.n.data}))}">`:x.tab?`<button class="jr-t ${x.tone||''}" data-act="jr-go" data-r="pro" data-tab="${x.tab}">`:`<a class="jr-t ${x.tone||''}" href="${x.href}">`;
+  const end=x=>x.n||x.tab?'</button>':'</a>';
+  return `<section class="card jr">
+    <div class="jr-h"><div><span class="jr-d">${esc(jour)}</span><h2>${salut}${nom?' '+esc(nom):''}</h2><p>${head}</p></div><a class="btn jr-cta sm" href="#vendre">${ico('plus')} Publier</a></div>
+    ${T.length?`<div class="jr-list">${T.slice(0,5).map(x=>`${row(x)}<span class="jr-i">${ico(x.i)}</span><span class="grow"><b>${x.t}</b><span>${esc(x.s)}</span></span>${ico('chev','chev')}${end(x)}`).join('')}</div>`:''}
+    ${(act.length||ventes.length)?`<div class="jr-s"><div><b class="num">${eur(enVente)}</b><span>en vente</span></div><div><b class="num">${vues}</b><span>vues</span></div><div><b class="num">${eur(mois)}</b><span>encaissé ce mois</span></div></div>`:''}
+    <div class="jr-g"><div class="row between"><span>Objectif du jour : ${but} pièce${but>1?'s':''} publiée${but>1?'s':''}</span><b class="num">${auj}/${but}</b></div><div class="jr-bar"><i style="width:${pct}%"></i></div>${auj>=but?`<span class="jr-ok">${ico('check')} Objectif atteint, bravo !</span>`:''}</div>
+  </section>`;
+}
+try{ ACT['jr-go']=el=>{ S.proTab=el.dataset.tab||S.proTab; location.hash=el.dataset.r; render(); }; }catch{}
 </script>
 </body>
 </html>
