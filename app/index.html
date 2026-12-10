@@ -504,6 +504,112 @@ button.adm-mi:hover{border-color:#d8d2ee}
 .fab{border:2px solid #fff}.brandhero.compact .hero-h1{font-size:20px}.brandhero.compact .lead{display:none}
 .jr-tools{display:grid;gap:6px}.jr-tool{display:grid;justify-items:center;gap:5px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:11.5px;font-weight:600;text-align:center;line-height:1.2}.jr-tool svg{width:20px;height:20px;color:#C4B5FD}
 .jr-amb{display:inline-flex;align-items:center;gap:5px;margin:2px 0 6px;padding:3px 9px;border-radius:99px;background:rgba(74,222,128,.15);color:#86EFAC;font-size:11.5px;font-weight:700}.jr-amb svg{width:13px;height:13px}
+
+/* ===== Design v2 : identité Repieces ===== */
+:root{--violet:#5B21B6;--violet-2:#7C3AED;--lime:#4ADE80;--ink:#141226;--muted:#6B6880;--line:#ECEAF3;--bg:#F6F5FB;--r:18px;
+--sh:0 1px 2px rgba(20,18,38,.04),0 8px 24px -12px rgba(36,20,90,.14);--sh-lg:0 2px 4px rgba(20,18,38,.05),0 24px 48px -20px rgba(36,20,90,.28)}
+body{background:radial-gradient(1200px 520px at 50% -180px,#EDE7FF 0%,rgba(246,245,251,0) 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3,.hero-h1{font-family:var(--display)}
+h2{font-size:20px;letter-spacing:-.02em}
+.card{border-color:var(--line);box-shadow:var(--sh)}
+.top{background:rgba(255,255,255,.78);border-bottom-color:rgba(236,234,243,.8)}
+.brand .mark{width:34px;height:34px;filter:drop-shadow(0 6px 10px rgba(91,33,182,.28))}
+.brand .word{font-size:21px}
+/* boutons */
+.btn{border-radius:14px;transition:transform .12s ease,box-shadow .2s,background .2s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#6D28D9 0%,#5B21B6 55%,#4C1D95 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 22px -10px rgba(91,33,182,.65)}
+.btn.ghost{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(20,18,38,.04)}
+.btn.ghost:hover{border-color:#D9D3F0;background:#FBFAFF}
+.input{border-radius:14px;border-color:var(--line);transition:border-color .15s,box-shadow .15s}
+.input:focus{outline:0;border-color:#A78BFA;box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+.pill{font-weight:700}
+.chip{border-color:var(--line);background:#fff}
+/* hero */
+.hero.brandhero{position:relative;overflow:hidden;border:0;background:
+ radial-gradient(520px 260px at 105% -10%,rgba(74,222,128,.28),transparent 60%),
+ radial-gradient(480px 320px at -10% 120%,rgba(59,130,246,.35),transparent 60%),
+ linear-gradient(140deg,#2E1065 0%,#5B21B6 45%,#6D28D9 100%);box-shadow:0 30px 60px -30px rgba(76,29,149,.7)}
+.brandhero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+.brandhero>*{position:relative}
+.hero{padding:22px 18px 18px}
+.hero-h1{font-size:clamp(28px,8.4vw,44px);line-height:1.02;letter-spacing:-.035em;font-weight:800}
+.brandhero .plate{border:0;border-radius:12px;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 14px 30px -12px rgba(0,0,0,.45)}
+.brandhero .btn.blue{background:linear-gradient(180deg,#5EEA8F,#34D399);color:#052E16;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 14px 28px -12px rgba(52,211,153,.8);font-size:16px;padding:14px 18px}
+.brandhero .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+/* parcours */
+.path{border-radius:18px;padding:16px;box-shadow:var(--sh);transition:transform .15s,box-shadow .2s}
+.path .pi{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#F1ECFB,#E4DAFB)}
+.path.sell .pi{background:linear-gradient(135deg,#E6FAEE,#C9F2DA)}
+.path.pro{background:linear-gradient(140deg,#141226,#272043);border:0}
+.path.pro .pi{background:linear-gradient(135deg,#3B82F6,#1D4ED8);box-shadow:0 8px 16px -8px rgba(59,130,246,.8)}
+.path b{font-family:var(--display);font-size:15.5px}
+/* confiance */
+.trust .chip,.trust>*{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,18,38,.03)}
+.trust svg{color:var(--ok)}
+/* catégories */
+.catgrid{gap:12px}
+.cat-tile{border-radius:18px;padding:16px 8px 14px;gap:6px;box-shadow:var(--sh);transition:transform .15s,box-shadow .2s,border-color .2s}
+.cat-tile svg.art{width:46px;height:46px;padding:9px;border-radius:14px;background:linear-gradient(135deg,#F5F1FF,#EAE2FF);box-sizing:content-box}
+.cat-tile b{font-size:13px}
+/* cartes produit */
+.lc{border-radius:18px;box-shadow:var(--sh);transition:transform .15s,box-shadow .2s}
+.lc .ph{background:linear-gradient(180deg,#FFFFFF,#F4F2FA)}
+.lc .ph img{padding:10px}
+.lc .body{padding:12px 13px 14px;gap:5px}
+.lc .t{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:-.01em}
+.lc .p{font-size:19px;letter-spacing:-.02em;color:var(--ink)}
+.lc .fav{backdrop-filter:blur(6px);background:rgba(255,255,255,.85)}
+/* sections */
+.section-h h2{display:flex;align-items:center;gap:10px}
+.section-h h2:before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--violet-2),var(--lime))}
+.band{border-radius:18px}
+.kpi{border-radius:16px;box-shadow:var(--sh);border-color:var(--line)}
+.kpi .v{font-size:24px}
+/* barre du bas flottante (mobile) */
+@media(max-width:999px){
+.tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(236,234,243,.9);border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 18px 40px -18px rgba(36,20,90,.45);padding:4px}
+.tab{border-radius:16px;padding:8px 4px 7px}
+.tab.on{background:#F1ECFB}
+.tab.on svg{transform:translateY(-1px)}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.fab{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(hover:hover){.path:hover,.cat-tile:hover,.lc:hover{transform:translateY(-3px);box-shadow:var(--sh-lg)}.cat-tile:hover{border-color:#D9CCFB}}
+
+/* ===== Bureau (ordinateur) ===== */
+@media(min-width:1000px){
+.top-in{max-width:1200px;padding:12px 24px}
+.tabbar{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:25;padding:0;pointer-events:none}
+.tabbar-in{max-width:none;gap:2px;height:var(--toph,72px);align-items:center;pointer-events:auto}
+.tab{flex:none;grid-auto-flow:column;align-items:center;gap:8px;font-size:14px;padding:9px 14px;border-radius:10px}
+.tab svg{width:18px;height:18px}
+.tab:hover{background:#F3F0FF;color:var(--violet)}
+.tab.on{background:#EDE9FE}
+.tab .cnt{top:2px;right:2px}
+.hero.brandhero:not(.compact){display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:36px;padding:40px 40px 36px}
+.hero.brandhero:not(.compact) .hero-h1{font-size:52px}
+.hero.brandhero:not(.compact) .lead{font-size:17px;max-width:520px}
+main{max-width:1200px;padding:28px 24px 56px}
+main>*{width:100%;max-width:820px;margin-inline:auto}
+main>.dsk-wide,main>.dsk2{max-width:1200px}
+.dsk2{display:block;columns:2;column-gap:20px}
+.dsk2>*{break-inside:avoid;margin:0 0 16px;display:block}
+.dsk2>section.card.row,.dsk2>.row{display:flex}
+.dsk2>.kpis{display:grid}
+.dsk2>.foot{column-span:all}
+.fab{bottom:24px;right:24px}
+.grid{grid-template-columns:repeat(4,1fr)}
+.sheet{top:0;align-items:center;max-height:none;padding:32px}
+.sheet-in{max-width:760px;border-radius:22px;max-height:calc(100vh - 64px);box-shadow:0 30px 80px -20px rgba(20,10,60,.45)}
+.sheet-h{display:none}.sheet-body{padding-top:18px}
+.dsk-pair{display:grid;grid-template-columns:1fr 1fr!important;gap:20px!important;align-items:stretch;max-width:1200px}
+.dsk-pair>*{margin:0}
+main:has(.brandhero)>*{max-width:1100px}
+main:has(.brandhero) .grid{grid-template-columns:repeat(4,1fr)}
+main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
+}
+.dsk-pair{display:grid;gap:14px}
 </style>
 </head>
 <body>
@@ -1017,7 +1123,7 @@ function viewAcheter(){
     const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
     const nbVend=new Set(act.map(a=>a.sellerId)).size; const nbVeh=Object.keys(VEHICLES).length;
     const jr=typeof journeeHtml==='function'?journeeHtml():'';
-    out+=jr+`<section class="card hero brandhero stack${jr?' compact':''}">
+    out+=(jr?'<div class="dsk-pair">'+jr:'')+`<section class="card hero brandhero stack${jr?' compact':''}">
       <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">${esc(typeof heroLead==='function'?heroLead():'Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.')}</p></div>
       <form class="stack" data-form="plate" style="gap:10px">
         <label class="small muted" for="plateIn" style="font-weight:600">Votre plaque : on trouve les pièces compatibles</label>
@@ -1025,7 +1131,7 @@ function viewAcheter(){
         <button class="btn blue block" type="submit">${ico('car')} Trouver les pièces de ma voiture</button>
         ${S.mode==='db'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
       </form>
-    </section>
+    </section>${jr?'</div>':''}
     <div class="paths">
       <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Référence exacte, payé seulement à la réception.</span></span></a>
       <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit.</span></span></a>
@@ -1571,7 +1677,7 @@ function viewCompte(){
   const mine=S.annonces.filter(a=>a.sellerId===S.me); const ventes=S.commandes.filter(x=>x.sellerId===S.me); const achats=S.commandes.filter(x=>x.buyerId===S.me);
   const encaisse=ventes.filter(x=>x.status==='terminee').reduce((s,x)=>s+x.prix,0); const enAttente=ventes.filter(x=>['payee','expediee','litige'].includes(x.status)).reduce((s,x)=>s+x.prix,0);
   const vendeur=c.type!=='particulier'||mine.length||ventes.length;
-  return `<div class="stack">
+  return `<div class="stack dsk2">
     <section class="card pad stack" style="gap:12px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(c.nom))}</div><div class="grow"><h1 style="font-size:21px">${esc(c.nom)}</h1><div class="small muted">${TYPES[c.type]}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')}</div></div>${isAdmin()?`<a class="pill" href="#admin" style="text-decoration:none">${ico('shield')} Admin</a>`:''}</div>
       <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span></div>
       <div class="acc-btns">${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost wide" disabled>Vérification en cours…</button>`:`<button class="btn primary wide" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}<button class="btn ghost" data-act="edit-profile">Mon profil</button><button class="btn ghost" data-act="fisc-open">Infos fiscales</button></div></section>${fiscBanner()}
