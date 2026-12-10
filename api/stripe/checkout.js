@@ -86,7 +86,7 @@ module.exports = C.handler(async (req, res) => {
     id, test: false, aid: a0.id, items: lines, offreId: offer ? offer.id : null,
     titre: lines.length > 1 ? `${lines.length} pièces · ${a0.titre}` : a0.titre, cat: a0.cat, photo: (a0.photos && a0.photos[0]) || '',
     prix: sub, commission: comm, net, ship, fee: f, remise, promo: promo ? promo.code : null, promoId: promo ? promo.id : null, total, mode,
-    relais: mode === 'relay' ? { nom: sl(b.relais.nom, 80), adr: sl(b.relais.adr, 160) } : null,
+    relais: mode === 'relay' ? { id: sl(b.relais.id, 20), nom: sl(b.relais.nom, 80), adr: sl(b.relais.adr, 160), cp: sl(b.relais.cp, 5), ville: sl(b.relais.ville, 60), reseau: sl(b.relais.reseau, 10) } : null,
     adresse: mode === 'dom' ? { nom: sl(adr.nom, 80), rue: sl(adr.rue, 160), cp: sl(adr.cp, 10), ville: sl(adr.ville, 80) } : null,
     pose: !!b.pose, prixRef: a0.prixRef || null,
     client: (cl.nom || cl.plaque || cl.devis) ? { nom: sl(cl.nom, 80), plaque: sl(cl.plaque, 12), devis: sl(cl.devis, 40) } : null,
