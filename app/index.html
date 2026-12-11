@@ -743,6 +743,8 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .raf-ph{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#fff;flex:none}.raf-ph img{width:100%;height:100%;object-fit:cover}
 .raf-n{position:absolute;left:3px;top:3px;background:var(--violet);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:0 5px;line-height:16px}
 .raf-empty{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}.raf-empty .i{width:20px;height:20px;flex:none;color:var(--violet)}
+.imp-fix{display:grid;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px}.imp-fix>b{display:flex;align-items:center;gap:6px}.imp-fix>b .i{width:16px;height:16px;color:#B45309}
+.imp-fix-r{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;padding-top:8px;border-top:1px dashed #FDE68A}
 </style>
 </head>
 <body>
@@ -3184,7 +3186,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='lgE
 boot().then(()=>{ if(typeof window.claude==='object'&&window.claude&&typeof window.claude.use==='function'){ window.claude.use('dictation').then(d=>{ S.dict=d||null; if(S.route==='stock') render(); }).catch(()=>{ S.dict=null; }); window.claude.use('downloads').then(d=>{ S.dl=d||null; }).catch(()=>{ S.dl=null; }); window.claude.use('sample').then(async s=>{ S.sample=s||null; if(s){ try{ const lim=await s.limits(); S.sampleImg=!!(lim&&lim.images); }catch{ S.sampleImg=false; } } if(['vendre','stock'].includes(S.route)) render(); }).catch(()=>{ S.sample=null; }); } else { S.dict=null; S.sample=S.mode==='db'?serverSample():null; S.sampleImg=!!S.sample; if(S.sample&&['vendre','stock'].includes(S.route)) render(); } });
 /* ---------- IMPORT PRO : fichier Excel / CSV ou copier-coller → colonnes → vérification → publication ---------- */
 const IMP_FIELDS=[
-  {k:'marque',l:'Marque',req:true,syn:['marque','brand','fabricant','equipementier','manufacturer','constructeur','mrq']},
+  {k:'marque',l:'Marque',syn:['marque','brand','fabricant','equipementier','manufacturer','constructeur','mrq']},
   {k:'ref',l:'Référence',req:true,syn:['reference','ref','refference','code article','code produit','article','part number','partnumber','pn','sku','ref fabricant','ref fournisseur','numero','code']},
   {k:'qty',l:'Quantité',req:true,syn:['quantite','qte','qty','quantity','stock','dispo','disponible','qt','nb','nombre']},
   {k:'price',l:'Prix de vente TTC',req:true,syn:['prix vente','prix de vente','pv','pv ttc','prix ttc','prix','tarif','price','prix net','prix unitaire','pu']},
@@ -3196,6 +3198,12 @@ const IMP_FIELDS=[
   {k:'achat',l:'Prix d’achat (privé, contrôle de marge)',syn:['prix achat','prix d achat','pa','pa ht','cout','cump','prix revient']}
 ];
 const IMP_CHUNK=500;
+/* Marques fréquentes : déduites de la référence (« Bosch 0 986… ») ou de la désignation quand le fichier n'a pas de colonne marque */
+const IMP_KNOWN=['Bosch','Valeo','Purflux','Mann-Filter','Mann','Brembo','TRW','Ferodo','Febi','SKF','Gates','Dayco','Continental','Contitech','Mahle','Knecht','NGK','Denso','Delphi','Hella','Sachs','LuK','Monroe','Textar','ATE','Corteco','Elring','Victor Reinz','Lemförder','Meyle','INA','Champion','Magneti Marelli','Facet','Hengst','Fram','Motrio','Eurorepar','Pierburg','Blue Print','Ridex','Stark','KYB','Kayaba','Bilstein','Sasic','Herth+Buss','Metzger','Vemo','Vaico','Topran','Swag','Hepu','Airtex','Wahler','Behr','Nissens','Exide','Varta','Fulmen','Osram','Philips','Renault','Peugeot','Citroën','PSA','Volkswagen','VAG','Dacia','Toyota','Ford','Opel','Fiat','BMW','Mercedes','Nissan','Hyundai','Kia','Valeo Service','Jurid','Mintex','Delco','Remy','Lucas','Walker','Bosal','Klarius','Dinex','Ashika','Japko','Nipparts','Febest','Mapco','Optimal','Ruville','Dolz','Aisin','Graf','SNR','Timken','FAG','Moog','Delphi Technologies'].sort((a,b)=>b.length-a.length);
+function impGuessBrand(ref,des){ const r=String(ref||'').trim(), d=String(des||'');
+  for(const b of IMP_KNOWN){ const re=new RegExp('^'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b[\\s:-]*','i'); if(re.test(r)) return {marque:b,ref:r.replace(re,'').trim()}; }
+  for(const b of IMP_KNOWN){ if(b.length>=3&&new RegExp('\\b'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(d)) return {marque:b,ref:r}; }
+  return null; }
 const normH=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const impBrandKey=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
 const impRefKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3273,17 +3281,18 @@ function impBuild(){
   for(const a of S.annonces) if(a.sellerId===S.me) mine.set(impBrandKey(a.marque)+'|'+impRefKey((a.refs||[])[0]),a);
   const seen=new Map(); const lines=[];
   im.body.forEach((r,i)=>{ const e=im.edits[i]||{}; const g=k=>e[k]!=null?e[k]:(m[k]!=null?String(r[m[k]]??'').trim():'');
-    const L={i,line:i+1,marque:g('marque')||d.marque,ref:g('ref'),qty:g('qty'),price:g('price'),designation:g('designation'),public_price:g('public_price'),ean:g('ean'),achat:g('achat'),min_price:g('min_price'),auto_markdown:g('auto_markdown'),err:'',warn:[]};
+    const L={i,line:i+1,marque:g('marque'),ref:g('ref'),qty:g('qty'),price:g('price'),designation:g('designation'),public_price:g('public_price'),ean:g('ean'),achat:g('achat'),min_price:g('min_price'),auto_markdown:g('auto_markdown'),err:'',warn:[]};
     if(!L.ref&&!L.marque&&!L.qty&&!L.price) return; // ligne vide
+    if(!L.marque&&e.marque==null){ const gb=impGuessBrand(L.ref,L.designation); if(gb){ L.marque=gb.marque; if(gb.ref) L.ref=gb.ref; L.guessed=true; } else if(d.marque) L.marque=d.marque; }
+    if(!L.qty&&e.qty==null&&d.qty1) L.qty='1';
     const q=impNum(L.qty), p=impNum(L.price), pub=impNum(L.public_price), pa=impNum(L.achat);
     if(!impRefKey(L.ref)) L.err='Référence manquante';
-    else if(!impBrandKey(L.marque)) L.err='Marque manquante';
     else if(!Number.isFinite(q)||q<0||Math.floor(q)!==q) L.err='Quantité invalide';
     else if(q>100000) L.err='Quantité incohérente';
-    else if(q>0&&!(p>0)) L.err='Prix manquant ou invalide';
+    else if(q>0&&!(p>0)&&!d.prive) L.err='Prix manquant ou invalide';
     else if(p>100000) L.err='Prix incohérent';
     else if(impNum(L.min_price)>0&&impNum(L.min_price)>p) L.err='Prix minimum supérieur au prix de vente';
-    if(!L.err){ if(pub>0&&p>pub) L.warn.push('prix supérieur au prix public'); if(pa>0&&p<pa) L.warn.push('vendu sous le prix d’achat'); if(q>1000) L.warn.push('quantité élevée'); if(!L.designation) L.warn.push('désignation générée automatiquement'); if(/^\d+$/.test(L.ref)&&L.ref.length<4) L.warn.push('référence très courte');
+    if(!L.err){ if(!impBrandKey(L.marque)) L.warn.push('marque à compléter'); else if(L.guessed) L.warn.push('marque déduite de la référence'); if(!(p>0)&&d.prive) L.warn.push('prix à fixer plus tard'); if(pub>0&&p>pub) L.warn.push('prix supérieur au prix public'); if(pa>0&&p<pa) L.warn.push('vendu sous le prix d’achat'); if(q>1000) L.warn.push('quantité élevée'); if(!L.designation) L.warn.push('désignation générée automatiquement'); if(/^\d+$/.test(L.ref)&&L.ref.length<4) L.warn.push('référence très courte');
       const key=impBrandKey(L.marque)+'|'+impRefKey(L.ref); if(seen.has(key)){ L.dup=seen.get(key); } else seen.set(key,L.line);
       const ex=mine.get(key); L.exists=!!ex; L.status=!ex?'creer':(im.mode==='create'?'ignorer':(q===0?'retirer':'maj')); if(!ex&&q===0) L.status='rien'; }
     lines.push(L); });
@@ -3314,6 +3323,14 @@ function impSourceHtml(){
     <div class="note grey">${ico('info')}<div><b>Indispensable par ligne :</b> marque, référence, quantité et prix de vente TTC. Désignation, prix public et EAN sont facultatifs. Les références sont conservées exactement (zéros de tête compris). Relancer un import met à jour vos annonces existantes au lieu de créer des doublons.</div></div>
     <div class="row wrap" style="gap:8px"><button class="btn ghost sm" data-act="imp-template">${ico('box')} Télécharger le modèle CSV</button><button class="btn ghost sm" data-act="imp-demo">Essayer avec un exemple</button></div>`;
 }
+function impFixHtml(){ const im=S.imp, L=im.lines; const noBrand=L.filter(l=>!l.err&&!impBrandKey(l.marque)).length, noPrice=L.filter(l=>/Prix manquant/.test(l.err)).length, badQ=L.filter(l=>/Quantit/.test(l.err)).length, noRef=L.filter(l=>/R[ée]f/.test(l.err)).length;
+  if(!noBrand&&!noPrice&&!badQ&&!noRef) return '';
+  return `<div class="imp-fix"><b>${ico('bolt')} Corriger en un clic</b>
+    ${noBrand?`<div class="imp-fix-r"><span>${noBrand} ligne${noBrand>1?'s':''} sans marque</span><div class="row" style="gap:6px"><input class="input" id="impFixMarque" placeholder="ex. Bosch" style="min-height:38px;width:130px"><button class="btn soft sm" data-act="imp-fix" data-k="marque">Appliquer</button></div></div>`:''}
+    ${noPrice?`<div class="imp-fix-r"><span>${noPrice} ligne${noPrice>1?'s':''} sans prix</span><div class="row" style="gap:6px"><button class="btn soft sm" data-act="imp-prive" data-v="1">Mettre en stock privé (prix plus tard)</button></div></div>`:''}
+    ${badQ?`<div class="imp-fix-r"><span>${badQ} quantité${badQ>1?'s':''} vide${badQ>1?'s':''} ou invalide${badQ>1?'s':''}</span><button class="btn soft sm" data-act="imp-fix" data-k="qty">Mettre 1 partout</button></div>`:''}
+    ${noRef?`<div class="imp-fix-r"><span>${noRef} ligne${noRef>1?'s':''} sans référence</span><span class="xs muted">corrigez-les dans le tableau ou elles seront ignorées</span></div>`:''}
+    <p class="help" style="margin:0">Vous pouvez aussi corriger chaque case directement dans le tableau ci-dessous : pas besoin de réimporter le fichier.</p></div>`; }
 function impMapHtml(){
   const im=S.imp; const opts=sel=>`<option value="">— Aucune —</option>`+im.headers.map((h,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(h)}</option>`).join('');
   const sample=im.body.slice(0,4);
@@ -3330,7 +3347,7 @@ function impCheckHtml(){
   const im=S.imp; const st=impStats(); const d=im.defaults; const busy=im.step==='publish';
   const valid=st.creer+st.maj+st.retirer;
   const list=im.lines.filter(l=>im.filter==='err'?l.err:im.filter==='dup'?l.dup:im.filter==='warn'?(!l.err&&l.warn.length):true);
-  const shown=list.slice(0,150);
+  const shown=[...list].sort((a,b)=>(b.err?2:b.warn.length?1:0)-(a.err?2:a.warn.length?1:0)||a.line-b.line).slice(0,150);
   const cell=(l,k,w)=>`<input class="input imp-cell${l.err&&((k==='ref'&&/R[ée]f/.test(l.err))||(k==='marque'&&/Marque/.test(l.err))||(k==='qty'&&/Quantit/.test(l.err))||(k==='price'&&/Prix/.test(l.err)))?' bad':''}" style="width:${w}" data-imp-edit="${l.i}" data-k="${k}" value="${esc(l[k])}" aria-label="${k} ligne ${l.line}" ${busy?'disabled':''}>`;
   const badge=l=>l.err?`<span class="pill bad">${esc(l.err)}</span>`:l.dup?`<span class="pill warn">Doublon de la ligne ${l.dup}</span>`:({creer:'<span class="pill ok">Nouvelle</span>',maj:'<span class="pill blue">Mise à jour</span>',retirer:'<span class="pill grey">Retirée (qté 0)</span>',ignorer:'<span class="pill grey">Déjà en ligne, ignorée</span>',rien:'<span class="pill grey">Qté 0, rien à faire</span>'}[l.status]||'')+(l.warn.length?` <span class="pill warn" title="${esc(l.warn.join(', '))}">${ico('info')} ${l.warn.length}</span>`:'');
   return `<section class="card pad stack" style="gap:12px">
@@ -3346,9 +3363,10 @@ function impCheckHtml(){
       <div class="field"><label for="impRemise">Remise appliquée aux prix du fichier (baisse réelle, aucun prix barré inventé)</label><div class="row"><input id="impRemise" type="range" min="0" max="70" step="5" value="${d.remise}" data-imp-def="remise" style="flex:1"><b class="num" style="width:52px;text-align:right">−${d.remise} %</b></div></div>
       <label class="row small" style="gap:8px"><input type="checkbox" data-imp-def="retrait" ${d.retrait?'checked':''}> Retrait possible au magasin (gratuit pour l’acheteur)</label></div></details>
     ${impBaisseHtml()}
+    ${impFixHtml()}
     <div class="seg scroll" role="tablist">${[['all',`Toutes (${st.total})`],['err',`Erreurs (${st.err})`],['dup',`Doublons (${st.dup})`],['warn',`À vérifier (${st.warn})`]].map(([k,l])=>`<button role="tab" aria-selected="${im.filter===k}" class="${im.filter===k?'on':''}" data-act="imp-filter" data-v="${k}">${l}</button>`).join('')}</div>
     ${list.length?`<div class="scrollx"><table class="table imp-table"><thead><tr><th>Ligne</th><th>Marque</th><th>Référence</th><th>Désignation</th><th>Qté</th><th>Prix TTC</th><th>Statut</th></tr></thead><tbody>
-      ${shown.map(l=>`<tr class="${l.err?'is-err':l.dup?'is-dup':''}"><td class="num muted">${l.line}</td><td>${cell(l,'marque','110px')}</td><td>${cell(l,'ref','140px')}</td><td class="small" style="min-width:160px">${esc(l.designation||'')}</td><td>${cell(l,'qty','64px')}</td><td>${cell(l,'price','84px')}</td><td>${badge(l)}</td></tr>`).join('')}
+      ${shown.map(l=>`<tr class="${l.err?'is-err':l.dup?'is-dup':''}"><td class="num muted">${l.line}</td><td>${cell(l,'marque','110px')}</td><td>${cell(l,'ref','140px')}</td><td>${cell(l,'designation','190px')}</td><td>${cell(l,'qty','64px')}</td><td>${cell(l,'price','84px')}</td><td>${badge(l)}</td></tr>`).join('')}
     </tbody></table></div>${list.length>shown.length?`<p class="help">${list.length-shown.length} autres lignes non affichées. Corrigez dans votre fichier et réimportez, ou publiez les lignes valides.</p>`:''}`:`<div class="empty small">${im.filter==='err'?'Aucune erreur. Tout est prêt.':'Rien à afficher ici.'}</div>`}
     ${st.dup?`<p class="help">${ico('info')} Les doublons (même marque et même référence) sont regroupés : leurs quantités s’additionnent sur une seule annonce.</p>`:''}
     ${busy?`<div class="stack" style="gap:6px"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${im.progress.total}" aria-valuenow="${im.progress.done}"><i style="width:${Math.round(100*im.progress.done/Math.max(1,im.progress.total))}%"></i></div><p class="small muted">Publication ${im.progress.done}/${im.progress.total} lignes… vous pouvez rester sur cette page.</p></div>`:
@@ -3384,7 +3402,7 @@ async function impPublish(){
   const tot={created:0,updated:0,retired:0,unchanged:0,skipped:0,errors:[]};
   try{
     for(let i=0;i<rows.length;i+=IMP_CHUNK){ const chunk=rows.slice(i,i+IMP_CHUNK); let r;
-      for(let attempt=0;;attempt++){ try{ r=await apiCall('/stock-import',{action:'batch',importId,rows:chunk,mode:im.mode,defaults:im.defaults,last:i+IMP_CHUNK>=rows.length,meta:{file:im.fileName,total:rows.length}}); break; }catch(e){ if(attempt>=2) throw e; await new Promise(r=>setTimeout(r,1500*(attempt+1))); } }
+      for(let attempt=0;;attempt++){ try{ r=await apiCall('/stock-import',{action:'batch',importId,rows:chunk,mode:im.mode,defaults:{...im.defaults,allowNoBrand:true},last:i+IMP_CHUNK>=rows.length,meta:{file:im.fileName,total:rows.length}}); break; }catch(e){ if(attempt>=2) throw e; await new Promise(r=>setTimeout(r,1500*(attempt+1))); } }
       for(const k of ['created','updated','retired','unchanged','skipped']) tot[k]+=r[k]||0; tot.errors.push(...(r.errors||[]));
       im.progress.done=Math.min(rows.length,i+IMP_CHUNK); render(); }
     im.result=tot; im.step='done'; S.impHistory=null; impSaveMap(im.headers,im.map);
@@ -3402,9 +3420,12 @@ Object.assign(ACT,{
   'imp-back-map':()=>{ S.imp.step='map'; render(); },
   'imp-mode':el=>{ S.imp.mode=el.dataset.v; impBuild(); render(); },
   'imp-def':el=>{ S.imp.defaults[el.dataset.k]=el.dataset.v; render(); },
-  'imp-prive':el=>{ S.imp.defaults.prive=!!el.dataset.v; render(); },
+  'imp-prive':el=>{ S.imp.defaults.prive=!!el.dataset.v; impBuild(); render(); },
   'imp-filter':el=>{ S.imp.filter=el.dataset.v; render(); },
   'imp-publish':()=>impPublish(),
+  'imp-fix':el=>{ const im=S.imp; const k=el.dataset.k;
+    if(k==='marque'){ const v=($('#impFixMarque')?.value||'').trim(); if(!v){ toast('Indiquez la marque à appliquer'); return; } let n=0; for(const l of im.lines) if(!l.err&&!impBrandKey(l.marque)){ (im.edits[l.i]=im.edits[l.i]||{}).marque=v; n++; } impBuild(); render(); toast(`Marque « ${v} » appliquée à ${n} ligne${n>1?'s':''}`); }
+    if(k==='qty'){ let n=0; for(const l of im.lines) if(/Quantit/.test(l.err)){ (im.edits[l.i]=im.edits[l.i]||{}).qty='1'; n++; } impBuild(); render(); toast(`Quantité 1 appliquée à ${n} ligne${n>1?'s':''}`); } },
   'imp-errcsv':()=>{ const im=S.imp; const rows=(im.result&&im.result.errors&&im.result.errors.length)?im.result.errors.map(e=>[e.line,'',e.ref,'','',e.error]):im.lines.filter(l=>l.err).map(l=>[l.line,l.marque,l.ref,l.qty,l.price,l.err]); impDownload('erreurs-import-repieces.csv','Ligne;Marque;Référence;Quantité;Prix;Erreur\n'+rows.map(r=>r.map(csvCell).join(';')).join('\n')); }
 });
 document.addEventListener('change',e=>{ const t=e.target; if(!S.imp) return;
