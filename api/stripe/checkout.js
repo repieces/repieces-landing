@@ -58,6 +58,8 @@ module.exports = C.handler(async (req, res) => {
   if (!(sub > 0)) throw C.httpErr(400, 'Montant invalide.');
   const order = ['S', 'M', 'L', 'XL'];
   const taille = ann.reduce((t, x) => (order.indexOf(x.a.taille || 'M') > order.indexOf(t) ? (x.a.taille || 'M') : t), 'S');
+  const PDEF = { S: 1, M: 4, L: 10 };
+  const poids = Math.round(ann.reduce((p, x) => p + (+x.a.poids > 0 ? +x.a.poids : (PDEF[x.a.taille || 'M'] || 4)) * (x.qte || 1), 0) * 10) / 10;
 
   const onlyPickup = ann.some((x) => C.pickupOnly(x.a));
   if (onlyPickup && mode !== 'retrait') throw C.httpErr(400, 'Pièce encombrante ou vitrage : remise en main propre uniquement.');
@@ -104,7 +106,7 @@ module.exports = C.handler(async (req, res) => {
     acheteurNom: mode === 'dom' ? sl(adr.nom, 80) : buyer.nom,
     status: 'attente_paiement', carrier: mode === 'relay' ? 'Mondial Relay' : mode === 'dom' ? 'Colissimo' : null, tracking: null,
     codeRetrait: null, retraitCode: mode === 'retrait',
-    taille, createdAt: now, updatedAt: now, stripe: {},
+    taille, poids, createdAt: now, updatedAt: now, stripe: {},
   };
   await C.putDoc(sb, 'commandes', id, user.id, doc);
   if (mode === 'retrait') await C.setRetraitCode(sb, id, user.id);
