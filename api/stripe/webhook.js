@@ -117,7 +117,7 @@ async function onPaid(sb, stripe, s) {
       to: seller.email, subject: `Nouvelle vente ${no} — ${o.titre}`, title: 'Vous avez vendu une pièce',
       html: `<p><b>${C.esc(o.acheteurNom || 'Un acheteur')}</b> vient de payer <b>${C.eur(o.prix)}</b> pour :</p>${recap}<p>${o.mode === 'retrait'
         ? 'L’acheteur viendra retirer la pièce en magasin avec un code à 4 chiffres : saisissez-le dans l’appli au moment de la remise, cela libère vos fonds.'
-        : `Préparez le colis (taille ${C.esc(o.taille || 'M')}), imprimez l'étiquette depuis l'appli puis marquez la commande « expédiée ». Vos fonds (${C.eur(o.net)} net, commission déduite) sont libérés quand l'acheteur confirme la réception.`}</p>${btn('Voir la commande')}`,
+        : `Préparez le colis (${o.poids ? String(o.poids).replace('.', ',') + ' kg' : 'taille ' + C.esc(o.taille || 'M')}), imprimez l'étiquette depuis l'appli puis marquez la commande « expédiée ». Vos fonds (${C.eur(o.net)} net, commission déduite) sont libérés quand l'acheteur confirme la réception.`}</p>${btn('Voir la commande')}`,
     });
   }
 }
