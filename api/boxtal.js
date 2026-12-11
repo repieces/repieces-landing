@@ -100,7 +100,8 @@ async function labelPdf(req, sb) {
   const me = await C.getDoc(sb, 'comptes', user.id);
   const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable');
-  if (o.sellerId !== user.id && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
+  const sid = await C.actingSeller(req, sb, user, 'commandes');
+  if (o.sellerId !== sid && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
   const url = o.boxtal && o.boxtal.labelUrl;
   if (!url || !/^https:\/\/[a-z0-9.-]*boxtal\.com\//i.test(url)) throw C.httpErr(404, 'Étiquette pas encore disponible');
   const r = await fetch(url);
@@ -115,7 +116,8 @@ async function label(req, sb) {
   const me = await C.getDoc(sb, 'comptes', user.id);
   const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
   if (!o) throw C.httpErr(404, 'Commande introuvable');
-  if (o.sellerId !== user.id && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
+  const sid = await C.actingSeller(req, sb, user, 'commandes');
+  if (o.sellerId !== sid && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
   try { const out = await createShipment(sb, o); if (o.boxtalError) await C.patchDoc(sb, 'commandes', o.id, { boxtalError: null }); return out; }
   catch (e) { try { await C.patchDoc(sb, 'commandes', o.id, { boxtalError: String(e && e.message || e).slice(0, 600) }); } catch (_) {} throw e; }
 }
