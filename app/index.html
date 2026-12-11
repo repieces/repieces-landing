@@ -896,6 +896,29 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .raf-empty{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}.raf-empty .i{width:20px;height:20px;flex:none;color:var(--violet)}
 .imp-fix{display:grid;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px}.imp-fix>b{display:flex;align-items:center;gap:6px}.imp-fix>b .i{width:16px;height:16px;color:#B45309}
 .imp-fix-r{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;padding-top:8px;border-top:1px dashed #FDE68A}
+/* ===== Fluidité et finition ===== */
+body{text-rendering:optimizeLegibility}
+#view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .28s ease}
+.sheet{transition:transform .34s cubic-bezier(.22,1,.36,1),visibility 0s .34s}
+.sheet.show{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.btn,.chip,.tab,.icon-btn,.path,.tile,.sell-way,.seg button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease}
+.btn:active,.chip:active,.icon-btn:active,.sell-way:active{transform:scale(.97)}
+.lc{transition:transform .18s ease,box-shadow .18s ease}.lc:active{transform:scale(.985)}
+.lc .ph img,.gallery img{transition:opacity .3s ease}
+.price-big,.p-row b{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(hover:hover){
+ .btn.primary:hover{box-shadow:0 10px 24px -10px rgba(91,33,182,.55);filter:brightness(1.06)}
+ .btn.ghost:hover,.icon-btn:hover{background:var(--bg);border-color:#D9D6E6}
+ .chip:hover{border-color:#CFC9E6;color:var(--ink)}
+ .sell-way:hover{border-color:var(--violet);transform:translateY(-2px)}
+}
+@media(min-width:1000px){
+ .sheet{transform:translateY(16px) scale(.98);opacity:0;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s .28s}
+ .sheet.show{transform:none;opacity:1;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+}
+
 </style>
 </head>
 <body>
@@ -1347,7 +1370,7 @@ function loadLocal(){
 const ROUTES = ['acheter','vendre','commandes','compte','annonces','admin','connexion','stock','import','pro','legal','aide','messages'];
 function routeFromHash(){ const h=location.hash.replace('#',''); if(h.startsWith('annonce-')){ S.deepId=h.slice(8); return 'acheter'; } if(h.startsWith('shop-')){ S.deepShop=decodeURIComponent(h.slice(5)); return 'acheter'; } if(h.startsWith('parrain-')){ S.parrainCode=h.slice(8).toUpperCase(); try{ localStorage.setItem('rp2_parrain',S.parrainCode); }catch{} S.login={step:'form',tab:'signup',email:'',code:''}; return isLogged()?'compte':'connexion'; } return ROUTES.includes(h)?h:'acheter'; }
 const SHARE_BASE='https://app.repieces.fr/';
-window.addEventListener('hashchange',()=>{ S.route=routeFromHash(); closeSheet(); render(); window.scrollTo(0,0); });
+window.addEventListener('hashchange',()=>{ S.route=routeFromHash(); closeSheet(); render(); window.scrollTo(0,0); const v=document.getElementById('view'); if(v){ v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); } });
 function go(r){ if(location.hash!=='#'+r) location.hash=r; else { S.route=r; render(); } }
 
 /* ============ Rendu ============ */
