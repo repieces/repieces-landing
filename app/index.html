@@ -1289,6 +1289,7 @@ function viewAcheter(){
     const compatAll=act.filter(a=>matchPart(v,a));
     out+=`<section class="card pad stack" style="gap:12px">
       <div class="veh"><div class="ico">${ico('car')}</div><div class="grow"><div class="row between"><h2 class="ellip">${esc(v.marque)} ${esc(v.modele)}</h2><button class="btn ghost sm" data-act="change-veh">Changer</button></div><p class="small muted">${esc(v.motor)} · ${v.energie} · ${v.annee} · <span class="num">${esc(v.plate)}</span></p></div></div>
+      ${(()=>{ if(!compatAll.length) logMiss('plaque',vehLabel(v),vehLabel(v)); return ''; })()}
       <div class="row wrap" style="gap:6px"><span class="pill ok">${ico('check')} ${compatAll.length} pièce${compatAll.length>1?'s':''} compatible${compatAll.length>1?'s':''} en vente</span><span class="pill grey">VIN ${esc(v.vin)}</span></div>
     </section>`;
     if(v.real){
@@ -4328,6 +4329,14 @@ function jours(ms){ return ms==null?'—':ms<36e5?Math.max(1,Math.round(ms/6e4))
 /* Boxtal : prélèvement les 5 et 20 de chaque mois (paiement différé). Estimation à partir du prix HT enregistré à la création de chaque étiquette. */
 function boxtalDebits(now){ const d=new Date(now), y=d.getFullYear(), m=d.getMonth(), day=d.getDate(); const mk=(yy,mm,dd)=>new Date(yy,mm,dd).getTime();
   const prev=day>=20?mk(y,m,20):day>=5?mk(y,m,5):mk(y,m-1,20); const next=day<5?mk(y,m,5):day<20?mk(y,m,20):mk(y,m+1,5); const after=new Date(next).getDate()===5?mk(new Date(next).getFullYear(),new Date(next).getMonth(),20):mk(new Date(next).getFullYear(),new Date(next).getMonth()+1,5); return {prev,next,after}; }
+function missCard(){ const M=S.adMiss; if(!M){ S.adMiss={busy:true}; apiCall('/admin',{action:'misses',days:30}).then(r=>{ S.adMiss=r; render(); }).catch(e=>{ S.adMiss={err:e.message||'erreur'}; render(); }); }
+  const m=S.adMiss||{}; const lbl={ref:'Référence',texte:'Recherche',plaque:'Véhicule sans pièce'};
+  return `<section class="card pad stack"><div class="row between"><h3>Recherches sans résultat · 30 j</h3>${m.list?`<span class="pill ${m.total?'warn':'ok'}">${m.total||0} recherche${m.total>1?'s':''}</span>`:''}</div>
+    <p class="small muted" style="margin:0">Ce que les clients cherchent sans le trouver : le stock à aller chercher chez vos ambassadeurs. Anonyme, sans compte ni plaque enregistrés.</p>
+    ${m.busy?`<p class="small muted"><span class="spin" style="width:14px;height:14px"></span> Chargement…</p>`:m.err?`<p class="small" style="color:var(--bad)">${esc(m.err)}</p>`:!(m.list||[]).length?`<p class="small muted">Rien pour l’instant : le journal démarre aujourd’hui.</p>`
+    :`<div class="scrollx"><table class="table"><thead><tr><th>Recherche</th><th>Type</th><th class="num">Fois</th><th>Jours</th><th>Véhicules</th><th>Dernière</th></tr></thead><tbody>${m.list.slice(0,25).map(x=>`<tr><td><b class="${x.type==='ref'?'mono':''}">${esc(x.q)}</b></td><td class="small">${lbl[x.type]||x.type}</td><td class="num"><b>${x.n}</b></td><td class="num small">${x.jours}</td><td class="small muted">${esc((x.veh||[]).join(', '))}</td><td class="small muted">${new Date(x.last).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</td></tr>`).join('')}</tbody></table></div>`}
+    ${m.list||m.err?`<button class="btn ghost sm" data-act="miss-reload" style="width:fit-content">Actualiser</button>`:''}</section>`; }
+try{ ACT['miss-reload']=()=>{ S.adMiss=null; render(); }; }catch{}
 function boxtalCard(C){ const now=Date.now(), {prev,next,after}=boxtalDebits(now); const fd=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
   const lab=C.filter(c=>c.boxtal&&c.boxtal.orderId), cout=c=>r2((+c.boxtal.priceHT||0)*1.2), at=c=>c.boxtal.createdAt||c.paidAt||0;
   const per=lab.filter(c=>at(c)>=prev&&at(c)<next), tot=r2(per.reduce((s,c)=>s+cout(c),0)); const sansPrix=per.filter(c=>!(+c.boxtal.priceHT));
@@ -4356,8 +4365,9 @@ function admPilotage(){ const now=Date.now(), J30=30*864e5; const C=S.commandes.
     <section class="card pad stack"><h3>Stock importé</h3><div class="kpis">${kpi(imp.length,'pièces importées')}${kpi(pct(impPub.length,imp.length),'effectivement publiées')}${kpi(A.filter(a=>a.status==='stock').length,'en stock privé')}</div></section>
     <section class="card pad stack"><h3>Ce que rapporte une commande</h3><div class="kpis">${kpi(eur(tot('brut')),'revenus bruts','commission + protection + marge étiquette')}${kpi('−'+eur(tot('stripe')),'frais de paiement (estimés)','1,5 % + 0,25 € par paiement')}${kpi('−'+eur(tot('promo')),'codes promo')}${kpi(eur(tot('net')),'marge nette',payees.length?'soit '+eur(r2(tot('net')/payees.length))+' par commande':'')}</div><p class="help">Non inclus : aides à la livraison, avantages ambassadeurs et coût de traitement (support, litiges), à ajouter dès qu’ils existent. Les frais Stripe sont estimés : remplacez-les par les frais réels du relevé Stripe.</p></section>
     ${boxtalCard(C)}
+    ${missCard()}
     <section class="card pad stack"><h3>Stock à aller chercher</h3><p class="small muted" style="margin:0">Demandes ouvertes des 30 derniers jours, un acheteur compté une seule fois par pièce, sans annonce correspondante en ligne.</p>${G.length?`<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Pièce recherchée</th><th class="num">Acheteurs</th><th>Véhicules</th><th>Départements</th><th>Dernière</th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(g.label)}</td><td class="num">${g.n}</td><td class="small">${esc([...g.veh].slice(0,2).join(', ')||'—')}</td><td class="small">${esc([...g.cps].filter(Boolean).join(', ')||'—')}</td><td class="small">${new Date(g.dernier).toLocaleDateString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small">Aucune demande ouverte sans offre pour l’instant.</p>`}</section>
-    <section class="card pad stack"><h3>Pas encore mesuré</h3><p class="small" style="margin:0">Recherches sans résultat, abandons de publication et consultations : il faut d’abord enregistrer ces événements (table dédiée). Rien n’est affiché tant que la donnée n’existe pas.</p></section></div>`; }
+    <section class="card pad stack"><h3>Pas encore mesuré</h3><p class="small" style="margin:0">Abandons de publication et consultations : il faut d’abord enregistrer ces événements (table dédiée). Rien n’est affiché tant que la donnée n’existe pas.</p></section></div>`; }
 /* ---------- MA JOURNÉE : le tableau du matin ---------- */
 function journeeHtml(){
   if(!isLogged()) return '';
@@ -4467,7 +4477,7 @@ function refMatches(rs){ const act=activeAnnonces(); const K=rs.k; const lk=look
   const oems=[...new Set([...(srv.oem||[]),...(lk?lk.parts.flatMap(h=>h.p.oem||[]):[])])].filter(o=>rk(o)!==K).slice(0,8);
   const vehs=lk?lk.vehicles.map(vk=>VEHICLES[vk]).filter(Boolean).map(v=>v.marque+' '+v.modele):[];
   return {exact:exact.sort(sorter()),equiv:equiv.sort(sorter()),proches:proches.sort(sorter()),why,oems,vehs,label:lk&&lk.label,ktypes:(srv.ktypes||[]).length,fiable:srv.fiable!==false}; }
-function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exact.length+r.equiv.length; const g=garageList();
+function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exact.length+r.equiv.length; const g=garageList(); if(!rs.busy&&!n&&!rs.logged){ rs.logged=1; logMiss('ref',rs.q); }
   const item=(a,tag)=>`<div class="rs-item">${tag?`<div class="rs-why ${tag[0]}">${tag[1]}</div>`:''}${cardItem(a)}</div>`;
   let out=`<div class="stack"><button class="rs-back" data-act="rs-clear">${ico('chev','back')} Nouvelle recherche</button>
   <section class="card rs-head stack" style="gap:10px">
@@ -4489,7 +4499,7 @@ function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exac
 
 function texteSearch(v){ v=String(v||'').trim(); if(!v){ toast('Décrivez la pièce recherchée.'); return; }
   const d=sDetect(v); if(d==='ref'){ refSearch(v); return; } if(d==='plaque'){ S.plate=v; S.smode='plaque'; findPlate(); return; }
-  S.q=v; S.cat='all'; S.veh=null; S.rs=null; if(S.route!=='acheter') go('acheter'); render(); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+  S.q=v; S.cat='all'; S.veh=null; S.rs=null; if(S.route!=='acheter') go('acheter'); render(); if(!filtered(activeAnnonces()).length) logMiss('texte',v); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
 
 Object.assign(ACT,{
   'smode':el=>{ S.smode=el.dataset.m; render(); setTimeout(()=>{ const i=$('#plateIn,#refIn,#txtIn'); if(i&&window.innerWidth>700) i.focus(); },30); },
@@ -4504,6 +4514,11 @@ const _catGo=ACT['cat-go']; ACT['cat-go']=(el,e)=>{ S.rs=null; return _catGo(el,
 const _chgVeh=ACT['change-veh']; if(_chgVeh) ACT['change-veh']=(el,e)=>{ S.rs=null; return _chgVeh(el,e); };
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.sm){ S.sval={...(S.sval||{}),[t.dataset.sm]:t.value}; if(t.id==='plateIn') S.plate=t.value; sHintUpdate(t); } });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; if(f.dataset.form==='ref'){ e.preventDefault(); refSearch($('#refIn').value); } else if(f.dataset.form==='texte'){ e.preventDefault(); texteSearch($('#txtIn').value); } });
+
+/* ---- journal des recherches sans résultat (anonyme, une fois par recherche et par session) ---- */
+function logMiss(type,q,veh){ if(S.mode!=='db') return; q=String(q||'').trim(); if(q.length<3) return; const k=type+':'+q.toLowerCase(); S._miss=S._miss||{}; if(S._miss[k]) return; S._miss[k]=1; apiCall('/miss',{type,q,veh:veh||''}).catch(()=>{}); }
+let _missT=null;
+document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='q') return; clearTimeout(_missT); _missT=setTimeout(()=>{ const q=(S.q||'').trim(); if(q.length>=3&&!filtered(activeAnnonces()).length) logMiss(sDetect(q)==='ref'?'ref':'texte',q,S.veh?vehLabel(S.veh):''); },2500); });
 /* ============ Dépôt en rafale ============
    Le garagiste photographie ses boîtes à la suite ; chaque photo est lue en arrière-plan (code-barres + étiquette)
    et devient un brouillon pré-rempli avec sa photo. Il ne reste qu'à mettre le prix depuis Mes annonces. */
