@@ -4718,6 +4718,7 @@ function threadHtml(t){ const list=S.messages.filter(m=>m.thread===t.thread).sor
   return out; }
 function chatQuick(t){ const a=S.annonces.find(x=>x.id===t.aid); const seller=a?a.sellerId===S.me:(t.orderId&&(S.commandes.find(x=>x.id===t.orderId)||{}).sellerId===S.me);
   if(String(t.thread).startsWith('support:')) return [];
+  if(t.orderId) return seller?['Je prépare votre colis 📦','Colis déposé, suivi dans vos commandes','Merci pour votre achat !']:['Quand sera-t-il expédié ?','Bien reçu, merci !','J’ai une question sur la pièce'];
   return seller?['Oui, toujours disponible 👍','Je vous la réserve jusqu’à demain','Retrait possible au magasin','Envoyez-moi votre plaque, je vérifie']
     :['Toujours disponible ?','Compatible avec ma voiture ?','Retrait possible ?','Votre meilleur prix ?']; }
 function openThread(t){
