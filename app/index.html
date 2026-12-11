@@ -706,6 +706,36 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .faq mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .faq-help{background:var(--bg);border:1px dashed var(--line);border-radius:var(--r,18px);padding:18px;display:grid;gap:12px}.faq-help h3{margin:0 0 4px}.faq-help p{margin:0;font-size:14px;color:var(--muted)}
 @media(min-width:1000px){.faq-hero{padding:40px 30px 30px}.faq-hero h1{font-size:34px}.faq-search{max-width:560px;margin:0 auto}}
+
+/* Recherche unifiée */
+.stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:4px}
+.stabs button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:#E9DDFF;font:inherit;font-weight:700;font-size:12.5px;padding:10px 2px;min-width:0;border-radius:10px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.stabs button .i{width:15px;height:15px;flex:none}.stabs button span{overflow:hidden;text-overflow:ellipsis}
+.stabs button.on{background:#fff;color:var(--violet);box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.stab-sub{margin:0;font-size:13px;color:#E9DDFF}
+.sbox{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:0 6px 0 14px;height:58px;color:#6b6b80;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 14px 30px -12px rgba(0,0,0,.45)}
+.sbox>.i{width:20px;height:20px;flex:none}
+.sbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#111;font:inherit;font-size:17px;font-weight:600}
+.sbox.mono input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;font-size:19px}
+.sbox.mono input::placeholder{text-transform:none;letter-spacing:0;font-family:var(--body,inherit);font-weight:500;font-size:16px}
+.sbox-scan{flex:none;width:46px;height:46px;border-radius:10px;border:0;background:#F1ECFF;color:var(--violet);display:grid;place-items:center;cursor:pointer}.sbox-scan .i{width:20px;height:20px}
+.shint:empty{display:none}
+.shint{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font-size:13px;color:#fff}
+.shint span{display:inline-flex;align-items:center;gap:6px}.shint .i{width:15px;height:15px}
+.shint button{border:0;background:#fff;color:var(--violet);font:inherit;font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.rs-back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--violet);font:inherit;font-weight:700;padding:4px 0;cursor:pointer;width:fit-content}.rs-back .back{transform:rotate(180deg);width:16px;height:16px}
+.rs-head{padding:16px}
+.rs-ic{width:48px;height:48px;border-radius:14px;background:var(--violet);color:#fff;display:grid;place-items:center;flex:none}.rs-ic .i{width:24px;height:24px}
+.rs-ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:.04em;word-break:break-all}
+.rs-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}.rs-status .i{width:17px;height:17px}.rs-status .spin{width:15px;height:15px;color:var(--violet)}
+.rs-status span{color:inherit;opacity:.8}.rs-status.ok{background:#E9F9EF;color:#14532D}
+.rs-head .refs button.ref{cursor:pointer;font:inherit;font-size:13px}
+.rs-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rs-why{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;width:fit-content;max-width:100%;line-height:1.3;word-break:break-word}.rs-why .i{width:13px;height:13px;flex:none}
+.rs-why.ok{background:#E9F9EF;color:#15803D}.rs-why.eq{background:#EEF2FF;color:#3730A3}.rs-why.warn{background:#FEF3C7;color:#92400E}
+.rs-tips summary{cursor:pointer;font-weight:700;color:var(--violet)}.rs-tips ul{margin:8px 0;padding-left:18px;color:var(--muted)}.rs-tips li{margin:3px 0}
+@media(max-width:370px){.stabs button .i{display:none}}@media(min-width:1000px){.stabs button{font-size:14px;gap:7px}}
+.why-sale{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#15803D;background:#E9F9EF;border-radius:6px;padding:2px 7px;margin:4px 0 2px;width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why-sale .i{width:12px;height:12px;flex:none}
 </style>
 </head>
 <body>
@@ -1199,13 +1229,14 @@ function activeAnnonces(){ const vac=new Set(S.comptes.filter(c=>c.vacances).map
 function sorter(){ const boost=(a,b)=>(isBoosted(b)?1:0)-(isBoosted(a)?1:0); const f=S.sort==='prix-asc'?(a,b)=>a.prix-b.prix : S.sort==='prix-desc'?(a,b)=>b.prix-a.prix : S.sort==='dist'?(a,b)=>(distKm(a)??9e9)-(distKm(b)??9e9) : S.sort==='baisse'?(a,b)=>((refPrix(b)?1-b.prix/refPrix(b):0)-(refPrix(a)?1-a.prix/refPrix(a):0))||((b.createdAt||0)-(a.createdAt||0)) : (a,b)=>(b.createdAt||0)-(a.createdAt||0); return (a,b)=>boost(a,b)||f(a,b); }
 function filtered(list){ const q=refKey(S.q), ql=S.q.trim().toLowerCase(); return applyFilters(list).filter(a=> (S.cat==='all'||a.cat===S.cat) && (!ql || a.titre.toLowerCase().includes(ql) || (a.marque||'').toLowerCase().includes(ql) || (a.refs||[]).some(r=>refKey(r).includes(q)) || (q.length>=4&&(a.oem||[]).some(r=>refKey(r).includes(q))) || (a.eurocode&&refKey(a.eurocode).includes(q)) || (a.desc||'').toLowerCase().includes(ql))).sort(sorter()); }
 function sellerHtml(a){ const v=a.vendeur||{}; const c=compteOf(a.sellerId); return `<span class="seller ${v.type||''}"><i class="dot"></i>${esc(v.nom||'Vendeur')} · ${TYPES[v.type]||''}${kycOk(c)?' ✓':''}</span>`; }
+function erreurCmd(a){ return ['neuf-emballe','neuf-sans-emballage'].includes(a.etat)&&['erreur-commande','non-retournable','achat-internet','double','stock-dormant'].includes(a.motif); }
 function etatPill(a,extra=''){ return `<span class="pill ${a.etat==='occasion'?'grey':a.etat==='reconditionne'?'blue':a.etat==='neuf-emballe'?'ok':'warn'}" ${extra}>${ETATS_C[a.etat]||''}</span>`; }
 function cardItem(a){
   const cv=S.veh?compatState(S.veh,a):null; const gv=!S.veh&&garageMatch(a); const fav=S.fav.has(a.id);
   return `<article class="lc"><button class="ph" data-act="open" data-id="${a.id}" aria-label="${esc(a.titre)}">${photoOrArt(a)}</button>
     <span class="badge">${isBoosted(a)?`<span class="pill">★ Boosté</span>`:etatPill(a)}</span>
     <button class="fav ${fav?'on':''}" data-act="fav" data-id="${a.id}" aria-label="Favori">${ico('heart')}</button>
-    <button class="body" data-act="open" data-id="${a.id}" style="text-align:left"><div class="t">${esc(a.titre)}</div><div class="p-row">${prixHtml(a)}</div>${(a.refs||[])[0]?`<div class="ref-m ellip">${esc(a.marque||'')} ${esc(a.refs[0])}</div>`:''}<div class="s ellip">${livraisonTxt(a)}${a.qte>1?` · ${a.qte} dispo`:''}</div><div class="s ellip">${esc(a.vendeur?.nom||'')} · ${esc(a.vendeur?.ville||'')}${distTxt(a)?` · <span class="dist">${distTxt(a)}</span>`:''}</div>${cv?compatPill(cv):gv?`<span class="pill compat-you" style="width:fit-content">${ico('car')} Compatible · votre ${esc(gv.nom||gv.modele)}</span>`:''}</button></article>`;
+    <button class="body" data-act="open" data-id="${a.id}" style="text-align:left"><div class="t">${esc(a.titre)}</div>${erreurCmd(a)?`<div class="why-sale">${ico('check')} Erreur de commande</div>`:''}<div class="p-row">${prixHtml(a)}</div>${(a.refs||[])[0]?`<div class="ref-m ellip">${esc(a.marque||'')} ${esc(a.refs[0])}</div>`:''}<div class="s ellip">${livraisonTxt(a)}${a.qte>1?` · ${a.qte} dispo`:''}</div><div class="s ellip">${esc(a.vendeur?.nom||'')} · ${esc(a.vendeur?.ville||'')}${distTxt(a)?` · <span class="dist">${distTxt(a)}</span>`:''}</div>${cv?compatPill(cv):gv?`<span class="pill compat-you" style="width:fit-content">${ico('car')} Compatible · votre ${esc(gv.nom||gv.modele)}</span>`:''}</button></article>`;
 }
 function listItem(a,showEtat){
   return `<button class="li" data-act="open" data-id="${a.id}"><div class="ph">${photoOrArt(a)}</div><div class="grow"><div class="row between" style="align-items:flex-start"><div class="grow" style="font-weight:600;line-height:1.3">${esc(a.titre)}</div><b class="num" style="font-family:var(--display);flex:none">${eur(a.prix)}</b></div><div class="row wrap" style="gap:6px;margin-top:4px">${showEtat?etatPill(a,'style="padding:2px 8px"'):''}${sellerHtml(a)}</div><div class="xs muted" style="margin-top:3px">${esc(a.vendeur?.ville||'')} · ${canPickup(a)?'retrait en magasin · ':'envoi · '}${timeAgo(a.createdAt||Date.now())}</div></div></button>`;
@@ -1213,6 +1244,7 @@ function listItem(a,showEtat){
 
 /* ---------- ACHETER ---------- */
 function viewAcheter(){
+  if(S.rs&&!S.veh&&typeof refResultsHtml==='function') return refResultsHtml();
   const act=activeAnnonces();
   let out='<div class="stack">';
   if(!S.veh){
@@ -1221,12 +1253,7 @@ function viewAcheter(){
     const jr=typeof journeeHtml==='function'?journeeHtml():'';
     out+=(jr?'<div class="dsk-pair">'+jr:'')+`<section class="card hero brandhero stack${jr?' compact':''}">
       <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">${esc(typeof heroLead==='function'?heroLead():'Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.')}</p></div>
-      <form class="stack" data-form="plate" style="gap:10px">
-        <label class="small muted" for="plateIn" style="font-weight:600">Votre plaque : on trouve les pièces compatibles</label>
-        <div class="plate"><span class="eu"><i></i>F</span><input id="plateIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" maxlength="9" aria-label="Plaque d'immatriculation"></div>
-        <button class="btn blue block" type="submit">${ico('car')} Trouver les pièces de ma voiture</button>
-        ${S.mode==='db'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
-      </form>
+      <div class="stack ssearch" style="gap:10px">${searchBoxHtml()}</div>
     </section>${jr?'</div>':''}
     <div class="paths">
       <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Référence exacte, payé seulement à la réception.</span></span></a>
@@ -1313,7 +1340,7 @@ function saveBadge(a){ const m=a.marche; if(!m) return ''; const ps=[m.prix,...(
 
 /* Compatibilité en 3 états. « ok » uniquement si les données de correspondance le confirment
    (référence présente dans le catalogue du véhicule). Jamais sur la seule lecture IA ou une déclaration. */
-function compatState(veh,a){ if(!veh) return null; if(veh.ktype&&(a.ktypes||[]).includes(String(veh.ktype))) return 'ok'; const pk=matchPart(veh,a); if(pk&&pk!=='_compat') return 'ok'; if(pk==='_compat'&&a.verifie) return 'ok';
+function compatState(veh,a){ if(!veh) return null; const ex=a.exclu; if(ex&&((ex.ktype&&veh.ktype&&String(veh.ktype)===ex.ktype)||(ex.key&&veh.key===ex.key))) return 'non'; if(veh.ktype&&(a.ktypes||[]).includes(String(veh.ktype))) return 'ok'; const pk=matchPart(veh,a); if(pk&&pk!=='_compat') return 'ok'; if(pk==='_compat'&&a.verifie) return 'ok';
   const known=(a.refs||[]).map(lookupRef).filter(Boolean); if(known.length&&known.every(l=>!(l.vehicles||[]).includes(veh.key))&&Object.keys(veh.parts||{}).length) return 'non';
   return 'verif'; }
 function compatPill(s){ return s==='ok'?`<span class="pill ok" style="width:fit-content">${ico('check')} Compatible</span>`:s==='non'?`<span class="pill bad" style="width:fit-content">✗ Non compatible</span>`:`<span class="pill warn" style="width:fit-content">À vérifier</span>`; }
@@ -1336,6 +1363,7 @@ function openAnnonce(id){
     ${!mine&&!sold?`<div class="row"><button class="btn ghost grow sm" data-act="cart-add" data-id="${a.id}">${ico('box')} Ajouter au panier</button>${(isProViewer()&&(nbSeller>1||a.qte>1))?`<button class="btn ghost grow sm" data-act="lot-open" data-sid="${esc(a.sellerId)}" data-id="${a.id}">${ico('store')} Prix pour un lot</button>`:`<button class="btn ghost grow sm" data-act="fav" data-id="${a.id}">${ico('heart')} ${S.fav.has(a.id)?'Suivie':'Suivre le prix'}</button>`}</div>`:''}
     ${mine?annPerfHtml(a):''}
     ${!mine&&!sold?`<div class="row"><button class="btn ghost grow sm" data-act="msg-open" data-thread="q:${a.id}:${esc(S.me||'')}" data-aid="${a.id}" data-other="${esc(a.sellerId)}">${ico('chat')} Contacter</button><a class="btn ghost grow sm" href="https://wa.me/?text=${encodeURIComponent(a.titre+' · '+eur(a.prix)+' sur Repieces. '+SLOGANS.repart+' '+SHARE_BASE+'#annonce-'+a.id)}" target="_blank" rel="noopener">${ico('share')} WhatsApp</a><button class="icon-btn" data-act="copy" data-text="${SHARE_BASE}#annonce-${a.id}" aria-label="Copier le lien">${ico('copy')}</button><button class="icon-btn" data-act="report-open" data-id="${a.id}" aria-label="Signaler" title="Signaler" style="color:var(--bad)">${ico('flag')}</button></div>`:''}
+    ${erreurCmd(a)?`<div class="note ok">${ico('check')}<div><b>Pièce neuve, jamais montée</b> : elle a simplement été commandée par erreur${a.exclu&&a.exclu.label?` pour une <b>${esc(a.exclu.label)}</b>, sur laquelle elle ne montait pas`:''}. Vérifiez la référence ou votre plaque : on vous dit si elle va sur votre voiture.</div></div>`:''}
     ${a.motif&&MOTIFS[a.motif]?`<div class="row wrap" style="gap:6px"><span class="pill grey">${ico('tag')} ${MOTIFS[a.motif]}</span>${a.prixSrc==='ia'?`<span class="pill grey">prix public estimé</span>`:''}</div>`:''}
     ${compatNote(a,pk)}
     <div class="stack" style="gap:6px"><h3>Références</h3><div class="refs">${a.eurocode?`<span class="ref oem">Eurocode ${esc(a.eurocode)}</span>`:''}${refs.map((r,i)=>`<span class="ref ${i===0&&lk?'oem':''}">${esc(r)}</span>`).join('')||(a.eurocode?'':'<span class="muted small">Référence non renseignée</span>')}</div>${(a.oem||[]).length?`<div class="refs" style="margin-top:4px"><span class="xs muted" style="width:100%">Correspond aux références d’origine${a.oemSrc==='ia'?' (indication à confirmer)':''} :</span>${a.oem.slice(0,8).map(r=>`<span class="ref oem">${esc(r)}</span>`).join('')}</div>`:''}
@@ -1695,6 +1723,7 @@ function viewVendre(){
     <div class="field"><label>État</label><div class="etat-grid" role="radiogroup">${Object.entries(ETAT_CHOIX).map(([k,[t,s]])=>`<button type="button" role="radio" aria-checked="${f.etat===k}" class="etat-c ${f.etat===k?'on':''}" data-act="s-etat" data-v="${k}"><b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
     ${etatFields(f)}
     <div class="field"><label for="sMotif">Pourquoi cette pièce est en vente</label><select class="input" id="sMotif" data-s="motif"><option value="">Choisir</option>${Object.entries(MOTIFS).map(([k,l])=>`<option value="${k}" ${f.motif===k?'selected':''}>${l}</option>`).join('')}</select><p class="help">Affiché sur l’annonce : une pièce neuve non retournable rassure plus qu’une pièce « occasion ».</p></div>
+    <div class="field"><label for="sPour">Elle avait été commandée pour quel véhicule ? <span style="font-weight:400">(facultatif)</span></label><input class="input" id="sPour" data-s="pourPlaque" value="${esc(f.pourPlaque||'')}" placeholder="Plaque, ex. AB-123-CD" autocapitalize="characters" maxlength="17" autocomplete="off"><p class="help">On évitera de la proposer à un acheteur qui a le même véhicule : c’est l’erreur qu’on ne veut pas voir deux fois. La plaque n’est pas affichée.</p></div>
     <div class="field"><label for="sDesc">Description <span style="font-weight:400">(état exact, détails)</span></label><textarea class="input" id="sDesc" data-s="desc" placeholder="Commandée pour un client qui a annulé, jamais déballée…">${esc(f.desc)}</textarea></div></section>
   <section class="card pad stack"><div class="row between"><h3>4 · Prix</h3><button class="btn soft sm" data-act="ai-price-sell" ${f.iaBusy?'disabled':''}>${f.iaBusy?`<span class="spin" style="width:14px;height:14px"></span> ${S.mode==='db'?'Recherche en ligne…':'Estimation…'}`:`${ico(S.mode==='db'?'search':'bolt')} ${S.mode==='db'?'Prix du marché':'Prix cassé IA'}`}</button></div>
     ${f.ia&&f.ia.none?`<div class="note warn">${ico('info')}<div><b>Aucun prix trouvé en ligne</b> pour cette référence exacte. Fixez votre prix : regardez ce que coûte la pièce neuve livrée et mettez-vous nettement en dessous.</div></div>`:f.ia&&f.ia.src?`<div class="note">${ico('search')}<div><b>Prix le plus bas trouvé : ${eur(f.ia.pub)} livré</b>${f.ia.portConnu?'':' (hors port)'} · ${srcHtml(f.ia)}${(f.ia.autres||[]).length?`<br><span class="xs">Aussi : ${f.ia.autres.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener nofollow">${esc(a.site)} ${eur(a.prix)}</a>`).join(' · ')}</span>`:''}</div></div><div class="tip"><span class="tip-ic">${ico('bulb')}</span><div><b>Notre conseil</b><span>Pour une pièce « ${esc(ETATS_C[f.etat]||'neuve')} », affichez environ <b class="num">${eur(Math.max(1,Math.round(f.ia.pub*(1-f.ia.pct/100)*100)/100))}</b>, soit −${f.ia.pct} % sous le prix neuf livré : c’est ce qui part le plus vite. Vous restez libre de votre prix.</span></div></div>`:f.ia?`<div class="note">${ico('bolt')}<div><b>Estimation IA</b> · prix public moyen ${eur(f.ia.pub)}${f.ia.achat?` · achat pro ~${eur(f.ia.achat)}`:''} · confiance ${esc(f.ia.conf)}. Prix cassé proposé à -${S.cassePct} %${f.ia.achat?', jamais sous 90 % du prix d’achat pro':''}.</div></div>`:''}
@@ -1740,6 +1769,7 @@ async function publish(draft){
   const pr=parseFloat(String(f.prixRef).replace(',','.'));
   const a={id,titre:f.titre.trim(),marque:f.marque.trim(),refs,cat:f.cat,etat:f.etat,motif:f.motif||'',prixSrc:f.ia?'ia':'',ean:f.ean||'',prix:r2(prix),prixRef:pr>prix?r2(pr):null,qte:Math.max(1,parseInt(f.qte)||1),taille:f.cat==='vitrage'?'XL':f.taille,eurocode:f.cat==='vitrage'?String(f.eurocode||'').toUpperCase().replace(/\s+/g,''):'',compat:f.lk?f.lk.vehicles:[],oem:(f.oemInfo&&f.oemInfo.oem||[]).slice(0,40),ktypes:(f.oemInfo&&f.oemInfo.fiable&&f.oemInfo.ktypes||[]).slice(0,3000),oemSrc:f.oemInfo?f.oemInfo.source:'',desc:f.desc.trim(),photos:f.photos,retrait:(f.cat==='vitrage'||f.taille==='XL')||(c.type!=='particulier'&&!!f.retrait),scelle:f.etat==='neuf-emballe'&&!!f.scelle,defauts:f.etat==='occasion'||f.etat==='reconditionne'?String(f.defauts||'').trim():'',sansDefaut:!!f.sansDefaut,contenu:String(f.contenu||'').trim(),provenance:String(f.provenance||'').trim(),reco:f.etat==='reconditionne'?{par:String(f.recoPar||'').trim(),justif:f.recoJustif||''}:null,vendeurType:c.type==='particulier'?'particulier':'pro',status:'active',sellerId:S.me,vendeur:{nom:c.nom,type:c.type,ville:f.ville.trim(),cp:f.cp.trim(),ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!f.lk||!!(f.oemInfo&&f.oemInfo.fiable&&(f.oemInfo.ktypes||[]).length),boost:false,createdAt:Date.now()};
   if(br) a.baisse=br; a.prixHist=[]; if(f.ia&&f.ia.src&&f.ia.pub>prix) a.marche={prix:r2(f.ia.pub),site:f.ia.src.site||'',url:f.ia.src.url||'',at:f.ia.src.at||Date.now(),autres:(f.ia.autres||[]).slice(0,3).map(o=>({site:o.site||'',url:o.url||'',prix:+o.livre||+o.prix||0})).filter(o=>o.prix>prix)};
+  { const pp=normPlate(f.pourPlaque||''); if(pp.length>=7){ let v=findVehicle(pp)||findVin(pp); if(!v&&S.mode==='db'){ try{ v=(await Promise.race([apiCall('/vehicule',{plaque:pp}),new Promise((_,rj)=>setTimeout(()=>rj(0),7000))])).veh; }catch{} } if(v) a.exclu={key:v.key||'',ktype:v.ktype?String(v.ktype):'',label:[v.marque,v.modele,v.motor].filter(Boolean).join(' ')}; } else if(ed&&ed.exclu&&!pp) a.exclu=ed.exclu; }
   { const cpS=String(f.cp||c.cp||'').replace(/\D/g,''); if(cpS.length===5){ const g=await geoFetch(cpS).catch(()=>null); if(g) a.geo=g; } }
   let size=JSON.stringify(a).length; while(size>240000&&a.photos.length){ a.photos.pop(); size=JSON.stringify(a).length; toast('Photo retirée : annonce trop lourde.'); }
   if(!(a.prix>0)) a.prix=0; if(pol.controle){ a.status='controle'; a.controleMotif=pol.controle; } if(draft) a.status='brouillon';
@@ -2344,6 +2374,7 @@ function cropDataUrl(src,cadre){ return new Promise(res=>{ let [x0,y0,x1,y1]=cad
     g.drawImage(img,sx,sy,sw,sh,(cv.width-sw*sc)/2,(cv.height-sh*sc)/2,sw*sc,sh*sc); res(cv.toDataURL('image/jpeg',0.82)); }; img.onerror=()=>res(null); img.src=src; }); }
 function scanUse(target){
   const ref=($('#scRef')?.value||'').trim(), marque=($('#scMarque')?.value||'').trim(), des=($('#scDes')?.value||'').trim(), ean=($('#scEan')?.value||'').trim(), cat=$('#scCat')?.value||'';
+  if(target==='search'&&ref&&typeof refSearch==='function'){ S.scanPhoto=null; closeSheet(); refSearch(ref); return; }
   if(target==='search'){ const lk=ref?lookupRef(ref):null; S.q=ref||des||ean; S.veh=null; S.cat='all'; S.scanPhoto=null; closeSheet(); go('acheter'); render(); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },120); toast(lk?'Référence reconnue : '+lk.label:'Recherche : '+S.q); return; }
   if(target==='stock'){ if(!S.stock) S.stock=newStock(); const line=`${ref||ean} ; ${des} ; 1 ; `; S.stock.raw=(S.stock.raw?S.stock.raw.replace(/\s+$/,'')+'\n':'')+line; closeSheet(); render(); toast('Ligne ajoutée : complétez quantité et prix'); return; }
   if(!S.sell) S.sell=newSell(); const f=S.sell;
@@ -3133,7 +3164,7 @@ document.addEventListener('input',e=>{
   if(t.id==='ccExp'){ t.value=t.value.replace(/\D/g,'').slice(0,4).replace(/(\d{2})(?=\d)/,'$1/'); return; }
 });
 document.addEventListener('change',e=>{ const t=e.target; if(t.id==='sCat'&&S.sell){ S.sell.cat=t.value; if(t.value==='vitrage') S.sell.taille='XL'; render(); } if(t.id==='sort'){ S.sort=t.value; render(); } if(t.id==='stMotif'){ S.stock.motif=t.value; } if(t.id==='photoInput'){ addPhotos(t.files); t.value=''; } if(t.id==='kycInput'){ const f=t.files[0]; if(f){ S.kycFile=f.name; S.kycBlob=f; const n=$('#kycFileName'); if(n) n.textContent=f.name; const r=$('#kycRadio'); if(r) r.parentElement.classList.add('on'); } t.value=''; } if(t.id==='stRetrait'){ S.stock.retrait=t.checked; } if(t.dataset.st==='sel'){ const l=S.stock.lines[+t.dataset.i]; if(l){ l.sel=t.checked; render(); } } });
-document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); if(f.dataset.form==='plate'){ S.plate=$('#plateIn').value; findPlate(); } });
+document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); if(f.dataset.form==='plate'){ S.plate=$('#plateIn').value; if(typeof sDetect==='function'&&sDetect(S.plate)==='ref'){ refSearch(S.plate); return; } findPlate(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='lgEmail'||e.target.id==='lgPwd')) ACT['login-do'](); if(e.key==='Enter'&&(e.target.id==='suPwd2')) ACT['signup-do'](); if(e.key==='Enter'&&e.target.id==='msgText'){ e.preventDefault(); sendMessage(); } if(e.key==='Enter'&&e.target.id==='chatText'){ e.preventDefault(); chatSend(); } });
 boot().then(()=>{ if(typeof window.claude==='object'&&window.claude&&typeof window.claude.use==='function'){ window.claude.use('dictation').then(d=>{ S.dict=d||null; if(S.route==='stock') render(); }).catch(()=>{ S.dict=null; }); window.claude.use('downloads').then(d=>{ S.dl=d||null; }).catch(()=>{ S.dl=null; }); window.claude.use('sample').then(async s=>{ S.sample=s||null; if(s){ try{ const lim=await s.limits(); S.sampleImg=!!(lim&&lim.images); }catch{ S.sampleImg=false; } } if(['vendre','stock'].includes(S.route)) render(); }).catch(()=>{ S.sample=null; }); } else { S.dict=null; S.sample=S.mode==='db'?serverSample():null; S.sampleImg=!!S.sample; if(S.sample&&['vendre','stock'].includes(S.route)) render(); } });
 /* ---------- IMPORT PRO : fichier Excel / CSV ou copier-coller → colonnes → vérification → publication ---------- */
@@ -4039,7 +4070,7 @@ function admCroissance(){
 
 /* ---------- 9. contenus et identité ---------- */
 const CONT_KEYS=[['main','Accroche principale'],['perd','Titre de l’accueil'],['chance','Sous-slogan'],['repare','Slogan acheteurs'],['repart','Slogan étiquettes / partage'],['revanche','Slogan vendeurs']];
-var HERO_LEAD_DEF='Pièces jamais montées, d’occasion ou reconditionnées, vendues par des garages, magasins et particuliers. Compatibilité vérifiée, paiement protégé.';
+var HERO_LEAD_DEF='Chaque pièce ici a été mal commandée une fois : neuve, jamais montée, à prix cassé. On vérifie la référence pour que ça ne vous arrive pas.';
 function contenus(){ return cfg().contenus||{}; }
 function sloganOf(k){ const c=contenus(); return (c.slogans&&c.slogans[k])||SLOGANS_DEF[k]||''; }
 function admContenus(){
@@ -4326,6 +4357,105 @@ function journeeHtml(){
   </section>`;
 }
 try{ ACT['jr-go']=el=>{ S.proTab=el.dataset.tab||S.proTab; location.hash=el.dataset.r; render(); }; }catch{}
+/* ============ Recherche unifiée : plaque · référence · description ============
+   Principe : nos clients se sont déjà trompés une fois. On les guide (3 façons de chercher, la plus sûre en premier),
+   on reconnaît ce qu'ils tapent quel que soit l'onglet, et on ne les laisse jamais sur un échec sec. */
+function smodes(){ return [['plaque','car','Ma plaque','Le plus sûr : on identifie votre véhicule exact.'],['ref','tag','Référence','Le plus précis : la référence de votre ancienne pièce, avec ses équivalences.'],['texte','search','Je décris','Ni plaque ni référence ? Décrivez simplement la pièce.']]; }
+function rk(s){ return refKey(s).replace(/O/g,"0").replace(/[IL]/g,"1"); }
+function looksPlate(s){ const n=normPlate(s); return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n)||/^\d{1,4}[A-Z]{2,3}\d{2}$/.test(n); }
+function looksVin(s){ return /^[A-HJ-NPR-Z0-9]{17}$/.test(normPlate(s)); }
+function looksRef(s){ const t=String(s||'').trim(); if(!t||looksPlate(t)||looksVin(t)) return false; const k=refKey(t); if(k.length<5||k.length>22) return false; const d=(k.match(/\d/g)||[]).length; if(d<3) return false; const words=t.replace(/^[A-Za-zÀ-ÿ]{3,}\s+/,'').split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]{4,}$/.test(w)); return !words.length; }
+function sDetect(s){ return looksPlate(s)||looksVin(s)?'plaque':looksRef(s)?'ref':(String(s||'').trim().length>=2?'texte':''); }
+
+function searchBoxHtml(){ const m=S.smode||'plaque'; const sv=S.sval||{}; const cur=smodes().find(x=>x[0]===m);
+  let panel='';
+  if(m==='plaque') panel=`<form class="stack" data-form="plate" style="gap:10px">
+      <div class="plate"><span class="eu"><i></i>F</span><input id="plateIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" maxlength="17" aria-label="Plaque d'immatriculation" value="${esc(sv.plaque||'')}" data-sm="plaque"></div>
+      <div class="shint" id="sHint"></div>
+      <button class="btn blue block" type="submit">${ico('car')} Trouver les pièces de ma voiture</button>
+      ${S.mode==='db'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
+    </form>`;
+  else if(m==='ref') panel=`<form class="stack" data-form="ref" style="gap:10px">
+      <div class="sbox mono">${ico('tag')}<input id="refIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. 7701208265" aria-label="Référence de la pièce" value="${esc(sv.ref||'')}" data-sm="ref" enterkeyhint="search"><button type="button" class="sbox-scan" data-act="scan" data-target="search" aria-label="Scanner la boîte">${ico('camera')}</button></div>
+      <div class="shint" id="sHint"></div>
+      <button class="btn blue block" type="submit">${ico('search')} Trouver la pièce</button>
+      <p class="help">Référence d’origine (constructeur) ou de marque (Bosch, Valeo…), sur la boîte, l’étiquette ou la facture. Espaces, points et tirets ne comptent pas.</p>
+    </form>`;
+  else panel=`<form class="stack" data-form="texte" style="gap:10px">
+      <div class="sbox">${ico('search')}<input id="txtIn" autocomplete="off" placeholder="Ex. plaquettes avant Clio 4" aria-label="Décrivez la pièce" value="${esc(sv.texte||'')}" data-sm="texte" enterkeyhint="search"></div>
+      <div class="shint" id="sHint"></div>
+      <button class="btn blue block" type="submit">${ico('search')} Rechercher</button>
+      <div class="row wrap" style="gap:6px">${Object.entries(CATS).slice(0,4).map(([k,l])=>`<button type="button" class="chip" style="padding:4px 10px;font-size:12.5px" data-act="cat-go" data-cat="${k}">${l}</button>`).join('')}</div>
+    </form>`;
+  return `<div class="stabs" role="tablist">${smodes().map(([k,i,l])=>`<button type="button" role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="smode" data-m="${k}">${ico(i)}<span>${l}</span></button>`).join('')}</div>
+    <p class="stab-sub">${cur[3]}</p>${panel}`; }
+
+/* indication en direct : on reconnaît ce que la personne tape, même dans le « mauvais » onglet */
+function sHintUpdate(inp){ const h=$('#sHint'); if(!h) return; const v=inp.value; const m=inp.dataset.sm; const d=sDetect(v);
+  if(!v.trim()){ h.innerHTML=''; return; }
+  if(m==='plaque'&&d==='ref') h.innerHTML=`<span>${ico('info')} Ceci ressemble à une référence de pièce.</span><button type="button" data-act="smode-switch" data-m="ref">Chercher par référence</button>`;
+  else if(m==='plaque'&&d==='texte'&&/[a-zà-ÿ]{4,}/i.test(v)) h.innerHTML=`<span>${ico('info')} Vous décrivez une pièce ?</span><button type="button" data-act="smode-switch" data-m="texte">Chercher par description</button>`;
+  else if(m!=='plaque'&&d==='plaque') h.innerHTML=`<span>${ico('car')} Ceci ressemble à une ${looksVin(v)?'n° de série (VIN)':'plaque'}.</span><button type="button" data-act="smode-switch" data-m="plaque">Chercher par plaque</button>`;
+  else if(m==='texte'&&d==='ref') h.innerHTML=`<span>${ico('check')} Référence reconnue : on cherchera aussi ses équivalences.</span>`;
+  else if(m==='ref'&&d==='texte') h.innerHTML=`<span>${ico('info')} Une référence contient en général des chiffres.</span><button type="button" data-act="smode-switch" data-m="texte">Chercher par description</button>`;
+  else if(m==='ref'&&d==='ref') h.innerHTML=`<span>${ico('check')} ${esc(refKey(v))}</span>`;
+  else h.innerHTML=''; }
+
+/* ---- recherche par référence + équivalences ---- */
+async function refSearch(raw){ raw=String(raw||'').trim(); if(refKey(raw).length<3){ toast('Saisissez une référence (au moins 3 caractères).'); return; }
+  S.rs={q:raw,k:rk(raw),busy:S.mode==='db'&&isLogged(),srv:null}; S.veh=null; S.sval={...(S.sval||{}),ref:raw};
+  try{ const h=JSON.parse(localStorage.getItem('rp2_refs')||'[]').filter(x=>rk(x)!==rk(raw)); h.unshift(raw); localStorage.setItem('rp2_refs',JSON.stringify(h.slice(0,5))); }catch{}
+  if(S.route!=='acheter') go('acheter'); render(); window.scrollTo(0,0);
+  if(S.rs.busy){ const cur=S.rs; try{ cur.srv=await apiCall('/oem',{action:'piece',ref:raw}); }catch{} cur.busy=false; if(S.rs===cur) render(); } }
+function refMatches(rs){ const act=activeAnnonces(); const K=rs.k; const lk=lookupRef(rs.q); const srv=rs.srv||{};
+  const oemSet=new Set([K,...(srv.oem||[]).map(rk)]); if(lk) for(const h of lk.parts) for(const r of [...(h.p.oem||[]),...(h.p.eq||[])]) oemSet.add(rk(r));
+  const refsOf=a=>[...(a.refs||[]),a.eurocode,a.ean].filter(Boolean).map(rk);
+  const exact=act.filter(a=>refsOf(a).includes(K));
+  for(const a of exact) for(const o of (a.oem||[])) oemSet.add(rk(o));
+  const ex=new Set(exact.map(a=>a.id)); const equiv=[]; const why={};
+  for(const a of act){ if(ex.has(a.id)) continue; const hit=[...(a.oem||[]),...(a.refs||[])].find(r=>oemSet.has(rk(r))); if(hit){ equiv.push(a); why[a.id]=hit; } }
+  const eq=new Set(equiv.map(a=>a.id));
+  const proches=K.length>=5?act.filter(a=>!ex.has(a.id)&&!eq.has(a.id)&&[...refsOf(a),...(a.oem||[]).map(rk)].some(r=>r.length>=5&&(r.includes(K)||(K.length>=7&&K.includes(r))))):[];
+  const oems=[...new Set([...(srv.oem||[]),...(lk?lk.parts.flatMap(h=>h.p.oem||[]):[])])].filter(o=>rk(o)!==K).slice(0,8);
+  const vehs=lk?lk.vehicles.map(vk=>VEHICLES[vk]).filter(Boolean).map(v=>v.marque+' '+v.modele):[];
+  return {exact:exact.sort(sorter()),equiv:equiv.sort(sorter()),proches:proches.sort(sorter()),why,oems,vehs,label:lk&&lk.label,ktypes:(srv.ktypes||[]).length,fiable:srv.fiable!==false}; }
+function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exact.length+r.equiv.length; const g=garageList();
+  const item=(a,tag)=>`<div class="rs-item">${tag?`<div class="rs-why ${tag[0]}">${tag[1]}</div>`:''}${cardItem(a)}</div>`;
+  let out=`<div class="stack"><button class="rs-back" data-act="rs-clear">${ico('chev','back')} Nouvelle recherche</button>
+  <section class="card rs-head stack" style="gap:10px">
+    <div class="row" style="gap:12px;align-items:center"><div class="rs-ic">${ico('tag')}</div><div class="grow" style="min-width:0"><div class="xs muted" style="font-weight:600;text-transform:uppercase;letter-spacing:.04em">Référence recherchée</div><div class="rs-ref">${esc(rs.q)}</div>${r.label?`<div class="small muted">${esc(r.label)}</div>`:''}</div></div>
+    ${rs.busy?`<div class="rs-status">${'<span class="spin"></span>'} Recherche des références d’origine et des équivalences…</div>`
+      :`<div class="rs-status ${n?'ok':''}">${n?`${ico('check')} <b>${n} pièce${n>1?'s':''} en vente</b>${r.exact.length&&r.equiv.length?`<span>(${r.exact.length} identique${r.exact.length>1?'s':''}, ${r.equiv.length} équivalente${r.equiv.length>1?'s':''})</span>`:''}`:`${ico('info')} Pas encore en vente sur Repieces`}</div>`}
+    ${r.oems.length?`<div><div class="xs muted" style="margin-bottom:6px">Correspond aux références d’origine${r.fiable?'':' (trouvées automatiquement, à confirmer)'} :</div><div class="refs">${r.oems.map(o=>`<button class="ref oem" data-act="rs-go" data-ref="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`:''}
+    ${r.vehs.length||r.ktypes?`<div class="small">${ico('car')} Se monte ${r.vehs.length?'notamment sur : <b>'+esc(r.vehs.slice(0,4).join(', '))+'</b>':'sur '+r.ktypes+' version'+(r.ktypes>1?'s':'')+' de véhicules'}</div>`:''}
+  </section>
+  <div class="note blue">${ico('shield')}<div><b>Pour ne pas se tromper :</b> comparez avec la référence de votre ancienne pièce${g.length?'':', ou ajoutez votre plaque'}. Votre paiement reste bloqué jusqu’à la réception.${g.length?'':`<div style="margin-top:8px"><button class="btn ghost sm" data-act="rs-plate">${ico('car')} Ajouter ma plaque</button></div>`}</div></div>`;
+  if(r.exact.length) out+=`<div class="section-h"><h2>Référence identique</h2><span class="xs muted">${r.exact.length}</span></div><div class="grid">${r.exact.map(a=>item(a,['ok',ico('check')+' Même référence'])).join('')}</div>`;
+  if(r.equiv.length) out+=`<div class="section-h"><h2>Équivalences</h2><span class="xs muted">autres marques, même pièce d’origine</span></div><div class="grid">${r.equiv.map(a=>item(a,['eq',ico('check')+' Équivalent<br>OEM '+esc(r.why[a.id])])).join('')}</div>`;
+  if(r.proches.length) out+=`<div class="section-h"><h2>Références proches</h2><span class="xs muted">à vérifier avant d’acheter</span></div><div class="grid">${r.proches.slice(0,8).map(a=>item(a,['warn','À vérifier : référence approchante'])).join('')}</div>`;
+  if(!n){ out+=`<section class="card pad stack rs-empty" style="gap:12px"><div><h3>Personne ne vend encore cette référence</h3><p class="small muted" style="margin:4px 0 0">C’est fréquent pour une pièce précise. Les garages et magasins partenaires mettent en ligne chaque jour : on vous prévient dès qu’elle ou un équivalent arrive.</p></div>
+      <button class="btn primary block" data-act="rs-demande">${ico('bell')} Me prévenir dès qu’elle arrive</button>
+      <details class="rs-tips"><summary>Vérifier la référence</summary><ul class="small"><li>Les espaces, points et tirets ne comptent pas.</li><li>On teste déjà les confusions O / 0 et I / 1.</li><li>Vous avez la référence d’une marque (Bosch, Valeo…) ? Essayez aussi celle du constructeur, souvent sur la facture du garage.</li><li>Ou cherchez autrement :</li></ul><div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="rs-plate">${ico('car')} Par ma plaque</button><button class="btn ghost sm" data-act="rs-texte">${ico('search')} Par description</button></div></details></section>`; }
+  else out+=`<button class="band" data-act="rs-demande" style="width:100%;text-align:left;background:var(--card);border-color:var(--line)"><div class="grow"><b>Pas le bon prix ou le bon état ?</b><span>On vous prévient dès qu’une autre offre pour cette référence est publiée.</span></div><span class="btn blue sm">${ico('bell')} Me prévenir</span></button>`;
+  out+=`<div class="foot">${slog('perd')}${legalLinks()}</div></div>`; return out; }
+
+function texteSearch(v){ v=String(v||'').trim(); if(!v){ toast('Décrivez la pièce recherchée.'); return; }
+  const d=sDetect(v); if(d==='ref'){ refSearch(v); return; } if(d==='plaque'){ S.plate=v; S.smode='plaque'; findPlate(); return; }
+  S.q=v; S.cat='all'; S.veh=null; S.rs=null; if(S.route!=='acheter') go('acheter'); render(); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+
+Object.assign(ACT,{
+  'smode':el=>{ S.smode=el.dataset.m; render(); setTimeout(()=>{ const i=$('#plateIn,#refIn,#txtIn'); if(i&&window.innerWidth>700) i.focus(); },30); },
+  'smode-switch':el=>{ const i=$('#plateIn,#refIn,#txtIn'); const v=i?i.value:''; S.sval={...(S.sval||{}),[el.dataset.m]:v}; S.smode=el.dataset.m; render(); setTimeout(()=>{ const n=$('#plateIn,#refIn,#txtIn'); if(n){ n.focus(); const h=$('#sHint'); if(h) h.innerHTML=''; } },30); },
+  'rs-clear':()=>{ S.rs=null; render(); window.scrollTo(0,0); },
+  'rs-go':el=>refSearch(el.dataset.ref),
+  'rs-plate':()=>{ S.rs=null; S.smode='plaque'; render(); window.scrollTo(0,0); setTimeout(()=>{ const i=$('#plateIn'); if(i) i.focus(); },60); },
+  'rs-texte':()=>{ S.rs=null; S.smode='texte'; render(); window.scrollTo(0,0); setTimeout(()=>{ const i=$('#txtIn'); if(i) i.focus(); },60); },
+  'rs-demande':()=>{ const q=S.rs?S.rs.q:''; openDemande('',''); setTimeout(()=>{ const l=$('#dmLabel'); if(l&&!l.value) l.value='Référence '+q; },40); },
+});
+const _catGo=ACT['cat-go']; ACT['cat-go']=(el,e)=>{ S.rs=null; return _catGo(el,e); };
+const _chgVeh=ACT['change-veh']; if(_chgVeh) ACT['change-veh']=(el,e)=>{ S.rs=null; return _chgVeh(el,e); };
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.sm){ S.sval={...(S.sval||{}),[t.dataset.sm]:t.value}; if(t.id==='plateIn') S.plate=t.value; sHintUpdate(t); } });
+document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; if(f.dataset.form==='ref'){ e.preventDefault(); refSearch($('#refIn').value); } else if(f.dataset.form==='texte'){ e.preventDefault(); texteSearch($('#txtIn').value); } });
 </script>
 </body>
 </html>
