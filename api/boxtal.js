@@ -94,6 +94,22 @@ async function contentId() {
   return CONTENT;
 }
 
+// Renvoie le PDF de l'étiquette (base64) pour un téléchargement direct sans quitter l'appli.
+async function labelPdf(req, sb) {
+  const user = await C.requireUser(req, sb);
+  const me = await C.getDoc(sb, 'comptes', user.id);
+  const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
+  if (!o) throw C.httpErr(404, 'Commande introuvable');
+  if (o.sellerId !== user.id && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
+  const url = o.boxtal && o.boxtal.labelUrl;
+  if (!url || !/^https:\/\/[a-z0-9.-]*boxtal\.com\//i.test(url)) throw C.httpErr(404, 'Étiquette pas encore disponible');
+  const r = await fetch(url);
+  if (!r.ok) throw C.httpErr(502, 'Étiquette indisponible chez Boxtal (' + r.status + ')');
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 4e6) throw C.httpErr(502, 'Étiquette trop volumineuse');
+  return { name: 'etiquette-' + String(o.id).slice(-8) + '.pdf', b64: buf.toString('base64') };
+}
+
 async function label(req, sb) {
   const user = await C.requireUser(req, sb);
   const me = await C.getDoc(sb, 'comptes', user.id);
@@ -202,6 +218,7 @@ const main = C.handler(async (req, res) => {
   if (action === 'relais') return res.status(200).json(await relais(req));
   if (action === 'ping') { const a = process.env.BOXTAL_ACCESS_KEY || '', k = process.env.BOXTAL_SECRET_KEY || ''; let tok = null; try { await bearer(); tok = 'ok'; } catch (e) { tok = e.message; } return res.status(200).json({ env: BASE, accessLen: a.trim().length, secretLen: k.trim().length, token: tok }); }
   if (action === 'label') return res.status(200).json(await label(req, sb));
+  if (action === 'pdf') return res.status(200).json(await labelPdf(req, sb));
   if (action === 'subscribe') return res.status(200).json(await subscribe(req, sb));
   throw C.httpErr(400, 'Action inconnue');
 });
