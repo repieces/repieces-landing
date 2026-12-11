@@ -4760,7 +4760,9 @@ Object.assign(ACT,{
 const LBL={};
 function lblMobile(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent); }
 async function lblBlob(id){ if(LBL[id]) return LBL[id]; const r=await apiCall('/boxtal',{action:'pdf',orderId:id}); const bin=atob(r.b64); const u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-  const blob=new Blob([u8],{type:'application/pdf'}); return (LBL[id]={blob,url:URL.createObjectURL(blob),name:r.name||'etiquette.pdf'}); }
+  const blob=new Blob([u8],{type:'application/pdf'}); const c=S.commandes.find(x=>x.id===id)||{}; const bx=c.boxtal||{}; const trk=String((bx.tracking&&bx.tracking.number)||c.tracking||'').replace(/[^A-Za-z0-9]/g,'');
+  const tr=String(c.carrier||(c.mode==='relay'?'Mondial Relay':c.mode==='dom'?'Colissimo':'Etiquette')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return (LBL[id]={blob,url:URL.createObjectURL(blob),name:(trk?tr+'_'+trk:(r.name||'etiquette').replace(/\.pdf$/,''))+'.pdf'}); }
 function lblSheet(id,state,err){ const c=S.commandes.find(x=>x.id===id)||{}; const bx=c.boxtal||{}; const trk=(bx.tracking&&bx.tracking.number)||'';
   const info=[c.carrier||(c.mode==='relay'?'Mondial Relay':'Colissimo'),c.poids?String(c.poids).replace('.',',')+' kg':'',trk?'suivi '+trk:''].filter(Boolean).join(' · ');
   const L=LBL[id]; const busy=state==='load';
