@@ -169,6 +169,11 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.sg-box{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(36,20,90,.35);padding:6px;max-height:min(60vh,420px);overflow:auto}
+.sg-it{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:15px;color:#3F3B4E;text-align:left;cursor:pointer}
+.sg-it svg{flex:none;width:16px;height:16px;color:#9A93B5}.sg-it:hover,.sg-it.on{background:#F3EEFE}
+.sg-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg-l b{color:#1A1530}.sg-l em{font-style:normal;color:var(--muted);font-size:13px}
+.sg-n{flex:none;font-size:12px;font-weight:800;color:var(--violet);background:#EDE9FE;border-radius:9px;padding:2px 8px}.sg-0{flex:none;font-size:11.5px;color:var(--muted)}
 .act-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1A1530;color:#fff;font-size:13px}
 .act-av{flex:none;width:26px;height:26px;border-radius:8px;background:var(--violet);display:grid;place-items:center;font-weight:800;font-size:11px}
 .act-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.act-x{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:9px;cursor:pointer}
@@ -1340,7 +1345,7 @@ function notifs(){ if(!isLogged()) return []; const out=[]; const threads={}; fo
 function needsAction(c){ if(!c||!S.me) return false; const mine=c.buyerId===S.me, sold=c.sellerId===S.me; if(sold && c.status==='payee') return true; if(mine && c.status==='expediee') return true; return false; }
 function activeAnnonces(){ const vac=new Set(S.comptes.filter(c=>c.vacances).map(c=>c.id)); return S.annonces.filter(a=>a.status==='active'&&!isExpired(a)&&!vac.has(a.sellerId)); }
 function sorter(){ const boost=(a,b)=>(isBoosted(b)?1:0)-(isBoosted(a)?1:0); const f=S.sort==='prix-asc'?(a,b)=>a.prix-b.prix : S.sort==='prix-desc'?(a,b)=>b.prix-a.prix : S.sort==='dist'?(a,b)=>(distKm(a)??9e9)-(distKm(b)??9e9) : S.sort==='baisse'?(a,b)=>((refPrix(b)?1-b.prix/refPrix(b):0)-(refPrix(a)?1-a.prix/refPrix(a):0))||((b.createdAt||0)-(a.createdAt||0)) : (a,b)=>(b.createdAt||0)-(a.createdAt||0); return (a,b)=>boost(a,b)||f(a,b); }
-function filtered(list){ const q=refKey(S.q), ql=S.q.trim().toLowerCase(); return applyFilters(list).filter(a=> (S.cat==='all'||a.cat===S.cat) && (!ql || a.titre.toLowerCase().includes(ql) || (a.marque||'').toLowerCase().includes(ql) || (a.refs||[]).some(r=>refKey(r).includes(q)) || (q.length>=4&&(a.oem||[]).some(r=>refKey(r).includes(q))) || (a.eurocode&&refKey(a.eurocode).includes(q)) || (a.desc||'').toLowerCase().includes(ql))).sort(sorter()); }
+function filtered(list){ const q=refKey(S.q), ql=S.q.trim().toLowerCase(); return applyFilters(list).filter(a=> (S.cat==='all'||a.cat===S.cat) && (!ql || a.titre.toLowerCase().includes(ql) || (typeof sgMatch==='function'&&sgToks(S.q).length&&sgMatch(sgToks(S.q),`${a.titre} ${a.marque||''} ${CATS[a.cat]||''}`)>0) || (a.marque||'').toLowerCase().includes(ql) || (a.refs||[]).some(r=>refKey(r).includes(q)) || (q.length>=4&&(a.oem||[]).some(r=>refKey(r).includes(q))) || (a.eurocode&&refKey(a.eurocode).includes(q)) || (a.desc||'').toLowerCase().includes(ql))).sort(sorter()); }
 function sellerHtml(a){ const v=a.vendeur||{}; const c=compteOf(a.sellerId); return `<span class="seller ${v.type||''}"><i class="dot"></i>${esc(v.nom||'Vendeur')} · ${TYPES[v.type]||''}${kycOk(c)?' ✓':''}</span>`; }
 function erreurCmd(a){ return ['neuf-emballe','neuf-sans-emballage'].includes(a.etat)&&['erreur-commande','non-retournable','achat-internet','double','stock-dormant'].includes(a.motif); }
 function etatPill(a,extra=''){ return `<span class="pill ${a.etat==='occasion'?'grey':a.etat==='reconditionne'?'blue':a.etat==='neuf-emballe'?'ok':'warn'}" ${extra}>${ETATS_C[a.etat]||''}</span>`; }
@@ -4966,6 +4971,68 @@ Object.assign(ACT,{
     try{ await apiCall('/equipe',{action:'remove',id:el.dataset.id}); S.teamList=(S.teamList||[]).filter(x=>x.id!==el.dataset.id); toast('Accès retiré'); render(); }catch(e){ toast(e.message); } },
 });
 document.addEventListener('change',async e=>{ const t=e.target; if(!t.classList||!t.classList.contains('team-role')) return; try{ await apiCall('/equipe',{action:'role',id:t.dataset.id,role:t.value}); const m=(S.teamList||[]).find(x=>x.id===t.dataset.id); if(m) m.role=t.value; toast('Rôle mis à jour'); }catch(err){ toast(err.message); } });
+/* ============ Recherche : suggestions automatiques + correspondance par mots ============ */
+const SG_STOP=new Set(['de','du','des','la','le','les','pour','a','au','aux','et','en','un','une','d','l','sur','avec']);
+const SG_LEX=['plaquettes de frein avant','plaquettes de frein arrière','disques de frein avant','disques de frein arrière','kit plaquettes et disques','étrier de frein','flexible de frein','mâchoires de frein','tambour de frein','câble de frein à main','maître-cylindre de frein','capteur ABS','témoin d’usure de plaquettes',
+'filtre à huile','filtre à air','filtre d’habitacle','filtre à gasoil','filtre à essence','kit vidange','huile moteur 5W30','huile moteur 5W40','liquide de refroidissement','liquide de frein','bougies d’allumage','bougies de préchauffage','bobine d’allumage',
+'kit de distribution','kit de distribution avec pompe à eau','chaîne de distribution','courroie d’accessoires','galet tendeur','poulie damper','pompe à eau','thermostat','radiateur moteur','durite de radiateur','vase d’expansion','ventilateur de radiateur','joint de culasse','support moteur','turbo','vanne EGR','filtre à particules (FAP)','catalyseur','silencieux d’échappement','sonde lambda','injecteur','pompe à injection','débitmètre d’air','capteur PMH','capteur de température','volant moteur bimasse',
+'kit d’embrayage','butée d’embrayage','émetteur d’embrayage','récepteur d’embrayage','cardan','soufflet de cardan','boîte de vitesses','roulement de roue','moyeu de roue',
+'amortisseurs avant','amortisseurs arrière','ressorts de suspension','coupelle d’amortisseur','triangle de suspension','rotule de suspension','rotule de direction','biellette de barre stabilisatrice','silent bloc','crémaillère de direction','pompe de direction assistée',
+'batterie 12V','alternateur','démarreur','faisceau électrique','calculateur moteur','neiman','commodo','lève-vitre','moteur d’essuie-glace','balais d’essuie-glace','klaxon',
+'phare avant','feu arrière','ampoule H7','ampoule H4','antibrouillard','rétroviseur extérieur','glace de rétroviseur','pare-chocs avant','pare-chocs arrière','capot','aile avant','calandre','hayon','portière','poignée de porte','serrure de porte','pare-brise','vitre latérale','lunette arrière',
+'compresseur de climatisation','condenseur de climatisation','filtre déshydrateur','pulseur d’air','kit d’attelage','jantes','pneus','enjoliveurs'];
+function sgN(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
+function sgToks(s){ return sgN(s).split(' ').filter(w=>w&&!SG_STOP.has(w)); }
+function sgLev1(a,b){ if(Math.abs(a.length-b.length)>1) return false; let i=0,j=0,d=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++d>1) return false; if(a.length>b.length) i++; else if(b.length>a.length) j++; else { i++; j++; } } return d+(a.length-i)+(b.length-j)<=1; }
+/* un mot de la recherche correspond à un mot du texte : préfixe, singulier/pluriel, ou une faute de frappe sur les mots longs */
+function sgWordHit(q,w){ if(w.startsWith(q)) return 2; const qs=q.replace(/s$/,''), ws=w.replace(/s$/,''); if(qs.length>=3&&ws.startsWith(qs)) return 2; if(q.length>=5&&sgLev1(qs,ws.slice(0,qs.length+1))) return 1; if(q.length>=5&&sgLev1(qs,ws)) return 1; return 0; }
+function sgMatch(qt,text){ const tw=sgToks(text); let sc=0; for(const q of qt){ let best=0; for(const w of tw){ const h=sgWordHit(q,w); if(h>best) best=h; if(best===2) break; } if(!best) return 0; sc+=best; } return sc; }
+let _sgLexCache=null, _sgLexKey='';
+function sgLexicon(){ const act=activeAnnonces(); const key=act.length+'|'+(S.veh?S.veh.key:''); if(_sgLexCache&&_sgLexKey===key) return _sgLexCache;
+  const m=new Map(); const add=(l,k)=>{ const n=sgN(l); if(n.length<3) return; const e=m.get(n)||{l,kind:k}; if(k==='part'&&e.kind!=='part') e.kind='part'; m.set(n,e); };
+  for(const l of SG_LEX) add(l,'lex');
+  for(const c of Object.values(CATS||{})) add(c,'cat');
+  _sgLexCache=[...m.values()]; _sgLexKey=key; return _sgLexCache; }
+function sgMatchT(qt,tw){ let sc=0; for(const q of qt){ let best=0; for(const w of tw){ const h=sgWordHit(q,w); if(h>best) best=h; if(best===2) break; } if(!best) return 0; sc+=best; } return sc; }
+let _sgAnn=null,_sgAnnK='';
+function sgAnnToks(){ const act=activeAnnonces(); const k=act.length+':'+(act[0]&&act[0].id); if(_sgAnn&&_sgAnnK===k) return _sgAnn; _sgAnn=act.map(a=>sgToks(`${a.titre} ${a.marque||''} ${CATS[a.cat]||''}`)); _sgAnnK=k; return _sgAnn; }
+function sgCount(label){ const qt=sgToks(label); if(!qt.length) return 0; let n=0; for(const tw of sgAnnToks()) if(sgMatchT(qt,tw)) n++; return n; }
+function sgSuggest(raw){ const qt=sgToks(raw); if(!qt.length||sgN(raw).length<2) return []; const out=[];
+  for(const e of sgLexicon()){ const sc=sgMatch(qt,e.l); if(!sc) continue; const n=sgN(e.l); out.push({l:e.l,sc:sc+(n.startsWith(sgN(raw))?3:0)+(e.kind==='part'?1:0)-n.length/200}); }
+  // marques présentes dans les annonces (« plaquettes bosch »)
+  const brands=new Set(activeAnnonces().map(a=>a.marque).filter(Boolean));
+  for(const b of brands){ const bt=sgToks(b); const rest=qt.filter(q=>!bt.some(w=>sgWordHit(q,w)===2)); if(!rest.length||rest.length===qt.length) continue;
+    const base=sgLexicon().map(e=>({l:e.l,sc:sgMatch(rest,e.l)})).filter(x=>x.sc).sort((x,y)=>y.sc-x.sc||x.l.length-y.l.length).slice(0,3);
+    for(const x of base) out.push({l:x.l+' '+b,sc:x.sc+5}); }
+  const seen=new Set(); const res=[];
+  for(const s of out.sort((a,b)=>b.sc-a.sc)){ const k=sgN(s.l); if(seen.has(k)) continue; seen.add(k); s.n=sgCount(s.l); res.push(s); if(res.length>=14) break; }
+  res.sort((a,b)=>(b.n>0)-(a.n>0)||b.sc-a.sc); return res.slice(0,7); }
+
+/* ---- liste déroulante ---- */
+let _sgFor=null, _sgIdx=-1, _sgT=null;
+function sgBox(){ let d=document.getElementById('sgBox'); if(!d){ d=document.createElement('div'); d.id='sgBox'; d.className='sg-box'; d.setAttribute('role','listbox'); document.body.appendChild(d); } return d; }
+function sgHide(){ const d=document.getElementById('sgBox'); if(d) d.hidden=true; _sgFor=null; _sgIdx=-1; }
+function sgPlace(inp){ const d=sgBox(); const host=inp.closest('.sbox,.input')||inp; const r=host.getBoundingClientRect(); d.style.left=Math.max(8,r.left)+'px'; d.style.top=(r.bottom+6)+'px'; d.style.width=Math.min(r.width,window.innerWidth-16)+'px'; }
+function sgHl(l,raw){ const qt=sgToks(raw); return l.split(/(\s+)/).map(w=>{ const n=sgN(w); return n&&qt.some(q=>sgWordHit(q,n)===2)?`<b>${esc(w)}</b>`:esc(w); }).join(''); }
+function sgShow(inp){ const v=inp.value; const list=sgSuggest(v); const d=sgBox(); if(!list.length||document.activeElement!==inp){ sgHide(); return; }
+  _sgFor=inp; _sgIdx=-1; const veh=S.veh?vehLabel(S.veh):'';
+  d.innerHTML=list.map((s,i)=>`<button type="button" class="sg-it" role="option" data-i="${i}" data-v="${esc(s.l)}">${ico('search')}<span class="sg-l">${sgHl(s.l,v)}${veh&&inp.id==='q'?`<em> · ${esc(veh)}</em>`:''}</span>${s.n?`<span class="sg-n">${s.n}</span>`:''}</button>`).join('');
+  sgPlace(inp); d.hidden=false; }
+function sgPick(label,inp){ inp=inp||_sgFor; sgHide(); if(!inp) return; inp.value=label;
+  if(inp.id==='txtIn'){ S.sval={...(S.sval||{}),texte:label}; texteSearch(label); }
+  else if(inp.id==='q'){ S.q=label; render(); const n=$('#q'); if(n){ n.value=label; } }
+  else { inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  if(!sgCount(label)&&typeof logMiss==='function') logMiss('texte',label,S.veh?vehLabel(S.veh):''); }
+document.addEventListener('input',e=>{ const t=e.target; if(!t||(t.id!=='txtIn'&&t.id!=='q')) return; clearTimeout(_sgT); _sgT=setTimeout(()=>sgShow(t),90); });
+document.addEventListener('focusin',e=>{ const t=e.target; if(t&&(t.id==='txtIn'||t.id==='q')&&t.value.trim().length>=2) sgShow(t); });
+document.addEventListener('keydown',e=>{ const d=document.getElementById('sgBox'); if(!d||d.hidden||e.target!==_sgFor) return; const it=[...d.querySelectorAll('.sg-it')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); _sgIdx=(_sgIdx+(e.key==='ArrowDown'?1:-1)+it.length)%it.length; it.forEach((b,i)=>b.classList.toggle('on',i===_sgIdx)); }
+  else if(e.key==='Enter'&&_sgIdx>=0){ e.preventDefault(); e.stopPropagation(); sgPick(it[_sgIdx].dataset.v); }
+  else if(e.key==='Escape') sgHide(); },true);
+document.addEventListener('mousedown',e=>{ const b=e.target.closest&&e.target.closest('.sg-it'); if(b){ e.preventDefault(); sgPick(b.dataset.v); return; } if(!(e.target.closest&&e.target.closest('#sgBox'))&&e.target!==_sgFor) sgHide(); });
+document.addEventListener('touchstart',e=>{ if(!(e.target.closest&&e.target.closest('#sgBox'))&&e.target!==_sgFor) sgHide(); },{passive:true});
+window.addEventListener('scroll',()=>{ if(_sgFor) sgPlace(_sgFor); },{passive:true}); window.addEventListener('resize',()=>{ if(_sgFor) sgPlace(_sgFor); });
+document.addEventListener('submit',()=>sgHide(),true); window.addEventListener('hashchange',sgHide);
 </script>
 </body>
 </html>
