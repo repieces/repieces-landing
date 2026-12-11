@@ -30,6 +30,10 @@ module.exports = C.handler(async (req, res) => {
     const a = await C.getDoc(sb, 'annonces', it.aid);
     if (!a || a.status !== 'active') throw C.httpErr(409, `« ${a ? a.titre : 'Cette pièce'} » n'est plus disponible.`);
     if ((a.qte || 1) < it.qte) throw C.httpErr(409, `Il ne reste que ${a.qte || 1} exemplaire(s) de « ${a.titre} ».`);
+    { const held = await reservedQty(sb, it.aid, user.id); const dispo = (a.qte || 1) - held;
+      if (dispo < it.qte) throw C.httpErr(409, dispo <= 0
+        ? `Un autre acheteur est en train de payer « ${a.titre} ». La pièce lui est réservée pendant son paiement (30 min maximum) : réessayez un peu plus tard, ou ajoutez-la à vos favoris pour être prévenu.`
+        : `Il ne reste que ${dispo} exemplaire(s) disponible(s) de « ${a.titre} » : d'autres sont en cours de paiement.`); }
     if (a.sellerId === user.id) throw C.httpErr(400, 'Vous ne pouvez pas acheter votre propre pièce.');
     if (a.visibilite === 'pro' && !C.isVerifiedPro(buyer) && !C.isAdminUser(user, buyer)) throw C.httpErr(403, `« ${a.titre} » est réservée aux professionnels vérifiés.`);
     if ((+a.minQte || 1) > it.qte) throw C.httpErr(400, `« ${a.titre} » se commande par ${+a.minQte} minimum.`);
@@ -126,3 +130,14 @@ module.exports = C.handler(async (req, res) => {
   await C.patchDoc(sb, 'commandes', id, { stripe: { sessionId: session.id } });
   res.status(200).json({ url: session.url, orderId: id, total });
 });
+
+/* Réservation pendant le paiement : une commande « attente_paiement » de moins de 31 min bloque ses exemplaires
+   (la session Stripe expire à 30 min, et le webhook checkout.session.expired supprime la commande). */
+async function reservedQty(sb, aid, exceptBuyer) {
+  const since = Date.now() - 31 * 60 * 1000;
+  const { data, error } = await sb.from('commandes').select('data').contains('data', { status: 'attente_paiement', items: [{ aid }] }).limit(100);
+  if (error) { console.error('reservedQty', error.message); return 0; }
+  let n = 0;
+  for (const r of data || []) { const d = r.data || {}; if ((d.createdAt || 0) < since || (exceptBuyer && d.buyerId === exceptBuyer)) continue; const x = (d.items || []).find((y) => y.aid === aid); if (x) n += +x.qte || 1; }
+  return n;
+}
