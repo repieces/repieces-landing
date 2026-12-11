@@ -169,6 +169,11 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.act-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1A1530;color:#fff;font-size:13px}
+.act-av{flex:none;width:26px;height:26px;border-radius:8px;background:var(--violet);display:grid;place-items:center;font-weight:800;font-size:11px}
+.act-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.act-x{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:9px;cursor:pointer}
+.team-inv{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:6px}@media(max-width:420px){.team-inv{grid-template-columns:1fr 1fr}.team-inv input{grid-column:1/-1}}
+.input.sm{height:36px;padding:0 8px;font-size:13px;width:auto}
 .rv-hero{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:linear-gradient(135deg,#1A1530,#3B1E7A);color:#fff}
 .rv-hero b{display:block;font-size:16px;margin-bottom:4px}.rv-hero span{font-size:13.5px;opacity:.85;line-height:1.45}
 .rv-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center}.rv-ic svg{width:22px;height:22px}
@@ -1110,11 +1115,13 @@ async function supaLoadPublic(){
 async function supaLoadPrivate(){
   if(!S.me){ S._comptesFull=[]; for(const c of PRIVATE_COLS) S[c]=[]; S.promos=[]; S.comptes=mergeComptes(S._comptesPub||[],[]); return; }
   const qs=PRIVATE_COLS.map(c=>sb.from(c).select('id,data').order('created_at',{ascending:false}).limit(2000));
-  const [full,...rest]=await Promise.all([sb.from('comptes').select('id,data'), ...qs, sb.from('promos').select('id,data')]);
+  const [full,...rest]=await Promise.all([sb.from('comptes').select('id,data'), ...qs, sb.from('promos').select('id,data'), sb.from('demandes_public').select('id,data').order('id').limit(2000)]);
+  const dpub=rest.pop();
   if(full.error) throw supaErr(full.error);
   S._comptesFull=rowsToDocs(full.data);
   PRIVATE_COLS.forEach((c,i)=>{ const r=rest[i]; S[c]=r.error?[]:rowsToDocs(r.data); if(c==='commandes') S[c]=S[c].filter(x=>x.status!=='attente_paiement'); });
   const pr=rest[rest.length-1]; S.promos=pr.error?[]:rowsToDocs(pr.data);
+  if(dpub&&!dpub.error){ const own=new Set(S.demandes.map(d=>d.id)); S.demandes=S.demandes.concat(rowsToDocs(dpub.data).filter(d=>!own.has(d.id))); } // demandes des autres : sans nom ni plaque
   S.comptes=mergeComptes(S._comptesPub||[],S._comptesFull);
 }
 function supaSubscribe(){
@@ -1139,6 +1146,7 @@ async function supaOnAuth(session){
   try{ await supaLoadPrivate(); }catch(e){ toast('Données du compte indisponibles : '+(e.code||e.message)); }
   if(uid){ try{ await sb.realtime.setAuth(session.access_token); }catch{} }
   supaSubscribe(); render();
+  if(uid&&typeof teamBoot==='function') teamBoot();
   if(uid){ const c=myCompte(); if(c&&!c.nom&&S.route!=='connexion') setTimeout(()=>openProfileForm(true),300); }
 }
 async function boot(){
@@ -1179,6 +1187,7 @@ async function waitForPaid(id){
 async function stripeCheckout(){
   const co=S.co; if(!co||co.paying) return;
   if(!isLogged()){ requireAccount(()=>stripeCheckout()); return; }
+  if(S.acting){ toast('Vous travaillez pour '+(S.acting.shopNom||'un magasin')+' : revenez à votre compte pour acheter.'); return; }
   const nom=(co.nom||'').trim(); if(!((myCompte()||{}).nom)&&co.mode!=='dom'&&nom.length<2){ toast('Indiquez votre nom complet.'); return; }
   if(coNeedVerif(co)&&!co.verifOk){ toast('Confirmez d’abord la vérification de compatibilité.'); const n=$('#coVerif'); if(n) n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
   co.paying=true; renderCheckout();
@@ -1249,7 +1258,7 @@ async function authSetPassword(password){ const {error}=await sb.auth.updateUser
 async function authSignOut(){ try{ await sb.auth.signOut(); }catch{} }
 async function authToken(){ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }
 function notify(type,id){ if(S.mode!=='db'||!isLogged()||!id) return; apiCall('/notify',{type,id}).catch(()=>{}); }
-async function apiCall(path,body){ const tok=await authToken(); const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+async function apiCall(path,body){ const tok=await authToken(); const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(S.acting&&S.acting.shopId?{'X-Repieces-Shop':S.acting.shopId}:{})},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
 
 /* ============ État ============ */
 const S = {
@@ -1306,7 +1315,7 @@ function render(){ if(typeof applyContenus==='function') applyContenus();
   $('#topright').innerHTML = (S.mode==='boot'?`<span class="pill grey"><span class="spin"></span></span>`:'') + `<button class="icon-btn cartbtn" data-act="cart-open" aria-label="Panier">${ico('box')}${nCart?`<span class="cnt">${nCart}</span>`:''}</button>` + (c?`<a href="#compte" class="avatar sm" style="text-decoration:none" aria-label="Mon compte">${esc(initials(c.nom))}</a>`:S.mode!=='boot'?`<a href="#connexion" class="btn ghost sm">Connexion</a>`:'');
   const ck=$('#cookie'); if(ck){ let ok=false; try{ ok=localStorage.getItem('rp2_cookie')==='1'; }catch{} ck.hidden=ok||S.mode==='boot'; document.body.classList.toggle('has-cookie',!ck.hidden); }
   if(S.loaded&&S.me&&!S.hkDone) setTimeout(housekeeping,1500);
-  $('#banner').innerHTML = cfg().banner?`<div class="banner">${esc(cfg().banner)}</div>`:'';
+  $('#banner').innerHTML = (S.acting&&typeof actingBar==='function'?actingBar():'')+(cfg().banner?`<div class="banner">${esc(cfg().banner)}</div>`:'');
   $('#view').innerHTML = ({acheter:viewAcheter,vendre:viewVendre,commandes:viewCommandes,compte:viewCompte,annonces:viewAnnonces,admin:viewAdmin,connexion:viewConnexion,stock:viewStock,import:viewImport,pro:viewPro,legal:viewLegal,aide:viewAide,messages:viewMessages})[S.route]();
   if(S.route==='acheter'){ const pi=$('#plateIn'); if(pi) pi.value=S.plate; }
   if(S.deepId&&S.loaded){ const id=S.deepId; S.deepId=null; if(S.annonces.find(a=>a.id===id)) setTimeout(()=>openAnnonce(id),100); }
@@ -1965,7 +1974,7 @@ function viewConnexion(){
     ${S.mode==='local'?`<section class="card pad stack" style="gap:8px"><h3>Comptes de démonstration</h3><p class="help">Pour tester chaque rôle en un clic, sans mot de passe.</p>
       <div class="row wrap" style="gap:8px"><button class="btn ghost sm" data-act="login-demo" data-id="demo-b1">Acheteur · Mehdi R.</button><button class="btn ghost sm" data-act="login-demo" data-id="demo-s2">Vendeur pro · Espace Auto 92</button><button class="btn ghost sm" data-act="login-demo" data-id="demo-s3">Particulier · Karim P.</button><button class="btn soft sm" data-act="login-demo" data-id="admin">${ico('shield')} Administrateur</button></div></section>`:''}</div>`;
 }
-function viewCompte(){
+function viewCompte(){ if(S.acting&&typeof viewCompteActing==='function') return viewCompteActing();
   if(!isLogged()) return viewConnexion();
   const c=myCompte();
   const mine=S.annonces.filter(a=>a.sellerId===S.me); const ventes=S.commandes.filter(x=>x.sellerId===S.me); const achats=S.commandes.filter(x=>x.buyerId===S.me);
@@ -1992,6 +2001,7 @@ function viewCompte(){
       <div class="row"><button class="btn ghost grow sm" data-act="pwd-open">${ico('shield')} ${(c.pwd||S.mode==='db')?'Changer mon mot de passe':'Définir un mot de passe'}</button><button class="btn danger grow sm" data-act="logout">Se déconnecter</button></div>
       ${(!c.pwd&&S.mode!=='db')?`<p class="help">Sans mot de passe, vous ne pourrez pas vous reconnecter par e-mail sur un autre appareil.</p>`:''}</section>
     ${facturesHtml()}
+    ${typeof teamHtml==='function'?teamHtml():''}
     ${typeof notifPrefsHtml==='function'?notifPrefsHtml():''}
     ${parrainageHtml(c)}
     <section class="card pad stack" style="gap:8px"><h3>Données et compte</h3><p class="small muted">Vos données servent uniquement au fonctionnement de Repieces (RGPD). Vous pouvez supprimer votre compte à tout moment : annonces retirées, commandes conservées anonymisées.</p><button class="btn danger sm" data-act="delete-account" style="justify-self:start">Supprimer mon compte</button></section>
@@ -4908,6 +4918,51 @@ Object.assign(ACT,{
       el.outerHTML=followBtn(sid); }catch(e){ toast(writeErr(e)); } },
   'notif-pref':async el=>{ const k=el.dataset.k; const c=myCompte(); const n={...(c.notifs||{})}; n[k]=n[k]===false; try{ await dbUpdate('comptes',S.me,{notifs:n}); c.notifs=n; render(); }catch(e){ toast(writeErr(e)); } },
 });
+/* ============ Comptes collaborateurs ============ */
+const ROLE_L={gestion:'Gestion',vendeur:'Vendeur',expedition:'Expédition'};
+const ROLE_D={gestion:'Annonces, commandes et messages',vendeur:'Publier et gérer les annonces, répondre aux messages',expedition:'Préparer et expédier les commandes, répondre aux messages'};
+const ROLE_P={gestion:['annonces','commandes','messages'],vendeur:['annonces','messages'],expedition:['commandes','messages']};
+function teamCan(p){ return !S.acting||(ROLE_P[S.acting.role]||[]).includes(p); }
+async function teamBoot(){ if(S.mode!=='db') return; try{ const r=await apiCallAs(null,'/equipe',{action:'mine'}); S.teamShops=r.shops||[]; }catch{ S.teamShops=[]; }
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem('rp2_acting')||'null'); }catch{}
+  if(saved&&saved.uid===_authUid&&!S.acting){ const m=S.teamShops.find(x=>x.shopId===saved.shopId&&x.statut==='actif'); if(m) await actAs(m,true); else { try{ localStorage.removeItem('rp2_acting'); }catch{} } }
+  render(); }
+async function apiCallAs(shop,path,body){ const keep=S.acting; S.acting=shop; try{ return await apiCall(path,body); } finally{ S.acting=keep; } }
+async function actAs(m,silent){ S.acting={shopId:m.shopId,shopNom:m.shopNom,role:m.role,memberId:m.id}; S.me=m.shopId; try{ localStorage.setItem('rp2_acting',JSON.stringify({uid:_authUid,shopId:m.shopId})); }catch{}
+  S.dmMatch=undefined; S.rech=undefined; S.cmdTab='ventes'; try{ await supaLoadPrivate(); }catch(e){ toast('Données du magasin indisponibles : '+(e.message||'')); }
+  if(!silent){ toast('Vous travaillez maintenant pour '+(m.shopNom||'le magasin')); go(teamCan('commandes')?'commandes':'annonces'); } render(); }
+async function actStop(){ S.acting=null; S.me=_authUid; try{ localStorage.removeItem('rp2_acting'); }catch{} S.dmMatch=undefined; S.rech=undefined; try{ await supaLoadPrivate(); }catch{} toast('Retour à votre compte'); go('compte'); render(); }
+function actingBar(){ const a=S.acting; return `<div class="act-bar"><span class="act-av">${esc(initials(a.shopNom||'M'))}</span><span class="act-t">Vous travaillez pour <b>${esc(a.shopNom||'le magasin')}</b> · ${ROLE_L[a.role]||a.role}</span><button class="act-x" data-act="act-stop">Revenir à mon compte</button></div>`; }
+function viewCompteActing(){ const a=S.acting; const n=notifs().filter(x=>x.act!=='msg-open');
+  return `<div class="stack"><div><h1>${esc(a.shopNom||'Magasin')}</h1><p class="muted small">Compte d’équipe · rôle ${ROLE_L[a.role]||a.role} : ${ROLE_D[a.role]||''}.</p></div>
+  <section class="card">${teamCan('commandes')?`<a class="notif" href="#commandes" style="text-decoration:none;color:inherit"><span class="ic">${ico('truck')}</span><span class="grow"><b>Commandes à traiter</b><span class="sub">${S.commandes.filter(c=>c.sellerId===S.me&&c.status==='payee').length} à expédier ou remettre</span></span>${ico('chev')}</a>`:''}
+    ${teamCan('annonces')?`<a class="notif" href="#annonces" style="text-decoration:none;color:inherit"><span class="ic">${ico('tag')}</span><span class="grow"><b>Annonces du magasin</b><span class="sub">${S.annonces.filter(x=>x.sellerId===S.me&&x.status==='active').length} en ligne</span></span>${ico('chev')}</a><a class="notif" href="#vendre" style="text-decoration:none;color:inherit"><span class="ic">${ico('plus')}</span><span class="grow"><b>Déposer une pièce</b><span class="sub">au nom de ${esc(a.shopNom||'du magasin')}</span></span>${ico('chev')}</a>`:''}
+    <a class="notif" href="#messages" style="text-decoration:none;color:inherit"><span class="ic">${ico('chat')}</span><span class="grow"><b>Messages du magasin</b><span class="sub">${typeof msgUnreadTotal==='function'?msgUnreadTotal():0} non lu(s)</span></span>${ico('chev')}</a></section>
+  ${n.length?`<div class="section-h"><h2>Activité</h2></div><section class="card">${n.map(x=>`<button class="notif" data-act="notif" data-n="${esc(JSON.stringify({act:x.act,data:x.data}))}"><span class="ic">${ico(x.icon)}</span><span class="grow"><b>${esc(x.title)}</b><span class="sub">${esc(x.sub||'')}</span></span>${ico('chev')}</button>`).join('')}</section>`:''}
+  <div class="note grey">${ico('shield')}<div>Les virements, les factures, les coordonnées bancaires et les réglages du magasin restent réservés au titulaire du compte.</div></div>
+  <button class="btn ghost block" data-act="act-stop">Revenir à mon compte</button></div>`; }
+/* --- titulaire : Mon équipe --- */
+function teamLoad(){ if(S.mode!=='db'||S.teamList!==undefined) return; S.teamList=null; apiCall('/equipe',{action:'list'}).then(r=>{ S.teamList=r.membres||[]; render(); }).catch(e=>{ S.teamList=[]; S.teamErr=e.message; render(); }); }
+function teamHtml(){ if(!isLogged()||S.acting) return ''; const c=myCompte(); const shops=(S.teamShops||[]);
+  let out='';
+  if(shops.length) out+=`<section class="card pad stack" style="gap:8px"><h3>${ico('store')} Mes magasins</h3>${shops.map(m=>`<div class="rv-row"><span class="m-av" style="--h:${typeof msgHue==='function'?msgHue(m.shopId):265}">${esc(initials(m.shopNom||'M'))}</span><div class="rv-mid"><b>${esc(m.shopNom||'Magasin')}</b><span class="xs muted">${ROLE_L[m.role]||m.role} · ${m.statut==='invite'?'invitation en attente':'membre'}</span></div>${m.statut==='invite'?`<button class="btn ghost sm" data-act="team-decline" data-id="${esc(m.id)}">Refuser</button><button class="btn primary sm" data-act="team-accept" data-id="${esc(m.id)}">Accepter</button>`:`<button class="btn primary sm" data-act="act-as" data-id="${esc(m.id)}">Travailler pour</button>`}</div>`).join('')}</section>`;
+  if(c&&c.type&&c.type!=='particulier'){ teamLoad(); const L=S.teamList;
+    out+=`<section class="card pad stack" style="gap:8px"><div class="rv-h"><h3>${ico('user')} Mon équipe</h3>${L&&L.length?`<span class="pill grey">${L.length}</span>`:''}</div><p class="small muted">Donnez un accès à vos employés, chacun avec son identifiant. Ils n’ont jamais accès à l’argent (virements, factures, banque).</p>
+    ${S.mode!=='db'?`<p class="small muted">Disponible avec un compte connecté.</p>`:L===null?`<div class="row small muted" style="gap:8px"><span class="spin"></span> Chargement…</div>`:S.teamErr?`<div class="note warn">${ico('info')}<div>${esc(S.teamErr)}</div></div>`:(L||[]).map(m=>`<div class="rv-row"><span class="m-av" style="--h:${typeof msgHue==='function'?msgHue(m.email):265}">${esc(initials(m.nom||m.email))}</span><div class="rv-mid"><b>${esc(m.nom||m.email)}</b><span class="xs muted">${esc(m.email)} · ${m.statut==='invite'?'invitation envoyée':'actif'}</span></div><select class="input sm team-role" data-id="${esc(m.id)}" aria-label="Rôle">${Object.entries(ROLE_L).map(([k,l])=>`<option value="${k}" ${m.role===k?'selected':''}>${l}</option>`).join('')}</select><button class="btn ghost sm" data-act="team-remove" data-id="${esc(m.id)}" aria-label="Retirer">${ico('x')}</button></div>`).join('')}
+    <div class="team-inv"><input class="input" id="teamEmail" type="email" placeholder="email@employe.fr" autocomplete="off"><select class="input" id="teamRole">${Object.entries(ROLE_L).map(([k,l])=>`<option value="${k}" ${k==='vendeur'?'selected':''}>${l}</option>`).join('')}</select><button class="btn primary" data-act="team-invite">Inviter</button></div>
+    <p class="help"><b>Gestion</b> : ${ROLE_D.gestion.toLowerCase()}. <b>Vendeur</b> : ${ROLE_D.vendeur.toLowerCase()}. <b>Expédition</b> : ${ROLE_D.expedition.toLowerCase()}.</p></section>`; }
+  return out; }
+Object.assign(ACT,{
+  'act-as':async el=>{ const m=(S.teamShops||[]).find(x=>x.id===el.dataset.id); if(m) await actAs(m); },
+  'act-stop':()=>actStop(),
+  'team-accept':async el=>{ el.disabled=true; try{ await apiCall('/equipe',{action:'accept',id:el.dataset.id}); const r=await apiCall('/equipe',{action:'mine'}); S.teamShops=r.shops||[]; toast('Invitation acceptée'); render(); }catch(e){ el.disabled=false; toast(e.message); } },
+  'team-decline':async el=>{ el.disabled=true; try{ await apiCall('/equipe',{action:'remove',id:el.dataset.id}); S.teamShops=(S.teamShops||[]).filter(x=>x.id!==el.dataset.id); render(); }catch(e){ el.disabled=false; toast(e.message); } },
+  'team-invite':async el=>{ const email=($('#teamEmail')?.value||'').trim(), role=$('#teamRole')?.value||'vendeur'; if(!email){ toast('Indiquez l’e-mail de votre employé.'); return; } el.disabled=true;
+    try{ const r=await apiCall('/equipe',{action:'invite',email,role}); S.teamList=[...(S.teamList||[]),r.membre]; toast('Invitation envoyée à '+email); render(); }catch(e){ toast(e.message); } finally{ el.disabled=false; } },
+  'team-remove':async el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.innerHTML='Retirer ?'; setTimeout(()=>{ if(el.isConnected){ el.dataset.sure=''; el.innerHTML=ico('x'); } },3000); return; }
+    try{ await apiCall('/equipe',{action:'remove',id:el.dataset.id}); S.teamList=(S.teamList||[]).filter(x=>x.id!==el.dataset.id); toast('Accès retiré'); render(); }catch(e){ toast(e.message); } },
+});
+document.addEventListener('change',async e=>{ const t=e.target; if(!t.classList||!t.classList.contains('team-role')) return; try{ await apiCall('/equipe',{action:'role',id:t.dataset.id,role:t.value}); const m=(S.teamList||[]).find(x=>x.id===t.dataset.id); if(m) m.role=t.value; toast('Rôle mis à jour'); }catch(err){ toast(err.message); } });
 </script>
 </body>
 </html>
