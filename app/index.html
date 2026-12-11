@@ -4819,7 +4819,7 @@ function reverseHtml(){
   const dormants=mine.filter(a=>det[a.id]&&a.status!=='active').sort((a,b)=>det[b.id].n-det[a.id].n);
   const enLigne=mine.filter(a=>det[a.id]&&a.status==='active');
   const R=S.rech; const idx=myRefIndex();
-  const refs=R?(R.recherches||[]).filter(x=>x.type==='ref'):[]; const textes=R?(R.recherches||[]).filter(x=>x.type==='texte'):[];
+  const RR=R?(R.recherches||[]).filter(x=>!/^TEST.?REPIECES/i.test(x.q||'')):[]; const refs=RR.filter(x=>x.type==='ref'); const textes=RR.filter(x=>x.type==='texte');
   const nAch=dormants.reduce((s,a)=>s+det[a.id].n,0)+enLigne.reduce((s,a)=>s+det[a.id].n,0);
   const nOuv=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length+refs.reduce((s,x)=>s+x.n,0);
   return `<div class="rv-hero"><div class="rv-ic">${ico('search')}</div><div><b>La demande d’abord, le stock ensuite.</b><span>Ici, ce que les acheteurs cherchent vraiment sur REpieces. Une pièce dort dans votre rayon ? Publiez-la : l’acheteur est déjà là.</span></div></div>
