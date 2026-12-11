@@ -50,7 +50,7 @@ svg.i{width:18px;height:18px;flex:none;vertical-align:middle}
 .brand{display:flex;align-items:center;gap:9px;color:var(--ink)}
 .brand .mark{width:30px;height:30px;flex:none}
 .brand .word{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.03em;display:block;line-height:1}
-.brand .tag{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.brand .tag{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--violet-soft);color:var(--violet);white-space:nowrap}
 .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.blue{background:var(--blue-soft);color:var(--blue)} .pill.grey{background:#EFEFF4;color:#5E5C72}
 .pill svg{width:13px;height:13px}
@@ -379,7 +379,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .addph svg{width:22px;height:22px}
 .section-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -4px}
 .section-h h2{font-size:17px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:all .2s;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:all .2s;max-width:calc(100% - 32px);width:max-content;text-align:center;pointer-events:none;line-height:1.35;box-shadow:0 12px 30px -12px rgba(23,21,42,.5)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
@@ -963,7 +963,7 @@ body{text-rendering:optimizeLegibility}
 <header class="top"><div class="top-in">
   <a class="brand" href="#acheter">
     <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#5B21B6"/><path d="M10.5 22.5V9.5h5.2a3.6 3.6 0 0 1 0 7.2h-5.2m5.2 0 3.8 5.8" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 10.6a8.2 8.2 0 0 1 .4 9.6" fill="none" stroke="#4ADE80" stroke-width="2.1" stroke-linecap="round"/><path d="M21.2 18.9l2.2 1.7 1.9-2.1" fill="none" stroke="#4ADE80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span><span class="word"><b>RE</b>pieces</span><span class="tag">La marketplace des pièces auto</span></span>
+    <span><span class="word"><b>RE</b>pieces</span><span class="tag">La marketplace des pièces auto et moto</span></span>
   </a>
   <div id="topright" class="row"></div>
 </div></header>
@@ -1372,7 +1372,7 @@ async function authSetPassword(password){ const {error}=await sb.auth.updateUser
 async function authSignOut(){ try{ await sb.auth.signOut(); }catch{} }
 async function authToken(){ const {data:{session}}=await sb.auth.getSession(); return session?session.access_token:null; }
 function notify(type,id){ if(S.mode!=='db'||!isLogged()||!id) return; apiCall('/notify',{type,id}).catch(()=>{}); }
-async function apiCall(path,body){ const tok=await authToken(); const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(S.acting&&S.acting.shopId?{'X-Repieces-Shop':S.acting.shopId}:{})},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+async function apiCall(path,body){ const tok=await authToken(); if(API_BASE.startsWith('http')&&!/repieces\.fr$/.test(location.hostname)) throw new Error('Cette fonction ne marche que sur app.repieces.fr (version de test).'); let r; try{ r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{}),...(S.acting&&S.acting.shopId?{'X-Repieces-Shop':S.acting.shopId}:{})},body:JSON.stringify(body||{})}); }catch(e){ throw new Error(navigator.onLine===false?'Pas de connexion internet. Réessayez dans un instant.':'Le service ne répond pas. Réessayez dans un instant.'); } const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||(r.status>=500?'Le service a un souci. Réessayez dans un instant.':r.status===401||r.status===403?'Connectez-vous pour continuer.':'Demande refusée ('+r.status+').')); return j; }
 
 /* ============ État ============ */
 const S = {
