@@ -12,7 +12,13 @@
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://app.repieces.fr/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B21B6'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 3 17.5L43 46h-8l-6-9h-2v9z' fill='%23fff'/%3E%3Ccircle cx='46' cy='21' r='4' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B21B6'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 3 17.5L43 46h-8l-6-9h-2v9z' fill='%23fff'/%3E%3Ccircle cx='46' cy='21' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Repieces">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -952,6 +958,14 @@ h1,h2,h3,p,.btn{overflow-wrap:break-word}
 
 .tab.sell .sell-i{display:grid;place-items:center;width:30px;height:30px;margin-top:-4px;border-radius:10px;background:var(--violet);color:#fff;box-shadow:0 6px 14px -6px rgba(91,33,182,.6)}.tab.sell .sell-i svg{width:18px;height:18px}.tab.sell{color:var(--violet)}
 @media(min-width:1000px){.tab.sell{background:var(--violet);color:#fff}.tab.sell .sell-i{width:auto;height:auto;margin:0;background:none;box-shadow:none}.tab.sell:hover{background:#4C1D95;color:#fff}}
+/* ===== App : squelettes, plein écran ===== */
+.skb{border-radius:8px;height:12px;background:linear-gradient(90deg,#EEEDF4 25%,#F7F6FB 50%,#EEEDF4 75%);background-size:200% 100%;animation:sk 1.3s ease-in-out infinite}
+.sk-card .ph.skb{border-radius:0;height:auto;aspect-ratio:1/1;background:linear-gradient(90deg,#EEEDF4 25%,#F7F6FB 50%,#EEEDF4 75%)!important;background-size:200% 100%!important}.sk-card .body{display:grid;gap:8px!important}
+html{-webkit-tap-highlight-color:transparent}
+
+@media(display-mode:standalone){.top{padding-top:max(env(safe-area-inset-top),8px)}.cookie{display:none!important}}
+button,a,.tab,.chip{touch-action:manipulation}
+
 /* ===== Fluidité et finition ===== */
 body{text-rendering:optimizeLegibility}
 #view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
@@ -1476,6 +1490,7 @@ function filtered(list){ const q=refKey(S.q), ql=S.q.trim().toLowerCase(); retur
 function sellerHtml(a){ const v=a.vendeur||{}; const c=compteOf(a.sellerId); return `<span class="seller ${v.type||''}"><i class="dot"></i>${esc(v.nom||'Vendeur')} · ${TYPES[v.type]||''}${kycOk(c)?' ✓':''}</span>`; }
 function erreurCmd(a){ return ['neuf-emballe','neuf-sans-emballage'].includes(a.etat)&&['erreur-commande','non-retournable','achat-internet','double','stock-dormant'].includes(a.motif); }
 function etatPill(a,extra=''){ return `<span class="pill ${a.etat==='occasion'?'grey':a.etat==='reconditionne'?'blue':a.etat==='neuf-emballe'?'ok':''}" ${extra}>${ETATS_C[a.etat]||''}</span>`; }
+function skelGrid(n){ return `<div class="grid" aria-busy="true" aria-label="Chargement des annonces">${Array.from({length:n},()=>`<div class="lc sk-card"><div class="ph skb"></div><div class="body"><div class="skb" style="width:45%;height:18px"></div><div class="skb" style="width:90%"></div><div class="skb" style="width:60%"></div></div></div>`).join('')}</div>`; }
 function cardItem(a){
   const cv=S.veh?compatState(S.veh,a):null; const gv=!S.veh&&garageMatch(a); const fav=S.fav.has(a.id);
   return `<article class="lc"><button class="ph" data-act="open" data-id="${a.id}" aria-label="${esc(a.titre)}">${photoOrArt(a)}</button>
@@ -1502,6 +1517,7 @@ function viewAcheter(){
     </section>${jr?'</div>':''}
     <div class="chips scroll home-cats">${Object.entries(CATS).map(([k,l])=>`<button class="hc" data-act="cat-go" data-cat="${k}"><span class="hc-i">${art(k)}</span><span>${l.split(' & ')[0]}</span></button>`).join('')}</div>
     ${boosted.length?`<div class="section-h"><h2>★ Sélection du moment</h2><span class="xs muted">${boosted.length}</span></div><div class="hscroll">${boosted.map(a=>`<div class="hcard">${cardItem(a)}</div>`).join('')}</div>`:''}
+    ${!S.loaded&&!recent.length?`<div class="section-h"><h2>Annonces récentes</h2></div>${skelGrid(4)}`:''}
     ${recent.length?`<div class="section-h"><h2>Annonces récentes</h2><a class="xs" href="#acheter" data-act="cat-go" data-cat="all">Tout voir</a></div><div class="grid">${recent.map(cardItem).join('')}</div>`:''}
     ${(()=>{ const dr=act.filter(a=>refPrix(a)).sort((a,b)=>(b.prixHist[b.prixHist.length-1].at)-(a.prixHist[a.prixHist.length-1].at)).slice(0,6); return dr.length?`<div class="section-h"><h2>Prix en baisse</h2><span class="xs muted">baisses réelles des 30 derniers jours</span></div><div class="grid">${dr.map(cardItem).join('')}</div>`:''; })()}
     <div class="ctax">
@@ -1568,6 +1584,7 @@ function viewAcheter(){
       <select class="input" id="sort" style="width:auto;padding-right:30px;flex:none;max-width:118px" aria-label="Trier">${[['recent','Récent'],['baisse','En baisse'],['prix-asc','Prix ↑'],['prix-desc','Prix ↓'],['dist','Distance']].map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select><button class="icon-btn" data-act="flt-open" aria-label="Filtres" style="position:relative;${fltCount()?'border-color:var(--violet);color:var(--violet)':''}">${ico('filter')}${fltCount()?`<span class="cnt" style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--violet);color:#fff;font-size:10px;display:grid;place-items:center">${fltCount()}</span>`:''}</button></div>
     <div class="chips scroll">${[['all','Tout'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip ${S.cat===k?'on':''}" data-act="cat" data-cat="${k}">${l}</button>`).join('')}</div>${myCarHtml(act)}</div>`;
     if(!S.loaded) out+=`<div class="grid">${[0,1,2,3].map(()=>`<div class="lc"><div class="ph"></div><div class="body"><div class="skel"></div><div class="skel" style="width:60%"></div></div></div>`).join('')}</div>`;
+    else if(!list.length&&!S.loaded) out+=skelGrid(6);
     else if(!list.length) out+=`<div class="card empty">${ico('box')}<h3>${act.length?'Aucune annonce ne correspond':'Aucune annonce pour l’instant'}</h3><p>${slog('perd')}</p><p class="muted small">${act.length?'Essayez une autre catégorie ou une référence.':'Soyez le premier à publier une pièce.'}</p><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre une pièce</a></div>`;
     else { if(S.flt.rayon) out+=`<div class="row small" style="gap:6px;flex-wrap:wrap">${ico('pin')} À moins de ${S.flt.rayon} km de ${S.userGeo?'votre position':esc(myCp())} · ${list.length} annonce${list.length>1?'s':''} <button class="chip" data-act="rayon" data-v="">Partout ✕</button></div>`; else if(list.some(pickupOnly)) out+=`<div class="note blue">${ico('pin')}<div>Certaines pièces sont à récupérer en main propre. <b>Voir celles près de chez vous :</b> <span class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${RAYONS.slice(1).map(([k,l])=>`<button class="chip" data-act="rayon" data-v="${k}">${l}</button>`).join('')}</span></div></div>`; out+=`<div class="grid">${list.map(cardItem).join('')}</div>`; }
     if(S.stale) out+=`<div class="note warn">${ico('info')}<div>Connexion lente : les annonces affichées peuvent ne pas être à jour.</div></div>`;
@@ -4543,7 +4560,7 @@ document.addEventListener('keydown',e=>{ if(S.route!=='admin') return; if((e.ctr
 /* textes du site pilotés depuis l'administration (avec repli sur les textes d'origine) */
 var SLOGANS_DEF={...SLOGANS};
 function applyContenus(){ if(!SLOGANS_DEF) return; const s=(contenus().slogans)||{}; for(const k of Object.keys(SLOGANS_DEF)) SLOGANS[k]=(s[k]&&String(s[k]).trim())||SLOGANS_DEF[k]; }
-function heroLead(){ if(!HERO_LEAD_DEF) return 'Pièces jamais montées, d’occasion ou reconditionnées, vendues par des garages, magasins et particuliers. Compatibilité vérifiée, paiement protégé.'; return (contenus().heroLead&&String(contenus().heroLead).trim())||HERO_LEAD_DEF; }
+function heroLead(){ if(!HERO_LEAD_DEF) return 'Une pièce en trop dans le garage ? Vendez-la. Une pièce à changer ? Trouvez-la ici, moins cher.'; return (contenus().heroLead&&String(contenus().heroLead).trim())||HERO_LEAD_DEF; }
 
 /* Œil afficher / masquer sur tous les champs mot de passe */
 function pwdEyes(root){ (root||document).querySelectorAll('input[type="password"]:not([data-eye]),input[data-eye="txt"]:not([data-eyed])').forEach(inp=>{ if(inp.dataset.eyed) return; inp.dataset.eye=inp.dataset.eye||'pwd'; inp.dataset.eyed='1';
@@ -4694,7 +4711,7 @@ function searchBoxHtml(){ const m=S.smode||'plaque'; const sv=S.sval||{}; const 
       <div class="plate"><span class="eu"><i></i>F</span><input id="plateIn" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="AB-123-CD" maxlength="17" aria-label="Plaque d'immatriculation" value="${esc(sv.plaque||'')}" data-sm="plaque"></div>
       <div class="shint" id="sHint"></div>
       <button class="btn blue block" type="submit">${ico('car')} Trouver les pièces de ma voiture</button>
-      ${S.mode==='db'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
+      ${S.mode==='db'||S.mode==='boot'?'':`<p class="help">Plaques de démo : ${Object.values(VEHICLES).slice(0,3).map(v=>`<button type="button" class="chip" style="padding:3px 9px;font-size:12px" data-act="demo-plate" data-plate="${v.plate}">${v.plate}</button>`).join(' ')}</p>`}
     </form>`;
   else if(m==='ref') panel=`<form class="stack" data-form="ref" style="gap:10px">
       <div class="sbox mono">${ico('tag')}<input id="refIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. 7701208265" aria-label="Référence de la pièce" value="${esc(sv.ref||'')}" data-sm="ref" enterkeyhint="search"><button type="button" class="sbox-scan" data-act="scan" data-target="search" aria-label="Scanner la boîte">${ico('camera')}</button></div>
