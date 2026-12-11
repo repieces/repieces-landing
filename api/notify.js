@@ -102,6 +102,16 @@ module.exports = C.handler(async (req, res) => {
           html: `<p>« ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${al.label ? ` (votre alerte : ${C.esc(al.label)})` : ''}. Les pièces de déstockage partent vite.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 50) break;
       }
+      // Abonnés de la boutique (« Suivre ce vendeur ») : prévenus des nouvelles pièces
+      const vend = await C.getDoc(sb, 'comptes', me);
+      for (const row of data || []) {
+        const al = row.data || {};
+        if (al.type !== 'vendeur' || al.sellerId !== me || !al.userId || al.userId === me || seen.has(al.userId)) continue;
+        seen.add(al.userId);
+        sent += +(await mailTo(sb, al.userId, { pref: 'suivis', subject: `Nouveau chez ${(vend && vend.nom) || 'un vendeur suivi'} : ${a.titre}`, title: 'Nouvelle pièce chez un vendeur que vous suivez',
+          html: `<p><b>${C.esc((vend && vend.nom) || 'Un vendeur')}</b> vient de publier « ${C.esc(a.titre)} » à <b>${C.eur(+a.prix)}</b>.</p>${btn('Voir la pièce', '#annonce-' + a.id)}<p style="font-size:12px;color:#888">Vous suivez cette boutique. Arrêtez à tout moment depuis la boutique ou Compte → E-mails.</p>` }));
+        if (seen.size >= 120) break;
+      }
       // Demandes « Je cherche » ouvertes : même véhicule + pièce, même réf / Eurocode, ou désignation qui correspond
       const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
       const W = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3);
