@@ -208,7 +208,7 @@ async function webhook(req, res) {
     const t = ((ev.payload && ev.payload.trackings) || [])[0] || {};
     const patch = { boxtal: { ...(o.boxtal || {}), tracking: { status: t.status, message: t.message, url: t.packageTrackingUrl, number: t.trackingNumber, at: t.trackingDateTime } }, tracking: t.trackingNumber || o.tracking || null, trackingUrl: t.packageTrackingUrl || o.trackingUrl || null, updatedAt: now };
     if (o.status === 'payee' && TRACK_STATUS[t.status]) { patch.status = 'expediee'; patch.expedieAt = now; }
-    if (t.status === 'DELIVERED' || t.status === 'REACHED_DELIVERY_PICKUP_POINT') patch.livreAt = now;
+    if (t.status === 'DELIVERED' || t.status === 'REACHED_DELIVERY_PICKUP_POINT') patch.livreAt = o.livreAt || now; // première livraison : point de départ des 3 jours avant libération des fonds
     await C.patchDoc(sb, 'commandes', o.id, patch);
   }
   return res.status(200).json({ ok: true });

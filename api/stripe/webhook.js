@@ -1,7 +1,10 @@
 // POST /api/stripe/webhook — événements Stripe (signature vérifiée avec STRIPE_WEBHOOK_SECRET).
 // Événements à activer sur l'endpoint : checkout.session.completed, checkout.session.async_payment_succeeded,
-// checkout.session.expired, charge.refunded, account.updated
+// checkout.session.expired, charge.refunded, account.updated, charge.dispute.created, charge.dispute.updated, charge.dispute.closed
+// Rejeu : Stripe peut livrer deux fois le même événement, parfois en même temps. Chaque changement de statut
+// est atomique (C.patchDocIf), donc le second passage ne fait rien (pas de double étiquette, stock ni e-mail).
 const C = require('../../lib/common');
+const P = require('../../lib/paiement');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -24,14 +27,47 @@ module.exports = async (req, res) => {
       }
       case 'checkout.session.expired': {
         const s = ev.data.object; const id = s.metadata && s.metadata.orderId;
-        if (id) { const o = await C.getDoc(sb, 'commandes', id); if (o && o.status === 'attente_paiement') { await relance(sb, o).catch((e) => console.error('relance', e.message)); await C.delDoc(sb, 'commandes', id); } }
+        if (id) {
+          const o = await C.getDoc(sb, 'commandes', id);
+          if (o && o.status === 'attente_paiement') {
+            const { data: del } = await sb.from('commandes').delete().eq('id', id).eq('data->>status', 'attente_paiement').select('id');
+            if (del && del.length) await relance(sb, o).catch((e) => console.error('relance', e.message));
+          }
+        }
         break;
       }
       case 'charge.refunded': {
         const ch = ev.data.object;
         const o = ch.payment_intent ? await C.findByPath(sb, 'commandes', 'data->stripe->>paymentIntent', ch.payment_intent) : null;
+        const montant = (ch.amount_refunded || 0) / 100;
         if (o && ch.refunded && o.status !== 'remboursee') {
-          await C.patchDoc(sb, 'commandes', o.id, { status: 'remboursee', refund: { ...(o.refund || {}), amount: (ch.amount_refunded || 0) / 100, at: Date.now() }, updatedAt: Date.now() });
+          await C.patchDoc(sb, 'commandes', o.id, { status: 'remboursee', refund: { ...(o.refund || {}), amount: montant, at: Date.now() }, updatedAt: Date.now() });
+        } else if (o && !ch.refunded && montant > 0) {
+          // Remboursement partiel (fait depuis Stripe) : on le note sans changer le statut de la commande.
+          await C.patchDoc(sb, 'commandes', o.id, { refundPartiel: { amount: montant, at: Date.now() }, updatedAt: Date.now() });
+          if (await P.premiereFois(sb, `refund-partiel:${o.id}:${ch.amount_refunded}`)) {
+            await C.sendMail({ to: P.ADMIN_TO(), subject: `Remboursement partiel ${C.invoiceNo(o)} — ${C.eur(montant)}`, title: 'Remboursement partiel enregistré',
+              html: `<p>${C.eur(montant)} remboursés sur ${C.eur(o.total)} pour « ${C.esc(o.titre)} ». La commande reste au statut « ${C.esc(o.status)} ».</p><p>${o.payout && o.payout.transferId && !o.payout.reversed ? '<b>Le vendeur a déjà été payé</b> : décidez s’il faut lui reprendre une partie (annulation partielle du virement dans Stripe).' : `Pensez à ajuster le net vendeur (${C.eur(o.net)}) avant de libérer les fonds si le vendeur doit supporter ce remboursement.`}</p>` });
+          }
+        }
+        break;
+      }
+      case 'charge.dispute.created':
+      case 'charge.dispute.updated':
+      case 'charge.dispute.closed': {
+        const d = ev.data.object;
+        const o = d.payment_intent ? await C.findByPath(sb, 'commandes', 'data->stripe->>paymentIntent', d.payment_intent) : null;
+        if (!o) break;
+        const due = d.evidence_details && d.evidence_details.due_by ? d.evidence_details.due_by * 1000 : null;
+        await C.patchDoc(sb, 'commandes', o.id, { dispute: { id: d.id, amount: (d.amount || 0) / 100, reason: d.reason || '', status: d.status, dueBy: due, at: (o.dispute && o.dispute.at) || Date.now(), majAt: Date.now() }, updatedAt: Date.now() });
+        if (ev.type !== 'charge.dispute.updated' && await P.premiereFois(sb, `dispute:${d.id}:${ev.type}`)) {
+          const no = C.invoiceNo(o); const paye = o.payout && o.payout.transferId && !o.payout.reversed;
+          await C.sendMail({ to: P.ADMIN_TO(),
+            subject: ev.type === 'charge.dispute.created' ? `Urgent : contestation bancaire ${no} — ${C.eur((d.amount || 0) / 100)}` : `Contestation ${no} close : ${d.status}`,
+            title: ev.type === 'charge.dispute.created' ? 'L’acheteur conteste le paiement auprès de sa banque' : 'Contestation bancaire close',
+            html: ev.type === 'charge.dispute.created'
+              ? `<p>Commande ${no} (« ${C.esc(o.titre)} », statut « ${C.esc(o.status)} »). Motif : <b>${C.esc(d.reason || '?')}</b>. Stripe a retiré ${C.eur((d.amount || 0) / 100)} du solde.</p><p>${due ? `Preuves à envoyer avant le <b>${new Date(due).toLocaleDateString('fr-FR')}</b> (suivi du colis, preuve de livraison, échanges). ` : ''}${paye ? '<b>Le vendeur a déjà été payé</b> : si la contestation est perdue, la perte est pour Repieces sauf reprise sur son virement.' : 'Le virement au vendeur est suspendu tant que la contestation n’est pas gagnée.'}</p>${C.mailBtn('Ouvrir la contestation dans Stripe', 'https://dashboard.stripe.com/disputes/' + encodeURIComponent(d.id))}`
+              : `<p>Commande ${no} (« ${C.esc(o.titre)} ») : la contestation est close avec le résultat <b>${C.esc(d.status)}</b>.${d.status === 'won' ? ' Le virement au vendeur peut reprendre (Admin → Commandes, ou automatiquement à la clôture).' : ''}</p>` });
         }
         break;
       }
@@ -71,21 +107,22 @@ async function onPaid(sb, stripe, s) {
   const id = s.metadata && s.metadata.orderId; if (!id) return;
   const o = await C.getDoc(sb, 'commandes', id);
   if (!o || o.status !== 'attente_paiement') return; // déjà traité
-  // Filet de sécurité : si la pièce a été vendue entre-temps (paiements simultanés), on rembourse tout de suite.
-  const manque = [];
-  for (const it of (o.items || [])) { const a = await C.getDoc(sb, 'annonces', it.aid).catch(() => null); if (!a || a.status === 'vendue' || (a.qte || 1) < it.qte) manque.push(it.titre); }
-  if (manque.length) return oversold(sb, stripe, s, o, manque);
   let chargeId = null;
   try { const pi = await stripe.paymentIntents.retrieve(s.payment_intent, { expand: ['latest_charge'] }); chargeId = pi.latest_charge ? (pi.latest_charge.id || pi.latest_charge) : null; } catch (_) {}
   const now = Date.now();
-  const upd = await C.patchDoc(sb, 'commandes', id, {
+  // Prise atomique de la commande : si le même événement arrive deux fois en même temps, un seul passage continue.
+  const upd = await C.patchDocIf(sb, 'commandes', id, 'attente_paiement', {
     status: 'payee', paidAt: now, updatedAt: now,
     stripe: { ...(o.stripe || {}), sessionId: s.id, paymentIntent: s.payment_intent, chargeId, amountTotal: (s.amount_total || 0) / 100 },
   });
+  if (!upd) return;
+  // Stock décompté de façon atomique. Si la pièce a été vendue entre-temps (paiements simultanés), on rembourse tout de suite.
+  const pris = [], manque = [];
   for (const it of (o.items || [])) {
-    try { const a = await C.getDoc(sb, 'annonces', it.aid); if (!a) continue; const left = (a.qte || 1) - it.qte; await C.patchDoc(sb, 'annonces', it.aid, left > 0 ? { qte: left } : { status: 'vendue', qte: 0 }); }
-    catch (e) { console.error('stock', e.message); }
+    let ok = false; try { ok = await P.decStock(sb, it.aid, +it.qte || 1); } catch (e) { console.error('stock', e.message); }
+    (ok ? pris : manque).push(it);
   }
+  if (manque.length) { await P.restock(sb, pris); return oversold(sb, stripe, s, upd, manque.map((x) => x.titre)); }
   if (o.offreId) { try { await C.patchDoc(sb, 'offres', o.offreId, { used: true, orderId: id }); } catch (_) {} }
   if (o.promoId) { try { const p = await C.getDoc(sb, 'promos', o.promoId); if (p) await C.patchDoc(sb, 'promos', p.id, { used: (p.used || 0) + 1 }); } catch (_) {} }
   if (o.mode === 'dom' && o.adresse) { try { await C.patchDoc(sb, 'comptes', o.buyerId, { adresse: o.adresse }); } catch (_) {} }
@@ -133,7 +170,7 @@ async function orderMails(sb, o, seller, buyerEmail) {
 
 async function oversold(sb, stripe, s, o, manque) {
   const now = Date.now(); let refund = null;
-  try { const r = await stripe.refunds.create({ payment_intent: s.payment_intent, reason: 'requested_by_customer', metadata: { orderId: o.id, motif: 'stock' } }); refund = { id: r.id, amount: (r.amount || 0) / 100, at: now }; }
+  try { const r = await stripe.refunds.create({ payment_intent: s.payment_intent, reason: 'requested_by_customer', metadata: { orderId: o.id, motif: 'stock' } }, { idempotencyKey: 'refund_' + o.id }); refund = { id: r.id, amount: (r.amount || 0) / 100, at: now }; }
   catch (e) { console.error('refund oversold', e.message); }
   await C.patchDoc(sb, 'commandes', o.id, { status: 'annulee', annulePar: 'stock', annuleMotif: 'Pièce vendue entre-temps (stock indisponible)', annuleAt: now, updatedAt: now, refund,
     stripe: { ...(o.stripe || {}), sessionId: s.id, paymentIntent: s.payment_intent, amountTotal: (s.amount_total || 0) / 100 } });
