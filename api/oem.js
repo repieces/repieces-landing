@@ -7,7 +7,7 @@
 //
 // Croisement : chaque réf OEM fiable mémorise les KType qu'elle couvre (ligne « oemk:<réf> » de la table vehicules).
 // Une pièce dont une réf OEM est déjà connue pour un véhicule hérite de ce véhicule : c'est le croisement Partslink.
-// Cache 30 jours par pièce (« oemp:<marque>:<réf> »). Réservé aux utilisateurs connectés.
+// Cache par pièce (« oemp:<marque>:<réf> ») : 30 jours, 1 jour si rien trouvé. Réservé aux utilisateurs connectés.
 const C = require('../lib/common');
 const { getRow, putRow } = require('../lib/plaque');
 
@@ -66,7 +66,8 @@ Réponds uniquement en JSON : {"oem":[{"ref":"...","constructeur":"..."}],"sourc
 async function piece(sb, ref, marque) {
   const k = 'oemp:' + key(marque) + ':' + key(ref);
   const cached = await getRow(sb, k);
-  if (cached && Date.now() - (cached.at || 0) < 30 * 864e5) return cached;
+  // Résultat trouvé : 30 jours. Rien trouvé (ou source en panne) : 1 jour seulement, pour réessayer vite.
+  if (cached && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
   for (const f of [fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
   res = res || { oem: [], ktypes: [], source: 'aucune', fiable: false };
