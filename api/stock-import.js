@@ -28,10 +28,10 @@ module.exports = C.handler(async (req, res) => {
     // Sources : recherches par référence ou par texte restées sans résultat (30 j) + demandes « Je cherche » ouvertes (90 j).
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
     const [{ data: ms }, { data: dms }] = await Promise.all([
-      sb.from('vehicules').select('id,data').gte('id', 'miss:' + since).lt('id', 'miss:~').limit(5000),
+      sb.from('vehicules').select('id,data').like('id', 'miss:%').limit(20000),
       sb.from('demandes').select('data').limit(3000)]);
     const agg = new Map();
-    for (const r of ms || []) { const [, , type, ...rest] = r.id.split(':'); if (type !== 'ref' && type !== 'texte') continue; const k = type + ':' + rest.join(':'); const d = r.data || {};
+    for (const r of ms || []) { const [, day, type, ...rest] = r.id.split(':'); if (day < since) continue; if (type !== 'ref' && type !== 'texte') continue; const k = type + ':' + rest.join(':'); const d = r.data || {};
       const a = agg.get(k) || { type, q: d.q, n: 0, last: 0, veh: [] }; a.n += d.n || 0; if ((d.last || 0) > a.last) { a.last = d.last; a.q = d.q || a.q; }
       for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 3) a.veh.push(v); agg.set(k, a); }
     const recherches = [...agg.values()].filter((x) => x.q && String(x.q).length >= 3).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
