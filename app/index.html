@@ -736,6 +736,7 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .rs-tips summary{cursor:pointer;font-weight:700;color:var(--violet)}.rs-tips ul{margin:8px 0;padding-left:18px;color:var(--muted)}.rs-tips li{margin:3px 0}
 @media(max-width:370px){.stabs button .i{display:none}}@media(min-width:1000px){.stabs button{font-size:14px;gap:7px}}
 .why-sale{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#15803D;background:#E9F9EF;border-radius:6px;padding:2px 7px;margin:4px 0 2px;width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why-sale .i{width:12px;height:12px;flex:none}
+.mya-st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}.mya-st button{border:0;background:var(--bg);color:var(--ink,#222);font:inherit;font-weight:600;padding:6px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.mya-st button .i{width:13px;height:13px}.mya-st button.danger{background:#FEE2E2;color:#B91C1C}
 </style>
 </head>
 <body>
@@ -1469,7 +1470,7 @@ function stepper(c){
   const retrait=c.mode==='retrait'; const labels=retrait?['Payée','Code de retrait','Pièce remise','Fonds libérés']:['Payée','Étiquette générée','Expédiée','Reçue · fonds libérés'];
   if(c.status==='litige') return `<div class="steps">${labels.slice(0,3).map(l=>`<div class="st done"><i></i>${l}</div>`).join('')}<div class="st bad"><i></i>Litige ouvert</div></div>`;
   if(c.status==='remboursee') return `<div class="steps">${labels.slice(0,3).map(l=>`<div class="st done"><i></i>${l}</div>`).join('')}<div class="st bad"><i></i>Remboursée</div></div>`;
-  if(c.status==='annulee') return `<div class="steps"><div class="st done"><i></i>Payée</div><div class="st bad"><i></i>Annulée${c.annulePar==='auto'?' (délai dépassé)':''}</div><div class="st"><i></i>Remboursée</div></div>`;
+  if(c.status==='annulee') return `<div class="steps"><div class="st done"><i></i>Payée</div><div class="st bad"><i></i>Annulée${c.annulePar==='auto'?' (délai dépassé)':c.annulePar==='stock'?' (pièce déjà vendue)':''}</div><div class="st"><i></i>Remboursée</div></div>`;
   if(c.status==='retour') return `<div class="steps">${labels.map(l=>`<div class="st done"><i></i>${l}</div>`).join('')}<div class="st cur"><i></i>Retour 14 j</div></div>`;
   const idx=c.status==='payee'?1:c.status==='expediee'?2:3;
   return `<div class="steps">${labels.map((l,i)=>`<div class="st ${i<idx?'done':i===idx?'cur':''}"><i></i>${l}</div>`).join('')}</div>`;
@@ -1801,7 +1802,7 @@ function viewAnnonces(){
   </div>`;
 }
 
-function annStatut(a){ return a.status==='active'?'En ligne':a.status==='brouillon'?'Brouillon':a.status==='controle'?'En contrôle':a.status==='refusee'?'Refusée':a.status==='masquee'?'Masquée par Repieces':a.status==='retiree'?'Retirée':a.status==='reservee'?'Réservée':'Vendue'; }
+function annStatut(a){ return a.status==='active'?'En ligne':a.status==='brouillon'?'Brouillon':a.status==='controle'?'En contrôle':a.status==='refusee'?'Refusée':a.status==='masquee'?'Masquée par Repieces':a.status==='retiree'?'Suspendue':a.status==='reservee'?'Réservée':a.venduAilleurs?'Vendue ailleurs':'Vendue'; }
 function annRow(a){
   const act=a.status==='active', motif=a.status==='refusee'&&a.moderation&&a.moderation.length?a.moderation[a.moderation.length-1].motif:'';
   const cls=act?'ok':a.status==='masquee'||a.status==='refusee'?'bad':a.status==='controle'?'warn':'grey';
@@ -1809,6 +1810,9 @@ function annRow(a){
   if(['active','brouillon','controle','refusee'].includes(a.status)) btns.push(`<button class="btn ghost sm" data-act="ann-edit" data-id="${a.id}">✏️ Modifier</button>`);
   if(act) btns.push(`<button class="btn ghost sm" data-act="prix-open" data-id="${a.id}">€ Prix</button>`,`<button class="btn ghost sm" data-act="baisse-open" data-id="${a.id}">${ico('trend')} ${bEtat(a)==='off'?'Baisse':'Baisse auto'}</button>`);
   if(act&&!isBoosted(a)) btns.push(`<button class="btn soft sm" data-act="boost-open" data-id="${a.id}">${ico('star')} Booster</button>`);
+  const st=[];
+  if(act) st.push(`<button data-act="ann-sold" data-id="${a.id}">${ico('check')} Vendue ailleurs</button>`,`<button data-act="ann-pause" data-id="${a.id}">Suspendre</button>`);
+  if(a.status==='retiree') btns.push(`<button class="btn okb sm" data-act="ann-resume" data-id="${a.id}">${ico('check')} Remettre en ligne</button>`), st.push(`<button data-act="ann-sold" data-id="${a.id}">Vendue ailleurs</button>`);
   return `<section class="card mya">
     <div class="mya-top"><button class="ph" data-act="open" data-id="${a.id}">${photoOrArt(a)}</button>
       <div class="grow" style="min-width:0"><button class="mya-t" data-act="open" data-id="${a.id}">${esc(a.titre)}</button>
@@ -1820,6 +1824,7 @@ function annRow(a){
     ${act&&isExpired(a)?`<div class="note bad small">${ico('info')}<div>Expirée : hors catalogue tant que vous ne confirmez pas.</div></div>`:act&&toConfirm(a)?`<div class="note warn small">${ico('info')}<div>Toujours disponible ? Confirmez pour rester en tête.</div></div>`:''}
     ${act&&(toConfirm(a)||isExpired(a))?`<div class="mya-b"><button class="btn okb sm" data-act="renew" data-id="${a.id}">${ico('check')} Toujours disponible</button><button class="btn ghost sm" data-act="retire" data-id="${a.id}">Retirer</button></div>`:''}
     ${btns.length?`<div class="mya-b">${btns.join('')}</div>`:''}
+    ${st.length?`<div class="mya-st"><span>Plus disponible ?</span>${st.join('')}</div>`:''}
   </section>`;
 }
 
@@ -3073,6 +3078,9 @@ const ACT = {
   'report-open':el=>openReport(el.dataset.id),
   'report-send':el=>sendReport(el.dataset.id),
   'renew':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{renewedAt:Date.now()}); toast('Annonce confirmée pour 60 jours'); }catch(e){ toast(writeErr(e)); } },
+  'ann-sold':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; if(!el.dataset.sure){ el.dataset.sure='1'; el.classList.add('danger'); toast('Appuyez encore : la pièce sera retirée de la vente'); setTimeout(()=>{ delete el.dataset.sure; el.classList.remove('danger'); },3000); return; } try{ await dbUpdate('annonces',a.id,{status:'vendue',qte:0,venduAilleurs:true,venduAt:Date.now()}); toast('Marquée vendue : elle n’apparaît plus dans les recherches'); }catch(e){ toast(writeErr(e)); } },
+  'ann-pause':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{status:'retiree',suspenduAt:Date.now()}); toast('Annonce suspendue : invisible jusqu’à ce que vous la remettiez en ligne'); }catch(e){ toast(writeErr(e)); } },
+  'ann-resume':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{status:'active',renewedAt:Date.now()}); toast('Annonce remise en ligne et confirmée disponible'); }catch(e){ toast(writeErr(e)); } },
   'retire':async el=>{ try{ await dbUpdate('annonces',el.dataset.id,{status:'retiree'}); toast('Annonce retirée'); }catch(e){ toast(writeErr(e)); } },
   'flt-open':()=>openFilters(),
   'flt-set':el=>{ S.flt[el.dataset.k]=el.dataset.v; openFilters(); },
