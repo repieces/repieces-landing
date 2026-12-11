@@ -966,6 +966,13 @@ html{-webkit-tap-highlight-color:transparent}
 @media(display-mode:standalone){.top{padding-top:max(env(safe-area-inset-top),8px)}.cookie{display:none!important}}
 button,a,.tab,.chip{touch-action:manipulation}
 
+.sell-hero{display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 20px 22px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.sell-cam{width:104px;height:104px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;box-shadow:0 18px 36px -14px rgba(91,33,182,.7),0 0 0 8px var(--violet-soft);margin-bottom:10px;transition:transform .15s cubic-bezier(.22,1,.36,1)}
+.sell-cam:active{transform:scale(.94)}.sell-cam svg{width:42px;height:42px}
+.sell-hero h2{font-size:22px;letter-spacing:-.02em}.sell-hero p{color:var(--muted);font-size:14.5px;max-width:300px}
+.sell-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.sell-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sell-steps>div{display:grid;justify-items:center;gap:4px;text-align:center;font-size:12.5px;color:var(--muted)}.sell-steps b{width:26px;height:26px;border-radius:50%;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center;font-size:13px}
+
 /* ===== Fluidité et finition ===== */
 body{text-rendering:optimizeLegibility}
 #view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
@@ -1979,6 +1986,11 @@ function viewVendre(){
   const sim=f.lk? activeAnnonces().filter(a=>a.sellerId!==S.me&&(a.refs||[]).some(r=>f.lk.parts.some(h=>partKeys(h.p).has(refKey(r))))):[];
   const demand=f.lk? S.alertes.filter(al=>f.lk.parts.some(h=>h.vk===al.vk&&h.pk===al.pk)).length:0;
   if(!S.canWrite&&S.mode==='db') return `<div class="stack"><h1>Vendre une pièce</h1><div class="note warn">${ico('info')}<div>Votre accès est en lecture seule sur cet exemplaire.</div></div></div>`;
+  if(!f.editId&&!f.manual&&!f.oneShot&&!f.iaBusy&&!f.photos.length&&!f.ref&&!f.titre) return `<div class="stack"><div><h1>Vendre une pièce</h1><p class="muted small">${commTxt(c.type)}. L’acheteur paie la livraison et la protection.</p></div>
+  ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification : vous pouvez vendre, le premier virement partira après validation.':'Identité non vérifiée : vous pouvez publier, mais le virement de vos ventes attendra la vérification.'} <a href="#compte">Mon compte</a></div></div>`:''}
+  <section class="sell-hero"><button class="sell-cam" data-act="scan" data-target="sell" aria-label="Photographier la boîte">${ico('camera')}</button><h2>Photographiez la boîte</h2><p>On lit l’étiquette et on prépare l’annonce. Il ne vous reste qu’à fixer le prix.</p>
+    <div class="sell-alt">${isLogged()?`<button class="btn ghost sm" data-act="rafale">${ico('box')} Plusieurs boîtes</button>`:''}${c.type!=='particulier'?`<a class="btn ghost sm" href="#stock">${ico('store')} Importer un fichier</a>`:''}<button class="btn ghost sm" data-act="sell-manual">${ico('tag')} Remplir à la main</button></div></section>
+  <div class="sell-steps"><div><b>1</b><span>Photo de la boîte</span></div><div><b>2</b><span>Votre prix</span></div><div><b>3</b><span>C’est en ligne</span></div></div></div>`;
   return `<div class="stack"><div>${f.editId?`<div class="note blue">✏️<div><b>Modification de votre annonce.</b> Changez les photos, le prix ou le texte, puis enregistrez. <button class="btn ghost sm" data-act="ann-edit-cancel">Annuler</button></div></div>`:''}<h1>${f.editId?'Modifier l’annonce':'Vendre une pièce'}</h1><p>${slog('perd','quiet')}</p><p class="muted small">${commTxt(c.type)}. L’acheteur paie la livraison et la protection.</p></div>
   ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification : vous pouvez vendre, le premier virement partira après validation.':'Identité non vérifiée : vous pouvez publier, mais le virement de vos ventes attendra la vérification.'} <a href="#compte">Mon compte</a></div></div>`:''}
   ${f.editId?'':`<div class="sell-ways"><button class="sell-way main" data-act="scan" data-target="sell">${ico('scan')}<b>1 photo</b><span>On lit l’étiquette de la boîte</span></button>${isLogged()?`<button class="sell-way" data-act="rafale">${ico('camera')}<b>En rafale</b><span>Plusieurs boîtes à la suite</span></button>`:''}${c.type!=='particulier'?`<a class="sell-way" href="#stock">${ico('store')}<b>Importer</b><span>Fichier, liste ou dictée</span></a>`:''}</div><p class="help" style="margin-top:-4px">Ou remplissez l’annonce à la main ci-dessous.</p>`}
@@ -3234,6 +3246,7 @@ function ensureCompte(id,data){ if(!compteOf(id)){ S.comptes.unshift({id,kyc:'no
 
 /* ============ Actions ============ */
 const ACT = {
+  'sell-manual':()=>{ if(!S.sell) S.sell=newSell(); S.sell.manual=true; render(); window.scrollTo(0,0); },
   'demo-plate':el=>{ S.plate=el.dataset.plate; const pi=$('#plateIn'); if(pi) pi.value=S.plate; findPlate(); },
   'focus-search':(el,e)=>{ e.preventDefault(); const pi=$('#plateIn'); if(pi){ pi.focus(); pi.scrollIntoView({block:'center'}); } },
   'change-veh':()=>{ S.veh=null; S.openPart=null; try{ localStorage.removeItem('rp2_veh'); localStorage.removeItem('rp2_vehobj'); }catch{} render(); window.scrollTo(0,0); },
