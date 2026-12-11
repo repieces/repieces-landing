@@ -1,17 +1,18 @@
-// POST /api/miss { q, type:'ref'|'texte'|'plaque', veh? } — journal des recherches sans résultat.
+// POST /api/miss { q, type:'ref'|'texte'|'plaque'|'funnel', veh? } — journal des recherches sans résultat
+// et compteurs anonymes du parcours de dépôt (type 'funnel' : depot-commence, depot-publie, depot-abandon-<étape>).
 // Anonyme : on ne garde ni l'utilisateur ni l'adresse IP, seulement la recherche, un compteur par jour et
 // quelques véhicules associés. Une ligne par jour et par recherche dans la table vehicules (« miss:AAAAMMJJ:type:clé »).
 // La lecture se fait côté admin (/api/admin, action 'misses').
 const C = require('../lib/common');
 
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const keyOf = (type, q) => type === 'texte'
+const keyOf = (type, q) => type === 'texte' || type === 'funnel'
   ? q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60)
   : q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
 
 module.exports = C.handler(async (req, res) => {
   const b = req.json || {};
-  const type = ['ref', 'texte', 'plaque'].includes(b.type) ? b.type : 'texte';
+  const type = ['ref', 'texte', 'plaque', 'funnel'].includes(b.type) ? b.type : 'texte';
   const q = clean(b.q, 80); const k = keyOf(type, q);
   if (k.length < 3) return res.status(200).json({ ok: true, skipped: true });
   const sb = C.admin();
