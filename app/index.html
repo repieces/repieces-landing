@@ -169,6 +169,26 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.rv-hero{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:linear-gradient(135deg,#1A1530,#3B1E7A);color:#fff}
+.rv-hero b{display:block;font-size:16px;margin-bottom:4px}.rv-hero span{font-size:13.5px;opacity:.85;line-height:1.45}
+.rv-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center}.rv-ic svg{width:22px;height:22px}
+.kpi.hot{background:#F3EEFE;border-color:#DDD3F7}.kpi.hot .v{color:var(--violet)}
+.rv-sec{gap:4px}.rv-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.rv-h h3{display:flex;align-items:center;gap:8px;margin:0}.rv-h h3 svg{width:18px;height:18px;color:var(--violet)}
+.rv-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.rv-row:first-of-type{border-top:0}
+.rv-mid{flex:1;min-width:0;display:grid;gap:2px}.rv-mid>b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-who{font-size:12.5px;color:#137A43;font-weight:600}.rv-who em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:#E7F7EE;margin-left:4px}.rv-who em.maybe{background:#FFF4E0;color:#A15C00}
+.rv-chips{display:flex;flex-wrap:wrap;gap:8px}.rv-chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;cursor:pointer}.rv-chip span{font-size:11px;font-weight:800;color:var(--violet);background:#EDE9FE;border-radius:9px;padding:1px 6px}
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:720px){.sh-grid{grid-template-columns:repeat(4,1fr)}}
+.sh-kpi{display:grid;gap:3px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line)}.sh-kpi .l{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.sh-kpi .v{font-size:22px;font-weight:800}.sh-kpi .s{font-size:12px;color:var(--muted)}
+.sh-kpi.main{background:linear-gradient(135deg,#7C3AED,#5B21B6);border:0;color:#fff}.sh-kpi.main .l,.sh-kpi.main .s{color:rgba(255,255,255,.8)}
+.sh-kpi.warn{background:#FFF8EC;border-color:#F6DFB5}.sh-kpi.warn .v{color:#A15C00}.sh-kpi.ok .v{color:#137A43}
+.sh-reco{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sh-reco:first-of-type{border-top:0}
+.sh-ri{flex:none;width:36px;height:36px;border-radius:10px;background:#F1ECFB;color:var(--violet);display:grid;place-items:center}.sh-ri svg{width:18px;height:18px}
+.follow-btn{margin-top:4px}
+.bad-t{color:var(--bad);font-weight:600}
+.np-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.np-sw{flex:none;width:44px;height:26px;border-radius:13px;background:#D9D5E6;position:relative;transition:background .15s}.np-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.np-sw.on{background:var(--violet)}.np-sw.on i{left:21px}
 .lbl-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#F6F4FB}
 .lbl-prev{display:block;width:100%;height:min(58vh,520px);border:0;background:#fff}
 .lbl-ph{height:180px;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--muted);font-size:14px;text-align:center;padding:0 20px}.lbl-ph svg{width:38px;height:38px;color:var(--violet)}.lbl-ph b{color:#1A1530;font-size:16px}
@@ -1467,7 +1487,7 @@ function openShop(sid){
   const items=activeAnnonces().filter(a=>a.sellerId===sid).sort(sorter()); const c=compteOf(sid); const v=(items[0]&&items[0].vendeur)||(c?{nom:c.nom,type:c.type,ville:c.ville}:{nom:'Vendeur'});
   const sales=S.commandes.filter(x=>x.sellerId===sid&&x.status==='terminee').length; const rt=sellerRating(sid); const avisL=S.avis.filter(x=>x.sellerId===sid).sort((a,b)=>b.createdAt-a.createdAt);
   setSheet(`<div class="sheet-title"><div class="row"><div class="avatar">${esc(initials(v.nom))}</div><div><h2>${esc(v.nom)}</h2><div class="small muted">${TYPES[v.type]||''} · ${esc(v.ville||'')} · ${sales} vente${sales>1?'s':''} finalisée${sales>1?'s':''}</div></div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
-    <div class="row wrap" style="gap:6px">${kycOk(c)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">Identité non vérifiée</span>`}${c&&c.siret?`<span class="pill grey">SIRET ${esc(c.siret)}</span>`:''}<span class="pill grey">Membre depuis ${c?dateFr(c.createdAt):'—'}</span></div>
+    <div class="row wrap" style="gap:6px">${kycOk(c)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">Identité non vérifiée</span>`}${c&&c.siret?`<span class="pill grey">SIRET ${esc(c.siret)}</span>`:''}<span class="pill grey">Membre depuis ${c?dateFr(c.createdAt):'—'}</span></div><div>${typeof followBtn==='function'?followBtn(sid):''}</div>
     ${rt.n?`<div class="row">${starsHtml(rt.avg,rt.n)}</div>`:''}
     ${c&&c.vacances?`<div class="note warn">${ico('info')}<div>Boutique en pause : ce vendeur est absent quelques jours, ses annonces reviendront bientôt.</div></div>`:''}${c&&c.type!=='particulier'&&(c.adresseMag||c.horaires)?`<div class="note grey">${ico('pin')}<div>${c.adresseMag?esc(c.adresseMag)+', ':''}${esc(c.ville||'')}${c.horaires?'<br>'+esc(c.horaires):''}</div></div>`:''}
     <p class="small">${slog('perd','quiet')}</p>
@@ -1972,6 +1992,7 @@ function viewCompte(){
       <div class="row"><button class="btn ghost grow sm" data-act="pwd-open">${ico('shield')} ${(c.pwd||S.mode==='db')?'Changer mon mot de passe':'Définir un mot de passe'}</button><button class="btn danger grow sm" data-act="logout">Se déconnecter</button></div>
       ${(!c.pwd&&S.mode!=='db')?`<p class="help">Sans mot de passe, vous ne pourrez pas vous reconnecter par e-mail sur un autre appareil.</p>`:''}</section>
     ${facturesHtml()}
+    ${typeof notifPrefsHtml==='function'?notifPrefsHtml():''}
     ${parrainageHtml(c)}
     <section class="card pad stack" style="gap:8px"><h3>Données et compte</h3><p class="small muted">Vos données servent uniquement au fonctionnement de Repieces (RGPD). Vous pouvez supprimer votre compte à tout moment : annonces retirées, commandes conservées anonymisées.</p><button class="btn danger sm" data-act="delete-account" style="justify-self:start">Supprimer mon compte</button></section>
     <div class="foot">${slog('main')}${legalLinks()}<span class="demo" style="padding:0">Identifiant interne : ${esc(String(S.me).slice(0,12))}…</span></div></div>`;
@@ -2329,7 +2350,7 @@ const AD_FEED = [
   {ref:'NGK LKR7B-9',designation:'Bougies NGK LKR7B-9 (x3)',qte:8,prixPublic:27.00,dernierMvt:'2026-09-20'},
   {ref:'XYZ-TURBO-99',designation:'Durite de turbo universelle',qte:2,prixPublic:45.00,dernierMvt:'2026-02-01'}
 ];
-function proTabs(){ const n=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length; return [['sourcing','Sourcing'],['demandes','Demandes'+(n?' ('+n+')':'')],['stock','Stock'],['stats','Stats'],['integrations','Intégrations'],['ventes','Ventes']]; }
+function proTabs(){ const n=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length; return [['sourcing','Sourcing'],['demandes','Recherchées'+(n?' ('+n+')':'')],['sante','Santé du stock'],['stock','Stock'],['stats','Stats'],['integrations','Intégrations'],['ventes','Ventes']]; }
 function viewPro(){
   if(!isLogged()) return `<div class="stack"><h1>Espace Métier</h1>${loginCard('Connectez-vous avec un compte garage ou magasin.')}</div>`;
   const c=myCompte(); if(c.type==='particulier') return `<div class="stack"><h1>Espace Métier</h1><div class="note">${ico('store')}<div>Réservé aux garages et magasins. Passez votre compte en professionnel depuis <a href="#compte">Mon compte</a>.</div></div></div>`;
@@ -2338,7 +2359,7 @@ function viewPro(){
   return `<div class="stack"><div class="row between"><div><h1>Espace Métier</h1><p class="small muted">${esc(c.nom)} · ${TYPES[c.type]}${ad&&ad.auto?' · <span style="color:var(--ok)">Autodecision connecté</span>':''}</p></div><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre</a></div>
     <div class="kpis"><div class="kpi"><span class="v num">${S.annonces.filter(a=>a.sellerId===S.me&&a.status==='active').length}</span><span class="l">références en ligne</span></div><div class="kpi"><span class="v num">${eur(ventes.filter(x=>x.status==='terminee').reduce((s,x)=>s+(x.net!=null?x.net:x.prix),0))}</span><span class="l">encaissé net</span></div><div class="kpi"><span class="v num">${achats.length}</span><span class="l">achats sourcing</span></div><div class="kpi"><span class="v num">${eur(achats.reduce((s,x)=>s+((x.prixRef||0)>x.prix?(x.prixRef-x.prix):0),0))}</span><span class="l">économisé vs prix magasin</span></div></div>
     <div class="seg scroll">${proTabs().map(([k,l])=>`<button class="${S.proTab===k?'on':''}" data-act="pro-tab" data-tab="${k}">${l}</button>`).join('')}</div>
-    ${({sourcing:proSourcing,demandes:()=>`<div class="note">${ico('bell')}<div><b>Les acheteurs cherchent ces pièces.</b> Répondez par message ou publiez-la : la vente est quasi faite.</div></div>`+demandesHtml(true),stock:proStock,stats:proStats,integrations:proIntegrations,ventes:proVentes})[S.proTab]()}</div>`;
+    ${({sourcing:proSourcing,demandes:()=>reverseHtml(),sante:()=>healthHtml(),stock:proStock,stats:proStats,integrations:proIntegrations,ventes:proVentes})[S.proTab]()}</div>`;
 }
 function proStock(){ return `<div class="note blue">${ico('store')}<div><b>Votre stock dormant sur Repieces.</b> Import par fichier, dictée ou scan, ou synchro automatique depuis Autodecision (onglet Intégrations).</div></div><a class="btn ghost block" href="#stock">${ico('box')} Ouvrir Mon stock</a>`; }
 function proVentes(){ const v=S.commandes.filter(x=>x.sellerId===S.me).sort((a,b)=>b.createdAt-a.createdAt); return v.length?v.map(c=>orderCard(c)).join(''):`<div class="card empty">${ico('box')}<h3>Aucune vente pour l’instant</h3><p class="muted small">Publiez votre stock dormant : l’étiquette est générée à la vente.</p></div>`; }
@@ -4300,7 +4321,8 @@ function drCmd(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return '<p>Co
   ${admCan('finance')&&!l&&['payee','expediee'].includes(c.status)?`<div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="adm-confirm" data-do="adm-refund" data-id="${c.id}" data-typed="REMBOURSER" data-msg="Annuler et rembourser ${eur(c.total)} à l’acheteur ? Action irréversible.">Annuler et rembourser</button></div>`:''}
   ${c.payoutPending&&admCan('finance')?`<button class="btn ghost sm" data-act="payout-retry" data-id="${c.id}">Réessayer le virement vendeur</button>`:''}
   ${c.mode!=='retrait'&&['payee','expediee'].includes(c.status)?(c.boxtal&&c.boxtal.labelUrl?`<a class="btn primary sm" href="${esc(c.boxtal.labelUrl)}" target="_blank" rel="noopener" data-ext="1" data-order="${c.id}">${ico('print')} Étiquette ${esc(c.carrier||'')}</a>`:c.status==='payee'?`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} ${c.boxtal&&c.boxtal.orderId?'Étiquette en préparation':'Créer l’étiquette Boxtal'}</button>${c.boxtalError?`<p class="xs" style="color:var(--bad)">${esc(c.boxtalError)}</p>`:''}`:''):''}
-  <div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.buyerId}" data-order="${c.id}" data-other="${c.buyerId}">${ico('chat')} Écrire à l’acheteur</button><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.sellerId}" data-order="${c.id}" data-other="${c.sellerId}">${ico('chat')} Écrire au vendeur</button></div>
+  <div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.buyerId}" data-order="${c.id}" data-other="${c.buyerId}">${ico('chat')} Écrire à l’acheteur</button><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.sellerId}" data-order="${c.id}" data-other="${c.sellerId}">${ico('chat')} Écrire au vendeur</button>${!['attente_paiement','annulee'].includes(c.status)?`<button class="btn ghost sm" data-act="adm-mails" data-id="${c.id}">${ico('send')} Renvoyer les e-mails</button>`:''}</div>
+  ${!['attente_paiement','annulee'].includes(c.status)?`<div class="xs ${c.mails&&(!c.mails.acheteur||!c.mails.vendeur)?'bad-t':'muted'}">E-mails de confirmation : ${c.mails?`acheteur ${c.mails.acheteur?'✓ envoyé':'✗ échec'} · vendeur ${c.mails.vendeur?'✓ envoyé':'✗ échec'}${c.mails.erreur?' · '+esc(c.mails.erreur):''} · ${timeAgo(c.mails.at)}`:'pas de trace (commande antérieure au suivi des envois)'}</div>`:''}
   <h3>Échanges liés</h3>${miniList(msgs.slice(-10),m=>`<div class="adm-mi"><b>${esc(m.fromNom||sellerOf(m.from).nom)}</b><span>${esc(m.text)}</span></div>`,'Aucun message sur cette commande.')}
   <h3>Historique administratif</h3>${admLogHtml(x=>x.cible_id===id)}`; }
 function drImp(key){ const i=(A().imports||[]).find(x=>x.key===key); if(!i) return '<p>Import introuvable</p>'; const s=impStatus(i); const errs=i.errors||[];
@@ -4783,6 +4805,109 @@ Object.assign(ACT,{
 });
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); e.stopPropagation();
   const id=a.dataset.order; if(!id||S.mode!=='db'){ const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } return; } lblOpen(id); },true);
+/* ============ Croissance : marketplace inversée, santé du stock, suivi vendeurs, préférences e-mail ============ */
+const DAYC=864e5;
+const ST_LBL={stock:'Stock privé',brouillon:'Brouillon',retiree:'Suspendue',active:'En ligne'};
+
+/* ---------- 1. Marketplace inversée ---------- */
+function rechLoad(){ if(S.mode!=='db'||!isLogged()) return; if(S.rech!==undefined) return; S.rech=null;
+  apiCall('/stock-import',{action:'recherchees'}).then(r=>{ S.rech=r||{recherches:[],demandes:[]}; render(); }).catch(()=>{ S.rech={recherches:[],demandes:[],err:true}; render(); }); }
+function myRefIndex(){ const m=new Map(); for(const a of S.annonces) if(a.sellerId===S.me&&a.status!=='vendue') for(const r of (a.refs||[])) { const k=refKey(r); if(k.length>=4&&!m.has(k)) m.set(k,a); } return m; }
+function reverseHtml(){
+  if(typeof dmMatchOf==='function') dmMatchOf({id:'_'}); rechLoad();
+  const det=S.dmDetail||{}; const mine=S.annonces.filter(a=>a.sellerId===S.me);
+  const dormants=mine.filter(a=>det[a.id]&&a.status!=='active').sort((a,b)=>det[b.id].n-det[a.id].n);
+  const enLigne=mine.filter(a=>det[a.id]&&a.status==='active');
+  const R=S.rech; const idx=myRefIndex();
+  const refs=R?(R.recherches||[]).filter(x=>x.type==='ref'):[]; const textes=R?(R.recherches||[]).filter(x=>x.type==='texte'):[];
+  const nAch=dormants.reduce((s,a)=>s+det[a.id].n,0)+enLigne.reduce((s,a)=>s+det[a.id].n,0);
+  const nOuv=S.demandes.filter(d=>d.status==='ouverte'&&d.userId!==S.me).length+refs.reduce((s,x)=>s+x.n,0);
+  return `<div class="rv-hero"><div class="rv-ic">${ico('search')}</div><div><b>La demande d’abord, le stock ensuite.</b><span>Ici, ce que les acheteurs cherchent vraiment sur REpieces. Une pièce dort dans votre rayon ? Publiez-la : l’acheteur est déjà là.</span></div></div>
+  <div class="kpis"><div class="kpi"><span class="v num">${nOuv}</span><span class="l">recherches d’acheteurs (30 j)</span></div><div class="kpi ${nAch?'hot':''}"><span class="v num">${nAch}</span><span class="l">acheteurs pour vos pièces</span></div><div class="kpi"><span class="v num">${dormants.length}</span><span class="l">pièces hors ligne demandées</span></div></div>
+  ${dormants.length?`<section class="card pad stack rv-sec"><div class="rv-h"><h3>${ico('bell')} Vous avez peut-être ces pièces</h3><span class="pill ok">${dormants.length}</span></div><p class="small muted">Ces pièces sont dans votre compte mais pas en vente, et des acheteurs les cherchent.</p>
+    ${dormants.slice(0,20).map(a=>{ const d=det[a.id]; return `<div class="rv-row"><div class="rv-mid"><b>${esc(a.titre)}</b><span class="xs muted">${esc(ST_LBL[a.status]||a.status)}${(a.refs||[])[0]?' · '+esc(a.refs[0]):''}${a.prix?' · '+eur(a.prix):''}</span><span class="rv-who">${d.n} acheteur${d.n>1?'s':''} ${d.fiable?'<em>correspondance sûre</em>':'<em class="maybe">à vérifier</em>'}${d.exemples&&d.exemples[0]?' · « '+esc(d.exemples[0])+' »':''}</span></div>
+      ${a.status==='retiree'?`<button class="btn primary sm" data-act="ann-resume" data-id="${a.id}">Remettre en ligne</button>`:`<button class="btn primary sm" data-act="ann-edit" data-id="${a.id}">Mettre en ligne</button>`}</div>`; }).join('')}</section>`:''}
+  ${enLigne.length?`<section class="card pad stack rv-sec"><div class="rv-h"><h3>${ico('check')} Déjà en ligne et recherchées</h3></div>${enLigne.slice(0,10).map(a=>{ const d=det[a.id]; return `<div class="rv-row"><div class="rv-mid"><b>${esc(a.titre)}</b><span class="rv-who">${d.n} acheteur${d.n>1?'s':''} intéressé${d.n>1?'s':''}</span></div>${d.fiable?`<button class="btn ghost sm" data-act="prevenir" data-id="${a.id}">Prévenir</button>`:''}</div>`; }).join('')}</section>`:''}
+  <section class="card pad stack rv-sec"><div class="rv-h"><h3>${ico('tag')} Références cherchées sans résultat</h3><span class="xs muted">30 derniers jours</span></div>
+    ${S.mode!=='db'?`<p class="small muted">Disponible avec un compte connecté.</p>`:!R?`<div class="row small muted" style="gap:8px"><span class="spin"></span> Chargement…</div>`:refs.length?`<p class="small muted">Des acheteurs ont tapé ces références et n’ont rien trouvé. Chaque ligne est une vente possible.</p>${refs.slice(0,25).map(x=>{ const have=idx.get(refKey(x.q)); return `<div class="rv-row"><div class="rv-mid"><b class="mono">${esc(x.q)}</b><span class="xs muted">${x.n} recherche${x.n>1?'s':''} · ${timeAgo(x.last)}${x.veh&&x.veh.length?' · '+esc(x.veh.join(', ')):''}</span>${have?`<span class="rv-who">Dans votre compte : ${esc(have.titre)} <em>${esc(ST_LBL[have.status]||'')}</em></span>`:''}</div>
+      ${have?(have.status==='active'?`<span class="pill ok">En ligne</span>`:`<button class="btn primary sm" data-act="ann-edit" data-id="${have.id}">Mettre en ligne</button>`):`<button class="btn soft sm" data-act="rech-sell" data-ref="${esc(x.q)}">Je l’ai : publier</button>`}</div>`; }).join('')}`:`<p class="small muted">Aucune référence restée sans résultat ces 30 derniers jours.</p>`}</section>
+  ${textes.length?`<section class="card pad stack rv-sec"><div class="rv-h"><h3>${ico('search')} Recherches libres sans résultat</h3></div><div class="rv-chips">${textes.slice(0,30).map(x=>`<button class="rv-chip" data-act="rech-sell-txt" data-q="${esc(x.q)}">${esc(x.q)}<span>${x.n}</span></button>`).join('')}</div><p class="help">Touchez une recherche pour déposer la pièce correspondante.</p></section>`:''}
+  <div class="section-h"><h2>Demandes « Je cherche »</h2></div>${demandesHtml(true)}`; }
+
+/* ---------- 2. Santé du stock ---------- */
+function stockHealth(){ const now=Date.now(); const mine=S.annonces.filter(a=>a.sellerId===S.me);
+  const act=mine.filter(a=>a.status==='active'); const val=a=>(+a.prix||0)*Math.max(1,+a.qte||1);
+  const st=new Map(act.map(a=>[a.id,annStats(a)]));
+  const ventes=S.commandes.filter(c=>c.sellerId===S.me&&!['attente_paiement','annulee','remboursee'].includes(c.status));
+  const netOf=c=>c.net!=null?+c.net:+c.prix||0;
+  const encaisse=r2(ventes.filter(c=>c.status==='terminee').reduce((s,c)=>s+netOf(c),0)), enCours=r2(ventes.filter(c=>c.status!=='terminee').reduce((s,c)=>s+netOf(c),0));
+  const delais=ventes.map(c=>{ const aid=(c.items&&c.items[0]&&c.items[0].aid)||c.aid; const a=S.annonces.find(x=>x.id===aid); return a&&a.createdAt?(c.createdAt-a.createdAt)/DAYC:null; }).filter(x=>x!=null&&x>=0);
+  const delai=delais.length?Math.round(delais.reduce((a,b)=>a+b,0)/delais.length):null;
+  const dorm=act.filter(a=>{ const s=st.get(a.id); return s.age>=60&&!s.ventes; });
+  const sansVue=act.filter(a=>{ const s=st.get(a.id); return s.age>=7&&s.vues===0; });
+  const aRevoir=act.filter(a=>annDiag(a).some(d=>d.k==='conv'||d.k==='age'||d.k==='plancher'));
+  const fiches=act.filter(a=>annDiag(a).some(d=>d.k==='fiche'));
+  const sansBaisse=dorm.filter(a=>bEtat(a)==='off');
+  const conf=act.filter(a=>(typeof toConfirm==='function'&&toConfirm(a))||(typeof isExpired==='function'&&isExpired(a)));
+  const det=S.dmDetail||{}; const demandees=mine.filter(a=>det[a.id]&&a.status!=='active');
+  const tr=[[0,30,'< 1 mois'],[30,90,'1 à 3 mois'],[90,180,'3 à 6 mois'],[180,1e9,'> 6 mois']].map(([a,b,l])=>{ const L=act.filter(x=>{ const g=st.get(x.id).age; return g>=a&&g<b; }); return {l,n:L.length,v:r2(L.reduce((s,x)=>s+val(x),0))}; });
+  return {act,val,valeur:r2(act.reduce((s,a)=>s+val(a),0)),qte:act.reduce((s,a)=>s+Math.max(1,+a.qte||1),0),encaisse,enCours,nVentes:ventes.length,delai,dorm,valDorm:r2(dorm.reduce((s,a)=>s+val(a),0)),sansVue,aRevoir,fiches,sansBaisse,conf,demandees,tr,st};
+}
+function healthHtml(){
+  if(typeof dmMatchOf==='function') dmMatchOf({id:'_'});
+  const H=stockHealth(); if(!H.act.length&&!H.nVentes) return `<div class="card pad stack m-empty">${ico('box')}<b>Aucune pièce en ligne</b><p class="small muted">Publiez votre stock dormant pour suivre ici sa valeur, ce qui dort et ce qu’il faut faire pour le vendre.</p><a class="btn primary sm" href="#vendre">Déposer une pièce</a></div>`;
+  const pDorm=H.valeur?Math.round(H.valDorm/H.valeur*100):0; const mx=Math.max(1,...H.tr.map(x=>x.v));
+  const R=[]; // recommandations triées par argent en jeu
+  if(H.demandees.length) R.push({v:H.demandees.reduce((s,a)=>s+H.val(a),0),i:'bell',t:`${H.demandees.length} pièce${H.demandees.length>1?'s':''} hors ligne recherchée${H.demandees.length>1?'s':''} par des acheteurs`,s:'Mettez-les en ligne : la demande existe déjà.',b:`<button class="btn primary sm" data-act="pro-tab" data-tab="demandes">Voir</button>`});
+  if(H.sansBaisse.length) R.push({v:H.sansBaisse.reduce((s,a)=>s+H.val(a),0),i:'trend',t:`${H.sansBaisse.length} pièce${H.sansBaisse.length>1?'s':''} sans vente depuis 2 mois, sans baisse automatique`,s:`${eur(r2(H.sansBaisse.reduce((s,a)=>s+H.val(a),0)))} immobilisés. Activez −10 % tous les 15 jours, jamais sous 60 % du prix actuel.`,b:`<button class="btn primary sm" data-act="sh-baisse">Activer</button>`});
+  if(H.aRevoir.length) R.push({v:H.aRevoir.reduce((s,a)=>s+H.val(a),0),i:'tag',t:`${H.aRevoir.length} prix à revoir`,s:'Vues sans achat, ou arrivées au plancher : le prix est souvent le frein.',b:`<a class="btn ghost sm" href="#annonces">Revoir</a>`});
+  if(H.sansVue.length) R.push({v:H.sansVue.reduce((s,a)=>s+H.val(a),0),i:'eye',t:`${H.sansVue.length} annonce${H.sansVue.length>1?'s':''} jamais vue${H.sansVue.length>1?'s':''} depuis 7 jours`,s:'Ajoutez la référence exacte, une vraie photo et les véhicules compatibles.',b:`<a class="btn ghost sm" href="#annonces">Corriger</a>`});
+  if(H.fiches.length) R.push({v:H.fiches.reduce((s,a)=>s+H.val(a),0)/2,i:'info',t:`${H.fiches.length} fiche${H.fiches.length>1?'s':''} incomplète${H.fiches.length>1?'s':''}`,s:'Une fiche complète se vend plus vite : photo, référence, état, véhicules.',b:`<a class="btn ghost sm" href="#annonces">Compléter</a>`});
+  if(H.conf.length) R.push({v:H.conf.reduce((s,a)=>s+H.val(a),0)/3,i:'check',t:`${H.conf.length} annonce${H.conf.length>1?'s':''} à confirmer`,s:'Toujours disponible ? Un clic pour rester visible.',b:`<a class="btn ghost sm" href="#annonces">Confirmer</a>`});
+  R.sort((a,b)=>b.v-a.v);
+  const top=[...H.dorm].sort((a,b)=>H.val(b)-H.val(a)).slice(0,6);
+  return `<div class="sh-grid">
+    <div class="sh-kpi main"><span class="l">Stock en ligne</span><span class="v num">${eur(H.valeur)}</span><span class="s">${H.act.length} annonce${H.act.length>1?'s':''} · ${H.qte} pièce${H.qte>1?'s':''}</span></div>
+    <div class="sh-kpi ${pDorm>=40?'warn':''}"><span class="l">Stock dormant</span><span class="v num">${eur(H.valDorm)}</span><span class="s">${pDorm} % · sans vente depuis 60 j</span></div>
+    <div class="sh-kpi ok"><span class="l">Trésorerie récupérée</span><span class="v num">${eur(H.encaisse)}</span><span class="s">${H.enCours?`+ ${eur(H.enCours)} en cours`:`${H.nVentes} vente${H.nVentes>1?'s':''}`}</span></div>
+    <div class="sh-kpi"><span class="l">Délai moyen de vente</span><span class="v num">${H.delai!=null?H.delai+' j':'—'}</span><span class="s">${H.delai!=null?'de la mise en ligne à la vente':'après vos premières ventes'}</span></div></div>
+  <section class="card pad stack" style="gap:10px"><div class="rv-h"><h3>Que faire maintenant ?</h3>${R.length?`<span class="pill blue">${R.length}</span>`:''}</div>
+    ${R.length?R.map(x=>`<div class="sh-reco"><span class="sh-ri">${ico(x.i)}</span><div class="rv-mid"><b>${x.t}</b><span class="small muted">${x.s}</span></div>${x.b}</div>`).join(''):`<div class="note ok">${ico('check')}<div>Votre stock est en bonne santé : rien d’urgent.</div></div>`}</section>
+  <section class="card pad stack" style="gap:10px"><h3>Âge de votre stock en ligne</h3>${H.tr.map(x=>`<div class="hbar"><span class="ellip">${x.l}</span><i style="--w:${Math.round(x.v/mx*100)}%"></i><b class="num">${eur(x.v)}</b></div><div class="xs muted" style="margin:-6px 0 2px">${x.n} annonce${x.n>1?'s':''}</div>`).join('')}</section>
+  ${top.length?`<section class="card pad stack" style="gap:6px"><h3>Ce qui immobilise le plus d’argent</h3>${top.map(a=>{ const s=H.st.get(a.id); return `<div class="rv-row"><div class="rv-mid"><b>${esc(a.titre)}</b><span class="xs muted">${eur(H.val(a))} · ${s.age} j en ligne · ${s.vues} vue${s.vues>1?'s':''}${bEtat(a)==='on'?' · baisse auto active':''}</span></div><button class="btn ghost sm" data-act="prix-open" data-id="${a.id}">Prix</button></div>`; }).join('')}</section>`:''}
+  <p class="help">Calculé uniquement à partir de vos annonces et de vos ventes REpieces. Les estimations ne tiennent pas compte de votre stock hors plateforme.</p>`; }
+function shBaisseConfirm(){ const H=stockHealth(); const L=H.sansBaisse; if(!L.length){ toast('Rien à activer'); return; }
+  setSheet(`<div class="sheet-title"><div><h2>Baisse automatique</h2><div class="small muted">${L.length} pièce${L.length>1?'s':''} sans vente depuis 2 mois</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+  <div class="note blue">${ico('trend')}<div>Le prix baisse de <b>10 % tous les 15 jours</b> et s’arrête au <b>prix plancher</b> (60 % du prix actuel). Les acheteurs qui suivent la pièce sont prévenus à chaque baisse. Vous pouvez suspendre à tout moment, pièce par pièce.</div></div>
+  <section class="card">${L.slice(0,8).map(a=>`<div class="li"><div class="grow"><b class="small">${esc(a.titre)}</b><div class="xs muted">${eur(a.prix)} → plancher ${eur(r2(a.prix*.6))}</div></div></div>`).join('')}${L.length>8?`<div class="li xs muted">+ ${L.length-8} autre${L.length-8>1?'s':''}</div>`:''}</section>
+  <button class="btn primary block" data-act="sh-baisse-go">Activer sur ${L.length} pièce${L.length>1?'s':''}</button>`); }
+
+/* ---------- 3. Suivre un vendeur ---------- */
+function followId(sid){ return 'vend_'+String(sid).slice(0,36)+'_'+String(S.me||'').slice(0,8); }
+function followsSeller(sid){ return isLogged()&&S.alertes.some(x=>x.type==='vendeur'&&x.sellerId===sid&&x.userId===S.me); }
+function followBtn(sid){ if(!sid||sid===S.me) return ''; const on=followsSeller(sid); return `<button class="btn ${on?'soft':'primary'} sm follow-btn" data-act="follow-seller" data-sid="${esc(sid)}">${ico(on?'check':'bell')} ${on?'Boutique suivie':'Suivre cette boutique'}</button>`; }
+
+/* ---------- 4. Préférences e-mail ---------- */
+const NOTIF_PREFS=[['alertes','Pièces recherchées','Une pièce que vous cherchez ou suivez est publiée'],['baisses','Baisses de prix','Le prix d’une pièce suivie baisse, ou vos baisses automatiques du jour'],['suivis','Boutiques suivies','Nouvelle pièce chez un vendeur que vous suivez'],['relances','Rappel de paiement','Un seul rappel si un paiement n’a pas été finalisé']];
+function notifPrefsHtml(){ if(!isLogged()) return ''; const n=myCompte().notifs||{};
+  return `<section class="card pad stack" style="gap:4px"><h3>${ico('bell')} E-mails et alertes</h3><p class="small muted" style="margin-bottom:6px">Les e-mails liés à vos commandes (paiement, envoi, litige) restent toujours actifs.</p>
+  ${NOTIF_PREFS.map(([k,l,d])=>{ const on=n[k]!==false; return `<button type="button" class="np-row" data-act="notif-pref" data-k="${k}" role="switch" aria-checked="${on}"><span class="rv-mid"><b>${l}</b><span class="xs muted">${d}</span></span><span class="np-sw ${on?'on':''}"><i></i></span></button>`; }).join('')}</section>`; }
+
+Object.assign(ACT,{
+  'adm-mails':async el=>{ el.disabled=true; try{ const r=await apiCall('/admin',{action:'order-mails',orderId:el.dataset.id}); const c=S.commandes.find(x=>x.id===el.dataset.id); if(c) c.mails=r; toast(r.erreur?r.erreur:`Acheteur ${r.acheteur?'✓':'✗'} · vendeur ${r.vendeur?'✓':'✗'}`); render(); }catch(e){ toast(e.message); el.disabled=false; } },
+  'rech-sell':el=>{ const ref=el.dataset.ref||''; S.sell=newSell(); S.sell.ref=ref; const lk=typeof lookupRef==='function'?lookupRef(ref):null; if(lk){ S.sell.lk=lk; S.sell.checked=true; if(lk.cat) S.sell.cat=lk.cat; if(lk.label) S.sell.titre=lk.label; } go('vendre'); toast('Référence préremplie : ajoutez une photo et votre prix'); },
+  'rech-sell-txt':el=>{ S.sell=newSell(); S.sell.titre=el.dataset.q||''; go('vendre'); },
+  'sh-baisse':()=>shBaisseConfirm(),
+  'sh-baisse-go':async el=>{ const L=stockHealth().sansBaisse; if(!L.length) return; el.disabled=true; el.innerHTML='<span class="spin"></span> Activation…';
+    try{ if(S.mode==='db'){ const r=await apiCall('/stock-import',{action:'bulk',ids:L.map(a=>a.id),patch:{baisse:{action:'activer',pct:10,jours:15,plancherPct:60}}}); toast(`Baisse activée sur ${L.length-((r.refus||[]).length)} pièce${L.length>1?'s':''}`); if(typeof reloadPrivate==='function') reloadPrivate(); }
+      else { const now=Date.now(); for(const a of L){ a.baisse={on:true,pct:10,jours:15,plancher:r2(a.prix*.6),depart:a.prix,etape:0,next:now+15*DAYC}; } persistLocal(); toast('Baisse activée (démo)'); }
+      closeSheet(); render(); }catch(e){ el.disabled=false; el.textContent='Réessayer'; toast(writeErr?writeErr(e):e.message); } },
+  'follow-seller':async el=>{ const sid=el.dataset.sid; if(!isLogged()){ requireAccount(()=>ACT['follow-seller'](el)); return; } const id=followId(sid); const on=!followsSeller(sid);
+    try{ if(on){ const d={id,userId:S.me,type:'vendeur',sellerId:sid,label:(compteOf(sid)||{}).nom||'',createdAt:Date.now()}; await dbSet('alertes',id,d); if(!S.alertes.some(x=>x.id===id)) S.alertes.push(d); toast('Boutique suivie : vous serez prévenu de ses nouvelles pièces'); }
+      else { await dbDelete('alertes',id); S.alertes=S.alertes.filter(x=>x.id!==id); toast('Vous ne suivez plus cette boutique'); }
+      el.outerHTML=followBtn(sid); }catch(e){ toast(writeErr(e)); } },
+  'notif-pref':async el=>{ const k=el.dataset.k; const c=myCompte(); const n={...(c.notifs||{})}; n[k]=n[k]===false; try{ await dbUpdate('comptes',S.me,{notifs:n}); c.notifs=n; render(); }catch(e){ toast(writeErr(e)); } },
+});
 </script>
 </body>
 </html>
