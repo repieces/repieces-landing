@@ -5187,6 +5187,26 @@ function footX(){ const legal=Object.entries(LEGAL).map(([k,[t]])=>`<a href="#le
     <div class="footx-col"><b>Aide</b><a href="#aide">Questions fréquentes</a>${legal}</div></div>
     <div class="footx-trust">${[['shield','Paiement sécurisé, bloqué jusqu’à réception'],['truck','Envoi Mondial Relay et Colissimo'],['check','Vendeurs vérifiés']].map(([i,t])=>`<span>${ico(i)}${t}</span>`).join('')}</div>
     <div class="footx-bot"><span>© ${new Date().getFullYear()} REpieces · Espace Auto 92, Nanterre</span><span>Fait en France</span></div></footer>`; }
+
+/* ============ Fiches : fermer en glissant vers le bas (mobile) ============ */
+(function(){ const sh=document.getElementById('sheet'), bd=document.getElementById('backdrop'); if(!sh) return;
+  let st=null; const mob=()=>window.innerWidth<1000;
+  const proj=(v,d=0.998)=>(v/1000)*d/(1-d);
+  sh.addEventListener('touchstart',e=>{ if(!mob()||sh.classList.contains('chat-mode')||!sh.classList.contains('show')) return; const t=e.touches[0]; const body=document.getElementById('sheetBody');
+    const onGrab=!!e.target.closest('.sheet-h'); if(!onGrab&&body.scrollTop>0) return; if(e.target.closest('input,textarea,select,.gallery,.hscroll,.chips.scroll,.seg.scroll')) return;
+    st={y0:t.clientY,x0:t.clientX,dy:0,hist:[[t.clientY,performance.now()]],drag:onGrab,h:sh.firstElementChild.getBoundingClientRect().height}; },{passive:true});
+  sh.addEventListener('touchmove',e=>{ if(!st) return; const t=e.touches[0]; const dy=t.clientY-st.y0, dx=t.clientX-st.x0;
+    if(!st.drag){ if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){ st=null; return; } if(dy<-4){ st=null; return; } if(dy>10){ st.drag=true; st.y0=t.clientY-0; } else return; }
+    const d=Math.max(0,t.clientY-st.y0); st.dy=d; st.hist.push([t.clientY,performance.now()]); if(st.hist.length>5) st.hist.shift();
+    e.preventDefault(); sh.style.transition='none'; sh.style.transform=`translateY(${d}px)`; bd.style.transition='none'; bd.style.opacity=String(Math.max(0,1-d/st.h)); },{passive:false});
+  const end=()=>{ if(!st) return; const s0=st; st=null; if(!s0.drag){ return; }
+    const h=s0.hist, a=h[0], b=h[h.length-1]; const v=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1])*1000:0;
+    const target=s0.dy+proj(Math.max(0,v)); const close=target>s0.h*0.45||v>900;
+    sh.style.transition='transform .32s cubic-bezier(.22,1,.36,1)'; bd.style.transition='opacity .28s ease';
+    if(close){ sh.style.transform='translateY(102%)'; bd.style.opacity='0'; setTimeout(()=>{ sh.style.transform=''; sh.style.transition=''; bd.style.opacity=''; bd.style.transition=''; closeSheet(); },300); }
+    else { sh.style.transform=''; bd.style.opacity=''; setTimeout(()=>{ sh.style.transition=''; bd.style.transition=''; },340); } };
+  sh.addEventListener('touchend',end); sh.addEventListener('touchcancel',end);
+})();
 </script>
 </body>
 </html>
