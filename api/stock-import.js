@@ -12,7 +12,8 @@ const S = require('../lib/stock');
 module.exports = C.handler(async (req, res) => {
   const sb = C.admin();
   const user = await C.requireUser(req, sb);
-  const seller = await C.getDoc(sb, 'comptes', user.id);
+  const sid = await C.actingSeller(req, sb, user, 'annonces'); // employé : agit pour le magasin
+  const seller = await C.getDoc(sb, 'comptes', sid);
   if (!seller) throw C.httpErr(403, 'Compte introuvable');
   if (seller.statut && seller.statut !== 'actif') throw C.httpErr(403, 'Compte suspendu.');
   const b = req.json || {};
@@ -20,7 +21,7 @@ module.exports = C.handler(async (req, res) => {
   if (['batch', 'history'].includes(b.action) && seller.type === 'particulier' && !C.isAdminUser(user, seller)) throw C.httpErr(403, 'L’import de stock est réservé aux comptes professionnels.');
 
   if (b.action === 'history') {
-    const { data } = await sb.from('vehicules').select('id,data').like('id', `import:${user.id}:%`).order('id', { ascending: false }).limit(20);
+    const { data } = await sb.from('vehicules').select('id,data').like('id', `import:${sid}:%`).order('id', { ascending: false }).limit(20);
     return res.status(200).json({ imports: (data || []).map((r) => r.data) });
   }
   if (b.action === 'recherchees') {
@@ -36,7 +37,7 @@ module.exports = C.handler(async (req, res) => {
       for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 3) a.veh.push(v); agg.set(k, a); }
     const recherches = [...agg.values()].filter((x) => x.q && String(x.q).length >= 3).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
     const dg = new Map();
-    for (const r of dms || []) { const d = r.data || {}; if (d.status !== 'ouverte' || d.userId === user.id) continue; if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
+    for (const r of dms || []) { const d = r.data || {}; if (d.status !== 'ouverte' || d.userId === sid) continue; if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
       const k = (d.vk || '') + '|' + (d.pk || '') + '|' + String(d.label || '').toLowerCase().trim(); const g = dg.get(k) || { label: d.label, veh: d.veh || '', vk: d.vk || '', pk: d.pk || '', n: 0, last: 0 };
       g.n++; g.last = Math.max(g.last, d.createdAt || 0); dg.set(k, g); }
     const demandes = [...dg.values()].sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
@@ -46,12 +47,12 @@ module.exports = C.handler(async (req, res) => {
     // Rapproche le stock du vendeur des recherches acheteurs (alertes + « Je cherche »), sans révéler qui cherche.
     const norm = (r) => String(r || '').replace(/[\s.\-]/g, '').toUpperCase();
     const mots = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3));
-    let q = sb.from('annonces').select('id,data').eq('data->>sellerId', user.id).in('data->>status', b.action === 'prevenir' ? ['active'] : ['active', 'stock', 'brouillon', 'retiree']).limit(5000);
+    let q = sb.from('annonces').select('id,data').eq('data->>sellerId', sid).in('data->>status', b.action === 'prevenir' ? ['active'] : ['active', 'stock', 'brouillon', 'retiree']).limit(5000);
     if (b.action === 'prevenir') q = q.eq('id', String(b.aid || ''));
     const { data: ann } = await q;
     const [{ data: als }, { data: dms }] = await Promise.all([sb.from('alertes').select('data').limit(5000), sb.from('demandes').select('data').limit(3000)]);
-    const alertes = (als || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== user.id && x.type !== 'suivi');
-    const demandes = (dms || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== user.id && x.status === 'ouverte');
+    const alertes = (als || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== sid && x.type !== 'suivi');
+    const demandes = (dms || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== sid && x.status === 'ouverte');
     const res2 = {};
     for (const row of ann || []) {
       const a = row.data || {}; const refs = new Set((a.refs || []).map(norm)); const compat = new Set((a.compat || []).map(String)); const mt = mots(a.titre);
@@ -86,7 +87,7 @@ module.exports = C.handler(async (req, res) => {
     const now = Date.now(); const docs = []; const refus = [];
     for (const row of data || []) {
       const a = { ...row.data, id: row.id };
-      if (a.sellerId !== user.id) continue; // jamais l'annonce d'un autre
+      if (a.sellerId !== sid) continue; // jamais l'annonce d'un autre
       if (!['active'].includes(a.status)) continue; // masquée par la modération : figée
       if ('remisePct' in p) { // remise ponctuelle : baisse réelle du prix (tracée dans l'historique par la base)
         const pct = Math.max(0, Math.min(80, Number(p.remisePct) || 0));
@@ -130,7 +131,7 @@ module.exports = C.handler(async (req, res) => {
   catch (e) { throw C.httpErr(e.status || 500, e.message); }
 
   // Cumul du rapport d'import (une entrée par import, mise à jour à chaque lot)
-  const hid = `import:${user.id}:${importId}`;
+  const hid = `import:${sid}:${importId}`;
   const { data: prev } = await sb.from('vehicules').select('data').eq('id', hid).maybeSingle();
   const h = (prev && prev.data) || { id: importId, at: Date.now(), file: String((b.meta && b.meta.file) || 'Copier-coller').slice(0, 120), mode: b.mode, total: +(b.meta && b.meta.total) || 0,
     created: 0, updated: 0, retired: 0, unchanged: 0, skipped: 0, errors: [] };
