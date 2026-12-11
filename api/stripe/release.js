@@ -11,7 +11,10 @@ module.exports = C.handler(async (req, res) => {
   if (!o) throw C.httpErr(404, 'Commande introuvable.');
   const me = await C.getDoc(sb, 'comptes', user.id);
   const adm = C.adminCan(user, me, 'finance');
-  const isBuyer = o.buyerId === user.id, isSeller = o.sellerId === user.id;
+  const isOwner = o.sellerId === user.id;
+  // un employé « expédition » ou « gestion » peut valider une remise en main propre (code de l'acheteur), jamais un virement
+  const sid = await C.actingSeller(req, sb, user, 'commandes').catch(() => user.id);
+  const isBuyer = o.buyerId === user.id, isSeller = isOwner || (sid !== user.id && o.sellerId === sid);
   if (!adm && !isBuyer && !isSeller) throw C.httpErr(403, 'Accès refusé.');
 
   if (action === 'code') {
@@ -20,7 +23,7 @@ module.exports = C.handler(async (req, res) => {
   }
   let how = null;
   if (action === 'payout') {
-    if (!adm && !isSeller) throw C.httpErr(403, 'Accès refusé.');
+    if (!adm && !isOwner) throw C.httpErr(403, 'Accès refusé.');
     if (o.status !== 'terminee' || !o.payoutPending) throw C.httpErr(409, 'Aucun virement en attente sur cette commande.');
     how = 'payout';
   } else if (o.status === 'expediee' && (isBuyer || adm)) how = 'reception';
