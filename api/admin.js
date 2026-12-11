@@ -49,10 +49,10 @@ module.exports = C.handler(async (req, res) => {
     if (!can('catalogue') && !can('support')) throw C.httpErr(403, 'Réservé aux administrateurs « catalogue ».');
     const days = Math.min(90, Math.max(1, parseInt(b.days, 10) || 30));
     const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
-    const { data, error } = await sb.from('vehicules').select('id,data').gte('id', 'miss:' + since).lt('id', 'miss:~').limit(5000);
+    const { data, error } = await sb.from('vehicules').select('id,data').like('id', 'miss:%').limit(20000);
     if (error) throw C.httpErr(500, error.message);
     const agg = new Map();
-    for (const r of data || []) { const [, , type, ...rest] = r.id.split(':'); const k = type + ':' + rest.join(':'); const d = r.data || {};
+    for (const r of data || []) { const [, day, type, ...rest] = r.id.split(':'); if (day < since) continue; const k = type + ':' + rest.join(':'); const d = r.data || {};
       const a = agg.get(k) || { type, q: d.q, n: 0, jours: 0, last: 0, veh: [] }; a.n += d.n || 0; a.jours += 1; if ((d.last || 0) > a.last) { a.last = d.last; a.q = d.q || a.q; }
       for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 5) a.veh.push(v); agg.set(k, a); }
     const list = [...agg.values()].sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 200);
