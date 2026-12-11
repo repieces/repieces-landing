@@ -169,6 +169,11 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.lbl-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#F6F4FB}
+.lbl-prev{display:block;width:100%;height:min(58vh,520px);border:0;background:#fff}
+.lbl-ph{height:180px;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--muted);font-size:14px;text-align:center;padding:0 20px}.lbl-ph svg{width:38px;height:38px;color:var(--violet)}.lbl-ph b{color:#1A1530;font-size:16px}
+.lbl-info{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}.lbl-info svg{width:18px;height:18px;color:var(--violet);flex:none}
+.lbl-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lbl-acts .btn{justify-content:center}
 .m-page{display:grid;gap:14px}
 .m-head h1{margin:0}.m-hl{color:var(--violet)}
 .m-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;height:46px;box-shadow:0 1px 2px rgba(20,10,60,.04)}
@@ -1566,7 +1571,7 @@ function shipBox(c){
   const hasLabel=!!bx.labelUrl, pending=!hasLabel&&!!bx.orderId, err=!hasLabel&&!pending&&c.boxtalError;
   let labelStep;
   if(S.mode!=='db') labelStep=`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} Voir l’étiquette</button>`;
-  else if(hasLabel) labelStep=`<a class="btn primary sm" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener" data-ext="1" data-order="${c.id}">${ico('print')} Télécharger l’étiquette (PDF)</a>`;
+  else if(hasLabel) labelStep=`<a class="btn primary sm" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener" data-ext="1" data-order="${c.id}">${ico('print')} Étiquette (PDF)</a>`;
   else if(pending) labelStep=`<span class="sx-wait"><span class="spin"></span> En préparation chez ${esc(carrier)}…</span>`;
   else labelStep=`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} ${err?'Réessayer':'Créer l’étiquette'}</button>`;
   const errHtml=err?`<div class="sx-err">${ico('info')}<div><b>L’étiquette n’a pas pu être créée.</b> Réessayez dans un instant ; si ça persiste, l’équipe Repieces s’en occupe.<details><summary>Détail technique</summary><code>${esc(c.boxtalError)}</code></details></div></div>`:'';
@@ -4751,15 +4756,31 @@ Object.assign(ACT,{
   'msg-quick':el=>{ const i=$('#msgText'); if(!i) return; i.value=el.dataset.v; msgAutosize(i); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch{} },
 });
 
-/* Étiquettes PDF : téléchargement direct (fichier), la page REpieces ne bouge jamais */
-document.addEventListener('click',async e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); e.stopPropagation();
-  const id=a.dataset.order; if(!id||S.mode!=='db'){ const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } return; }
-  if(a.dataset.busy) return; a.dataset.busy='1'; const lbl=a.innerHTML; a.innerHTML='<span class="spin"></span> Téléchargement…';
-  try{ const r=await apiCall('/boxtal',{action:'pdf',orderId:id}); const bin=atob(r.b64); const u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-    const url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'})); const d=document.createElement('a'); d.href=url; d.download=r.name||'etiquette.pdf'; document.body.appendChild(d); d.click(); d.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast('Étiquette téléchargée : ouvrez-la depuis vos téléchargements pour l’imprimer'); }
-  catch(err){ toast(err.message||'Téléchargement impossible'); }
-  finally{ a.innerHTML=lbl; delete a.dataset.busy; } },true);
+/* Étiquettes PDF : fenêtre avec « Imprimer » et « Télécharger », la page REpieces ne bouge jamais */
+const LBL={};
+function lblMobile(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent); }
+async function lblBlob(id){ if(LBL[id]) return LBL[id]; const r=await apiCall('/boxtal',{action:'pdf',orderId:id}); const bin=atob(r.b64); const u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const blob=new Blob([u8],{type:'application/pdf'}); return (LBL[id]={blob,url:URL.createObjectURL(blob),name:r.name||'etiquette.pdf'}); }
+function lblSheet(id,state,err){ const c=S.commandes.find(x=>x.id===id)||{}; const bx=c.boxtal||{}; const trk=(bx.tracking&&bx.tracking.number)||'';
+  const info=[c.carrier||(c.mode==='relay'?'Mondial Relay':'Colissimo'),c.poids?String(c.poids).replace('.',',')+' kg':'',trk?'suivi '+trk:''].filter(Boolean).join(' · ');
+  const L=LBL[id]; const busy=state==='load';
+  setSheet(`<div class="sheet-title"><div><h2>Étiquette d’envoi</h2><div class="small muted">${esc(c.titre||'')}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+  <div class="lbl-card">${L&&!lblMobile()?`<iframe class="lbl-prev" src="${L.url}#toolbar=0&navpanes=0&view=FitH" title="Aperçu de l’étiquette"></iframe>`:`<div class="lbl-ph">${busy?'<span class="spin"></span><span>Préparation de l’étiquette…</span>':err?`${ico('info')}<span>${esc(err)}</span>`:`${ico('print')}<b>Étiquette prête</b>`}</div>`}
+    <div class="lbl-info">${ico('truck')}<span>${esc(info)}</span></div></div>
+  <div class="lbl-acts"><button class="btn primary" data-act="lbl-print" data-id="${esc(id)}" ${busy||err?'disabled':''}>${ico('print')} Imprimer</button><button class="btn ghost" data-act="lbl-dl" data-id="${esc(id)}" ${busy||err?'disabled':''}>${ico('download')} Télécharger</button></div>
+  <p class="help">Collez l’étiquette sur le colis, puis déposez-le ${c.mode==='relay'?'dans n’importe quel point Mondial Relay':'à La Poste'} sous 48 h.</p>`); }
+async function lblOpen(id){ if(LBL[id]){ lblSheet(id); return; } lblSheet(id,'load'); try{ await lblBlob(id); lblSheet(id); }catch(e){ lblSheet(id,null,e.message||'Étiquette indisponible'); } }
+Object.assign(ACT,{
+  'lbl-print':async el=>{ const L=await lblBlob(el.dataset.id).catch(e=>{ toast(e.message); return null; }); if(!L) return;
+    if(lblMobile()){ const w=window.open(L.url,'_blank'); if(!w) location.assign(L.url); return; }
+    let f=document.getElementById('lblFrame'); if(f) f.remove(); f=document.createElement('iframe'); f.id='lblFrame'; f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+    f.onload=()=>{ setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){ window.open(L.url,'_blank'); } },300); }; f.src=L.url; document.body.appendChild(f); },
+  'lbl-dl':async el=>{ const L=await lblBlob(el.dataset.id).catch(e=>{ toast(e.message); return null; }); if(!L) return;
+    if(navigator.canShare&&lblMobile()){ try{ const file=new File([L.blob],L.name,{type:'application/pdf'}); if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'Étiquette d’envoi'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; } }
+    const d=document.createElement('a'); d.href=L.url; d.download=L.name; document.body.appendChild(d); d.click(); d.remove(); toast('Étiquette téléchargée'); },
+});
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); e.stopPropagation();
+  const id=a.dataset.order; if(!id||S.mode!=='db'){ const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } return; } lblOpen(id); },true);
 </script>
 </body>
 </html>
