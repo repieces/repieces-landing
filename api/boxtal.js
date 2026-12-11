@@ -124,7 +124,9 @@ async function createShipment(sb, o) {
     o.relais = { ...rl, id: hit.id, cp: hit.cp, ville: hit.ville };
     await C.patchDoc(sb, 'commandes', o.id, { relais: o.relais });
   }
-  const dims = PARCEL[o.taille] || PARCEL.M;
+  const kg = +o.poids > 0 ? Math.min(30, Math.max(0.1, +o.poids)) : null;
+  const base = kg ? (kg <= 1 ? PARCEL.S : kg <= 5 ? PARCEL.M : PARCEL.L) : (PARCEL[o.taille] || PARCEL.M);
+  const dims = { ...base, weight: kg || base.weight };
   const dest = o.mode === 'dom'
     ? { type: 'RESIDENTIAL', contact: { ...splitName(o.adresse.nom), email: (buyer && buyer.email) || 'contact@repieces.fr', phone: phone(o.adresse.tel || (buyer && buyer.tel)) }, location: { ...parseAdr(o.adresse.rue), postalCode: o.adresse.cp, city: o.adresse.ville, countryIsoCode: 'FR' } }
     : relayDest(o, buyer);
@@ -132,7 +134,7 @@ async function createShipment(sb, o) {
     shippingOfferCode: OFFERS[o.mode], labelType: 'PDF_10x15', insured: false,
     shipment: {
       externalId: o.id,
-      fromAddress: { type: seller.type === 'particulier' ? 'RESIDENTIAL' : 'BUSINESS', contact: { ...splitName(seller.nomContact || seller.nom), company: seller.type === 'particulier' ? undefined : seller.nom, email: seller.email || 'contact@repieces.fr', phone: phone(seller.tel) }, location: { ...sAdr, countryIsoCode: 'FR' } },
+      fromAddress: { type: seller.type === 'particulier' ? 'RESIDENTIAL' : 'BUSINESS', contact: { ...splitName(seller.nomContact || (seller.type === 'particulier' ? seller.nom : 'Service Expédition')), company: seller.type === 'particulier' ? undefined : seller.nom, email: seller.email || 'contact@repieces.fr', phone: phone(seller.tel) }, location: { ...sAdr, countryIsoCode: 'FR' } },
       toAddress: dest,
       packages: [{ type: 'PARCEL', externalId: o.id, ...dims, value: { value: Math.max(1, Math.round(o.prix || 1)), currency: 'EUR' }, content: { id: await contentId(), description: String(o.titre || 'Pièce automobile').slice(0, 80) } }],
       ...(o.mode === 'relay' && o.relais && o.relais.id ? { pickupPointCode: String(o.relais.id) } : {}),
