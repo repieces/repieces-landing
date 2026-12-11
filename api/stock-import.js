@@ -3,6 +3,7 @@
 //   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, ean?, category?}], mode, defaults, last?, meta? }
 //               → bilan du lot ; au dernier lot (last:true), le rapport complet est archivé dans l'historique.
 //   'history' : 20 derniers imports du compte (bilan + erreurs).
+//   'recherchees' : références et pièces cherchées par les acheteurs (anonyme), pour la marketplace inversée.
 // Réservé aux comptes professionnels (garage, magasin, distributeur, fournisseur) et à l'admin.
 const C = require('../lib/common');
 const B = require('../lib/baisse');
@@ -22,11 +23,30 @@ module.exports = C.handler(async (req, res) => {
     const { data } = await sb.from('vehicules').select('id,data').like('id', `import:${user.id}:%`).order('id', { ascending: false }).limit(20);
     return res.status(200).json({ imports: (data || []).map((r) => r.data) });
   }
+  if (b.action === 'recherchees') {
+    // Marketplace inversée : ce que les acheteurs cherchent sur REpieces (anonyme : jamais qui cherche).
+    // Sources : recherches par référence ou par texte restées sans résultat (30 j) + demandes « Je cherche » ouvertes (90 j).
+    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+    const [{ data: ms }, { data: dms }] = await Promise.all([
+      sb.from('vehicules').select('id,data').gte('id', 'miss:' + since).lt('id', 'miss:~').limit(5000),
+      sb.from('demandes').select('data').limit(3000)]);
+    const agg = new Map();
+    for (const r of ms || []) { const [, , type, ...rest] = r.id.split(':'); if (type !== 'ref' && type !== 'texte') continue; const k = type + ':' + rest.join(':'); const d = r.data || {};
+      const a = agg.get(k) || { type, q: d.q, n: 0, last: 0, veh: [] }; a.n += d.n || 0; if ((d.last || 0) > a.last) { a.last = d.last; a.q = d.q || a.q; }
+      for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 3) a.veh.push(v); agg.set(k, a); }
+    const recherches = [...agg.values()].filter((x) => x.q && String(x.q).length >= 3).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
+    const dg = new Map();
+    for (const r of dms || []) { const d = r.data || {}; if (d.status !== 'ouverte' || d.userId === user.id) continue; if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
+      const k = (d.vk || '') + '|' + (d.pk || '') + '|' + String(d.label || '').toLowerCase().trim(); const g = dg.get(k) || { label: d.label, veh: d.veh || '', vk: d.vk || '', pk: d.pk || '', n: 0, last: 0 };
+      g.n++; g.last = Math.max(g.last, d.createdAt || 0); dg.set(k, g); }
+    const demandes = [...dg.values()].sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
+    return res.status(200).json({ recherches, demandes });
+  }
   if (b.action === 'demandes' || b.action === 'prevenir') {
     // Rapproche le stock du vendeur des recherches acheteurs (alertes + « Je cherche »), sans révéler qui cherche.
     const norm = (r) => String(r || '').replace(/[\s.\-]/g, '').toUpperCase();
     const mots = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3));
-    let q = sb.from('annonces').select('id,data').eq('data->>sellerId', user.id).in('data->>status', ['active', 'stock']).limit(5000);
+    let q = sb.from('annonces').select('id,data').eq('data->>sellerId', user.id).in('data->>status', b.action === 'prevenir' ? ['active'] : ['active', 'stock', 'brouillon', 'retiree']).limit(5000);
     if (b.action === 'prevenir') q = q.eq('id', String(b.aid || ''));
     const { data: ann } = await q;
     const [{ data: als }, { data: dms }] = await Promise.all([sb.from('alertes').select('data').limit(5000), sb.from('demandes').select('data').limit(3000)]);
@@ -39,9 +59,9 @@ module.exports = C.handler(async (req, res) => {
       for (const al of alertes) { const byRef = al.ref && refs.has(norm(al.ref)); if (byRef || (al.vk && compat.has(String(al.vk)) && (!al.pk || !a.pk || al.pk === a.pk))) { qui.add(al.userId); fiable = true; if (exemples.length < 3) exemples.push(al.label || al.ref || ''); } }
       for (const d of demandes) { const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(norm).filter((x) => x.length >= 5); const byRef = toks.some((x) => refs.has(x)); const commun = [...mots(d.label)].filter((w) => mt.has(w)).length; const byVeh = d.vk && compat.has(String(d.vk)) && (d.pk ? d.pk === a.pk : commun >= 1);
         if (byRef || byVeh || commun >= 2) { qui.add(d.userId); if (byRef || byVeh) fiable = true; if (exemples.length < 3) exemples.push([d.label, d.veh].filter(Boolean).join(' · ')); } }
-      if (qui.size) res2[row.id] = { n: qui.size, users: [...qui], fiable, exemples };
+      if (qui.size) res2[row.id] = { n: qui.size, users: [...qui], fiable, exemples, status: a.status };
     }
-    if (b.action === 'demandes') return res.status(200).json({ match: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, v.n])), detail: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, { n: v.n, fiable: v.fiable, exemples: v.exemples }])) });
+    if (b.action === 'demandes') return res.status(200).json({ match: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, v.n])), detail: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, { n: v.n, fiable: v.fiable, exemples: v.exemples, status: v.status }])) });
     const a = (ann || [])[0]; const m = a && (a.data || {}).status === 'active' && res2[a.id];
     if (!m) return res.status(200).json({ envoyes: 0 });
     let envoyes = 0;
