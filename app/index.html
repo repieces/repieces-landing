@@ -1322,8 +1322,9 @@ async function boot(){
 /* ---- retour de Stripe (Checkout / onboarding) ---- */
 function handleReturnParams(){
   const q=new URLSearchParams(location.search); if(![...q.keys()].length) return;
-  const paid=q.get('paid'), cancelled=q.get('cancelled'), st=q.get('stripe');
+  const paid=q.get('paid'), cancelled=q.get('cancelled'), st=q.get('stripe'), qs=(q.get('q')||'').trim().slice(0,80);
   try{ history.replaceState(null,'',location.pathname+location.hash); }catch{}
+  if(qs&&typeof texteSearch==='function'){ texteSearch(qs); return; } /* recherche venue de repieces.fr : plaque, référence ou pièce */
   if(paid) waitForPaid(paid);
   else if(cancelled) toast('Paiement annulé : rien n’a été débité.');
   else if(st==='return'||st==='refresh'){ go('compte'); stripeConnectStatus(true); }
