@@ -23,7 +23,7 @@ async function mailTo(sb, compteId, msg) {
 module.exports = C.handler(async (req, res) => {
   const sb = C.admin();
   const user = await C.requireUser(req, sb);
-  const me = user.id;
+  const me = await C.actingSeller(req, sb, user, 'messages').catch(() => user.id);
   const { type } = req.json || {};
   const id = String((req.json && req.json.id) || '').slice(0, 80);
   if (!id) throw C.httpErr(400, 'Identifiant manquant');
