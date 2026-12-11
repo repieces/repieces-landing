@@ -197,6 +197,11 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .ctax-c.sell{background:linear-gradient(140deg,#7C3AED,#4C1DB0);border:0;color:#fff}.ctax-c.sell .kick{color:#C4B5FD}.ctax-c.sell .ctax-d{color:#E2DAFC}
 .ctax-c.sell .ctax-i{background:rgba(255,255,255,.16);color:#fff}.ctax-c.sell .ctax-b{background:#fff;color:#4C1DB0;padding:10px 16px;border-radius:12px;justify-self:start}
 .ctax-c.sell::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.ctax-c.pro{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(140deg,#141026,#272043);border:0;color:#fff}
+.ctax-c.pro .ctax-i{flex:none;margin:0;background:linear-gradient(135deg,#3B82F6,#1D4ED8);color:#fff;box-shadow:0 10px 20px -10px rgba(59,130,246,.9)}
+.ctax-pm{flex:1;min-width:220px;display:grid;gap:4px}.ctax-c.pro .kick{color:#93C5FD}.ctax-c.pro .ctax-d{color:#B9B1E0;max-width:620px}
+.ctax-c.pro .ctax-b{flex:none;margin:0;background:#fff;color:#141026;padding:11px 18px;border-radius:12px}
+.ctax-c.pro::after{content:"";position:absolute;left:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.25),transparent 70%)}
 .catbar{display:grid;gap:10px;padding:12px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -22px rgba(36,20,90,.35)}
 .catbar .input.row{border-radius:14px;background:#F7F5FC}.catbar .chips.scroll{margin:0 -12px;padding-left:12px;padding-right:12px}
 .footx{margin-top:18px;border-radius:24px;background:#141026;color:#CFC8F2;padding:28px 22px 18px;display:grid;gap:22px}
@@ -1428,7 +1433,7 @@ function viewAcheter(){
       <button class="ctax-c find" data-act="demande-open"><span class="ctax-i">${ico('search')}</span><span class="kick">Pièce introuvable ?</span><b>Dites-nous ce que vous cherchez</b><span class="ctax-d">Les garages, magasins et distributeurs reçoivent votre demande « Je cherche » et vous répondent. Gratuit.</span><span class="ctax-b">Je cherche une pièce ${ico('chev')}</span></button>
       <a class="ctax-c sell" href="#vendre"><span class="ctax-i">${ico('camera')}</span><span class="kick">Une pièce qui dort chez vous ?</span><b>Transformez-la en argent</b><span class="ctax-d">Erreur de commande, non retournable, stock dormant : une photo de la boîte, on trouve l’acheteur à qui elle monte.</span><span class="ctax-b">Vendre en 2 minutes ${ico('chev')}</span></a>
     </div>
-    ${isLogged()&&myCompte().type!=='particulier'?`<a class="band pro" href="#pro"><div class="grow"><b>Magasin ou garage ?</b><span>Importez votre stock dormant en une fois (fichier, dictée, scan, Autodecision) et sourcez des pièces pour vos clients.</span></div><span class="btn blue sm">Espace Métier</span></a>`:''}`;
+    ${isLogged()&&myCompte().type!=='particulier'?`<a class="ctax-c pro" href="#pro"><span class="ctax-i">${ico('store')}</span><div class="ctax-pm"><span class="kick">Magasin ou garage ?</span><b>Tout votre stock dormant en ligne d’un coup</b><span class="ctax-d">Importez par fichier, dictée, scan ou Autodecision, et sourcez des pièces pour vos clients chez les autres pros.</span></div><span class="ctax-b">Espace Métier ${ico('chev')}</span></a>`:''}`;
   } else {
     const v=S.veh; const byCat={};
     for(const [pk,p] of Object.entries(v.parts)){ (byCat[p.cat]=byCat[p.cat]||[]).push([pk,p]); }
