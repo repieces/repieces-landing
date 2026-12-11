@@ -213,8 +213,8 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .footx-col a,.footx-col button{color:#B9B1E0;text-decoration:none;font:inherit;font-size:13.5px;background:none;border:0;padding:0;text-align:left;cursor:pointer}.footx-col a:hover,.footx-col button:hover{color:#fff}
 .footx-trust{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}.footx-trust span{display:inline-flex;align-items:center;gap:6px}.footx-trust svg{width:15px;height:15px;color:#4ADE80}
 .footx-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:#8C84B8}
-.sg-box{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(36,20,90,.35);padding:6px;max-height:min(60vh,420px);overflow:auto}
-.sg-it{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:15px;color:#3F3B4E;text-align:left;cursor:pointer}
+.sg-box{position:absolute;z-index:60;-webkit-tap-highlight-color:transparent;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(36,20,90,.35);padding:6px;max-height:min(60vh,420px);overflow:auto}
+.sg-it{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;min-height:44px;display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:15px;color:#3F3B4E;text-align:left;cursor:pointer}
 .sg-it svg{flex:none;width:16px;height:16px;color:#9A93B5}.sg-it:hover,.sg-it.on{background:#F3EEFE}
 .sg-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg-l b{color:#1A1530}.sg-l em{font-style:normal;color:var(--muted);font-size:13px}
 .sg-n{flex:none;font-size:12px;font-weight:800;color:var(--violet);background:#EDE9FE;border-radius:9px;padding:2px 8px}.sg-0{flex:none;font-size:11.5px;color:var(--muted)}
@@ -760,7 +760,7 @@ main:has(.brandhero)>*{max-width:1100px}
 main:has(.brandhero) .grid{grid-template-columns:repeat(4,1fr)}
 main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 }
-.dsk-pair{display:grid;gap:14px}
+.dsk-pair{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.dsk-pair>*{min-width:0}
 .inv-meta{text-align:right;flex:none;max-width:52%}.inv .nw{white-space:nowrap}
 .inv-sub{display:grid;gap:4px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#F7F6FB;font-size:12.5px}.inv-sub>div{display:flex;justify-content:space-between;gap:12px}.inv-sub span:first-child{color:var(--muted)}.inv-sub .num{white-space:nowrap;font-weight:600}
 .inv-legal{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);line-height:1.4}
@@ -919,6 +919,21 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .sticky-cta{border-top:1px solid var(--line);margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 @media(min-width:1000px){.fx-hero{margin:-18px -16px 0}.fx-hero .gallery .g{max-height:380px}}
 
+/* ===== Mobile iPhone : pas de zoom auto, une colonne, rien qui déborde ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip}
+@media(max-width:759px){
+ .input,select.input,input.input{font-size:16px}
+ textarea.input{font-size:16px!important}
+ .row:has(> .field ~ .field){flex-direction:column;align-items:stretch;gap:14px}
+ .row:has(> .field ~ .field)>.field{width:auto!important}
+}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--violet)}
+h1,h2,h3,p,.btn{overflow-wrap:break-word}
+
+.hero-cats{margin:0 -16px;padding:0 16px 2px}.hero-cats .chip{flex:none}
+@media(min-width:1000px){.hero-cats{margin:0;padding:0;flex-wrap:wrap}}
+@media(max-width:999px){body:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus) .tabbar,body:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus) .fab{opacity:0;pointer-events:none;transform:translateY(120%)}.tabbar{transition:opacity .2s ease,transform .2s ease}}
 /* ===== Fluidité et finition ===== */
 body{text-rendering:optimizeLegibility}
 #view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
@@ -1595,7 +1610,7 @@ function openShop(sid){
   const items=activeAnnonces().filter(a=>a.sellerId===sid).sort(sorter()); const c=compteOf(sid); const v=(items[0]&&items[0].vendeur)||(c?{nom:c.nom,type:c.type,ville:c.ville}:{nom:'Vendeur'});
   const sales=S.commandes.filter(x=>x.sellerId===sid&&x.status==='terminee').length; const rt=sellerRating(sid); const avisL=S.avis.filter(x=>x.sellerId===sid).sort((a,b)=>b.createdAt-a.createdAt);
   setSheet(`<div class="sheet-title"><div class="row"><div class="avatar">${esc(initials(v.nom))}</div><div><h2>${esc(v.nom)}</h2><div class="small muted">${TYPES[v.type]||''} · ${esc(v.ville||'')} · ${sales} vente${sales>1?'s':''} finalisée${sales>1?'s':''}</div></div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
-    <div class="row wrap" style="gap:6px">${kycOk(c)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">Identité non vérifiée</span>`}${c&&c.siret?`<span class="pill grey">SIRET ${esc(c.siret)}</span>`:''}<span class="pill grey">Membre depuis ${c?dateFr(c.createdAt):'—'}</span></div><div>${typeof followBtn==='function'?followBtn(sid):''}</div>
+    <div class="row wrap" style="gap:6px">${kycOk(c)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">Identité non vérifiée</span>`}${c&&c.siret?`<span class="pill grey">SIRET ${esc(c.siret)}</span>`:''}${c&&c.createdAt&&!isNaN(new Date(c.createdAt))?`<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span>`:''}</div><div>${typeof followBtn==='function'?followBtn(sid):''}</div>
     ${rt.n?`<div class="row">${starsHtml(rt.avg,rt.n)}</div>`:''}
     ${c&&c.vacances?`<div class="note warn">${ico('info')}<div>Boutique en pause : ce vendeur est absent quelques jours, ses annonces reviendront bientôt.</div></div>`:''}${c&&c.type!=='particulier'&&(c.adresseMag||c.horaires)?`<div class="note grey">${ico('pin')}<div>${c.adresseMag?esc(c.adresseMag)+', ':''}${esc(c.ville||'')}${c.horaires?'<br>'+esc(c.horaires):''}</div></div>`:''}
     <p class="small">${slog('perd','quiet')}</p>
@@ -2063,7 +2078,7 @@ function viewConnexion(){
   if(L.step==='forgot') body=`<h3>Mot de passe oublié</h3><div class="field"><label for="fgEmail">Adresse e-mail du compte</label><input class="input" id="fgEmail" type="email" inputmode="email" autocomplete="email" value="${esc(L.email)}"></div><button class="btn primary block" data-act="forgot-send">Recevoir un code de réinitialisation</button><button class="btn ghost block" data-act="login-tab" data-tab="login">Retour</button>`;
   else if(L.step==='reset') body=`<h3>Nouveau mot de passe</h3><p class="small">Code envoyé à <b>${esc(L.email)}</b>.</p>${S.mode!=='db'?`<div class="note grey">${ico('info')}<div>Démo : votre code est <b class="num" style="letter-spacing:.15em">${esc(L.code)}</b>.</div></div>`:`<div class="note grey">${ico('info')}<div>Le code arrive par e-mail de contact@repieces.fr (regardez aussi les indésirables) et expire au bout d’une heure. <button class="btn ghost sm" data-act="verify-resend" style="margin-top:6px">Renvoyer le code</button></div></div>`}<div class="field"><label for="rsCode">Code reçu par e-mail</label><input class="input num" id="rsCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" style="text-align:center;letter-spacing:.3em;font-weight:800"></div><div class="row"><div class="field grow"><label for="rsPwd">Nouveau mot de passe</label><input class="input" id="rsPwd" type="password" autocomplete="new-password" minlength="6"></div><div class="field grow"><label for="rsPwd2">Confirmer</label><input class="input" id="rsPwd2" type="password" autocomplete="new-password"></div></div><button class="btn primary block" data-act="reset-do">Réinitialiser et me connecter</button><button class="btn ghost block" data-act="login-tab" data-tab="login">Annuler</button>`;
   else if(L.step==='verify') body=`<h3>Vérifiez votre e-mail</h3><p class="small">Code envoyé à <b>${esc(L.email)}</b>.</p>${S.mode!=='db'?`<div class="note grey">${ico('info')}<div>Démo : votre code est <b class="num" style="letter-spacing:.15em">${esc(L.code)}</b>.</div></div>`:`<div class="note grey">${ico('info')}<div>Le code arrive par e-mail de contact@repieces.fr (regardez aussi les indésirables) et expire au bout d’une heure. <button class="btn ghost sm" data-act="verify-resend" style="margin-top:6px">Renvoyer le code</button></div></div>`}<div class="field"><label for="vfCode">Code reçu par e-mail</label><input class="input num" id="vfCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" style="text-align:center;letter-spacing:.3em;font-weight:800"></div><button class="btn primary block" data-act="verify-do">Valider</button><button class="btn ghost block" data-act="login-tab" data-tab="signup">Modifier l’e-mail</button>`;
-  else if(tab==='signup') body=`<div class="field"><label for="suEmail">Adresse e-mail</label><input class="input" id="suEmail" type="email" inputmode="email" autocomplete="email" value="${esc(L.email)}"></div><div class="row"><div class="field grow"><label for="suPwd">Mot de passe <span style="font-weight:400">(6 caractères min.)</span></label><input class="input" id="suPwd" type="password" autocomplete="new-password"></div><div class="field grow"><label for="suPwd2">Confirmer</label><input class="input" id="suPwd2" type="password" autocomplete="new-password"></div></div>${S.parrainCode?`<div class="note ok">${ico('check')}<div>Code parrain <b>${esc(S.parrainCode)}</b> appliqué : un Boost offert à l’inscription.</div></div>`:''}<label class="row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="suCgu" style="margin-top:3px"> J’accepte les <a href="#legal" data-act="legal-go" data-tab="cgu">CGU</a>, les <a href="#legal" data-act="legal-go" data-tab="cgv">CGV</a> et la <a href="#legal" data-act="legal-go" data-tab="confidentialite">politique de confidentialité</a>.</label><button class="btn primary block" data-act="signup-do">Créer mon compte</button><p class="help">Vous recevrez un code pour vérifier votre e-mail, puis votre nom, votre ville et si vous êtes particulier ou professionnel.</p>`;
+  else if(tab==='signup') body=`<div class="field"><label for="suEmail">Adresse e-mail</label><input class="input" id="suEmail" type="email" inputmode="email" autocomplete="email" value="${esc(L.email)}"></div><div class="row"><div class="field grow"><label for="suPwd">Mot de passe <span style="font-weight:400">(6 caractères min.)</span></label><input class="input" id="suPwd" type="password" autocomplete="new-password"></div><div class="field grow"><label for="suPwd2">Confirmer</label><input class="input" id="suPwd2" type="password" autocomplete="new-password"></div></div>${S.parrainCode?`<div class="note ok">${ico('check')}<div>Code parrain <b>${esc(S.parrainCode)}</b> appliqué : un Boost offert à l’inscription.</div></div>`:''}<label class="row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="suCgu" style="margin-top:3px"><span>J’accepte les <a href="#legal" data-act="legal-go" data-tab="cgu">CGU</a>, les <a href="#legal" data-act="legal-go" data-tab="cgv">CGV</a> et la <a href="#legal" data-act="legal-go" data-tab="confidentialite">politique de confidentialité</a>.</span></label><button class="btn primary block" data-act="signup-do">Créer mon compte</button><p class="help">Vous recevrez un code pour vérifier votre e-mail, puis votre nom, votre ville et si vous êtes particulier ou professionnel.</p>`;
   else body=`<div class="field"><label for="lgEmail">Adresse e-mail</label><input class="input" id="lgEmail" type="email" inputmode="email" autocomplete="email" value="${esc(L.email)}"></div><div class="field"><label for="lgPwd">Mot de passe</label><input class="input" id="lgPwd" type="password" autocomplete="current-password"></div><button class="btn primary block" data-act="login-do">Se connecter</button><div class="row between"><button class="btn ghost sm" data-act="forgot">Mot de passe oublié ?</button><button class="btn ghost sm" data-act="login-tab" data-tab="signup">Créer un compte</button></div>`;
   return `<div class="stack"><div><h1>${tab==='signup'&&L.step==='form'?'Créer un compte':'Connexion'}</h1><p>${slog('revanche','quiet')}</p></div>
     ${L.step==='form'?`<div class="seg"><button class="${tab==='login'?'on':''}" data-act="login-tab" data-tab="login">Se connecter</button><button class="${tab==='signup'?'on':''}" data-act="login-tab" data-tab="signup">Créer un compte</button></div>`:''}
@@ -2079,7 +2094,7 @@ function viewCompte(){ if(S.acting&&typeof viewCompteActing==='function') return
   const vendeur=c.type!=='particulier'||mine.length||ventes.length;
   return `<div class="stack dsk2">
     <section class="card pad stack" style="gap:12px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(c.nom))}</div><div class="grow"><h1 style="font-size:21px">${esc(c.nom)}</h1><div class="small muted">${TYPES[c.type]}${c.siret?' · SIRET '+esc(c.siret):''} · ${esc(c.ville||'')}</div></div>${isAdmin()?`<a class="pill" href="#admin" style="text-decoration:none">${ico('shield')} Admin</a>`:''}</div>
-      <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span></div>
+      <div class="row wrap" style="gap:6px">${kycPill(c)}${c.statut==='bloque'?`<span class="pill bad">Compte suspendu</span>`:''}${c.createdAt&&!isNaN(new Date(c.createdAt))?`<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span>`:''}</div>
       <div class="acc-btns">${c.kyc==='verified'?'':c.kyc==='pending'?`<button class="btn ghost wide" disabled>Vérification en cours…</button>`:`<button class="btn primary wide" data-act="kyc">${ico('shield')} Vérifier mon identité</button>`}<button class="btn ghost" data-act="edit-profile">Mon profil</button><button class="btn ghost" data-act="fisc-open">Infos fiscales</button><a class="btn ghost" href="#aide">${ico('chat')} Aide & FAQ</a></div></section>${fiscBanner()}
     ${vendeur?'':`<a class="card pad sellcta" href="#vendre"><span class="pi">${ico('plus')}</span><span class="grow"><b>Une pièce qui dort dans le garage ?</b><span>Une photo de la boîte suffit. Vous fixez le prix, payé à la vente.</span></span>${ico('chev','chev')}</a>`}
     ${vendeur?`<section class="card pad row between" style="gap:10px"><div><b>${ico('trend')} Baisse automatique par défaut</b><div class="small muted">${(()=>{const d=baisseDefOf(c); return d.on?`Proposée : −${d.pct} % tous les ${d.jours} j, plancher ${d.plancherPct} % du prix`:'Non proposée par défaut';})()}</div></div><button class="btn ghost sm" data-act="compte-baisse">Régler</button></section>`:''}
@@ -2371,7 +2386,7 @@ function adminReglages(){
   <section class="card pad stack"><h3>Plateforme</h3>
     <div class="field"><label for="cfWhatsapp">WhatsApp Repieces (numéro international, sans +)</label><input class="input num" id="cfWhatsapp" inputmode="numeric" value="${esc(c.whatsapp||'')}" placeholder="33612345678"><p class="help">Bouton « WhatsApp Repieces » dans l’assistant « Un doute ? » de chaque annonce.</p></div>
     <div class="field"><label for="cfBanner">Bandeau d’annonce (vide = aucun)</label><input class="input" id="cfBanner" value="${esc(c.banner||'')}" placeholder="Livraison offerte ce week-end sur les filtres…"></div>
-    <label class="row small" style="gap:8px"><input type="checkbox" id="cfPaiements" ${c.paiementsActifs?'checked':''}> <b>Paiements ouverts</b> (Stripe : les acheteurs peuvent payer)</label>
+    <label class="row small" style="gap:8px"><input type="checkbox" id="cfPaiements" ${c.paiementsActifs?'checked':''}><span><b>Paiements ouverts</b> (Stripe : les acheteurs peuvent payer)</span></label>
     <label class="row small" style="gap:8px"><input type="checkbox" id="cfInscr" ${c.inscriptions?'checked':''}> Inscriptions ouvertes</label>
     <label class="row small" style="gap:8px"><input type="checkbox" id="cfKyc" ${c.kycObligatoire?'checked':''}> Vérification d’identité obligatoire avant versement</label></section>
   <button class="btn primary block" data-act="cfg-save">Enregistrer les réglages</button>
@@ -2797,7 +2812,7 @@ function cartSave(){ try{ localStorage.setItem('rp2_cart',JSON.stringify(S.cart)
 function cartAdd(aid,q=1){ const a=S.annonces.find(x=>x.id===aid); if(!a) return; q=Math.max(q,+a.minQte||1); const it=S.cart.find(x=>x.aid===aid); const max=a.qte||1; if(it) it.qte=Math.min(max,it.qte+q); else S.cart.push({aid,qte:Math.min(max,q)}); cartSave(); render(); toast('Ajouté au panier'); }
 function cartItems(){ return S.cart.map(it=>({...it,a:S.annonces.find(x=>x.id===it.aid)})).filter(x=>x.a&&x.a.status==='active'&&!isExpired(x.a)); }
 function openCart(){
-  const items=cartItems(); if(!items.length){ setSheet(`<div class="sheet-title"><h2>Panier</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div class="empty">${ico('box')}<h3>Panier vide</h3><p class="muted small">Ajoutez plusieurs pièces d’un même vendeur : un seul envoi, une seule protection.</p></div>`); return; }
+  const items=cartItems(); if(!items.length){ setSheet(`<div class="sheet-title"><h2>Panier</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div class="empty">${ico('bag')}<h3>Panier vide</h3><p class="muted small">Ajoutez plusieurs pièces d’un même vendeur : un seul envoi, une seule protection.</p></div>`); return; }
   const groups={}; for(const it of items) (groups[it.a.sellerId]=groups[it.a.sellerId]||[]).push(it);
   setSheet(`<div class="sheet-title"><h2>Panier</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     ${Object.entries(groups).map(([sid,its])=>{ const v=its[0].a.vendeur||{}; const sub=its.reduce((s,x)=>s+x.a.prix*x.qte,0); return `<section class="card"><div class="li" style="align-items:center;background:var(--bg)"><b class="grow">${esc(v.nom||'Vendeur')}</b><span class="xs muted">${esc(v.ville||'')} · ${its.length} pièce${its.length>1?'s':''}</span></div>
@@ -3108,7 +3123,7 @@ function viewAide(){ const cats=faqCats(); const q=(S.aideQ||'').trim(); const n
   const hl=s=>{ const e=esc(s); if(!nq||q.length<2) return e; try{ return e.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'); }catch{ return e; } };
   const groups=[]; for(const it of list){ let g=groups.find(x=>x.c===it.c); if(!g) groups.push(g={c:it.c,items:[]}); g.items.push(it); }
   return `<div class="stack faq">
-    <section class="faq-hero"><div class="faq-hi">${ico('chat')}</div><h1>Comment peut-on vous aider ?</h1><p>Toutes les réponses sur l’achat, la vente, la livraison et les paiements.</p>
+    <section class="faq-hero"><div class="faq-hi">${ico('chat')}</div><h1>Comment peut‑on vous aider ?</h1><p>Toutes les réponses sur l’achat, la vente, la livraison et les paiements.</p>
       <label class="faq-search">${ico('search')}<input id="aideQ" type="search" placeholder="Ex. livraison, remboursement, facture…" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></label></section>
     <div class="faq-cats"><button class="faq-cat ${!cat&&!nq?'on':''}" data-act="aide-cat" data-k="">Tout</button>${cats.map(c=>`<button class="faq-cat ${cat===c.k&&!nq?'on':''}" data-act="aide-cat" data-k="${c.k}">${ico(c.i)} ${c.t}</button>`).join('')}</div>
     ${groups.length?groups.map(g=>`<section class="faq-grp"><h3>${ico(g.c.i)} ${g.c.t}</h3><div class="faq-list">${g.items.map(it=>`<div class="faq-it ${open===it.id?'open':''}"><button class="faq-q" data-act="aide-open" data-i="${it.id}" aria-expanded="${open===it.id}"><span>${hl(it.t)}</span><i>${ico('chev')}</i></button>${open===it.id||nq?`<div class="faq-a">${hl(it.a)}</div>`:''}</div>`).join('')}</div></section>`).join('')
@@ -4672,7 +4687,7 @@ function searchBoxHtml(){ const m=S.smode||'plaque'; const sv=S.sval||{}; const 
       <div class="sbox">${ico('search')}<input id="txtIn" autocomplete="off" placeholder="Ex. plaquettes avant Clio 4" aria-label="Décrivez la pièce" value="${esc(sv.texte||'')}" data-sm="texte" enterkeyhint="search"></div>
       <div class="shint" id="sHint"></div>
       <button class="btn blue block" type="submit">${ico('search')} Rechercher</button>
-      <div class="row wrap" style="gap:6px">${Object.entries(CATS).slice(0,4).map(([k,l])=>`<button type="button" class="chip" style="padding:4px 10px;font-size:12.5px" data-act="cat-go" data-cat="${k}">${l}</button>`).join('')}</div>
+      <div class="chips scroll hero-cats">${Object.entries(CATS).slice(0,6).map(([k,l])=>`<button type="button" class="chip" style="padding:4px 10px;font-size:12.5px" data-act="cat-go" data-cat="${k}">${l}</button>`).join('')}</div>
     </form>`;
   return `<div class="stabs" role="tablist">${smodes().map(([k,i,l])=>`<button type="button" role="tab" aria-selected="${m===k}" class="${m===k?'on':''}" data-act="smode" data-m="${k}">${ico(i)}<span>${l}</span></button>`).join('')}</div>
     <p class="stab-sub">${cur[3]}</p>${panel}`; }
@@ -5104,7 +5119,9 @@ function sgSuggest(raw){ const qt=sgToks(raw); if(!qt.length||sgN(raw).length<2)
 let _sgFor=null, _sgIdx=-1, _sgT=null;
 function sgBox(){ let d=document.getElementById('sgBox'); if(!d){ d=document.createElement('div'); d.id='sgBox'; d.className='sg-box'; d.setAttribute('role','listbox'); document.body.appendChild(d); } return d; }
 function sgHide(){ const d=document.getElementById('sgBox'); if(d) d.hidden=true; _sgFor=null; _sgIdx=-1; }
-function sgPlace(inp){ const d=sgBox(); const host=inp.closest('.sbox,.input')||inp; const r=host.getBoundingClientRect(); d.style.left=Math.max(8,r.left)+'px'; d.style.top=(r.bottom+6)+'px'; d.style.width=Math.min(r.width,window.innerWidth-16)+'px'; }
+function sgPlace(inp){ const d=sgBox(); const host=inp.closest('.sbox,.input')||inp; const r=host.getBoundingClientRect(); const vv=window.visualViewport; const vh=vv?vv.height+vv.offsetTop:window.innerHeight; const mob=window.innerWidth<760;
+  d.style.position='absolute'; d.style.left=(mob?8:Math.max(8,r.left))+window.scrollX+'px'; d.style.top=(r.bottom+6+window.scrollY)+'px'; d.style.width=(mob?window.innerWidth-16:Math.min(r.width,window.innerWidth-16))+'px'; d.style.maxHeight=Math.max(160,Math.min(420,vh-r.bottom-14))+'px'; }
+function sgLift(inp){ if(window.innerWidth>=760) return; const host=inp.closest('.sbox')||inp; const hd=(document.querySelector('.top')||{}).offsetHeight||60; setTimeout(()=>{ const y=host.getBoundingClientRect().top+window.scrollY-hd-10; if(Math.abs(window.scrollY-y)>4) window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); setTimeout(()=>{ if(_sgFor===inp) sgPlace(inp); },320); },60); }
 function sgHl(l,raw){ const qt=sgToks(raw); return l.split(/(\s+)/).map(w=>{ const n=sgN(w); return n&&qt.some(q=>sgWordHit(q,n)===2)?`<b>${esc(w)}</b>`:esc(w); }).join(''); }
 function sgShow(inp){ const v=inp.value; const list=sgSuggest(v); const d=sgBox(); if(!list.length||document.activeElement!==inp){ sgHide(); return; }
   _sgFor=inp; _sgIdx=-1; const veh=S.veh?vehLabel(S.veh):'';
@@ -5116,14 +5133,14 @@ function sgPick(label,inp){ inp=inp||_sgFor; sgHide(); if(!inp) return; inp.valu
   else { inp.dispatchEvent(new Event('input',{bubbles:true})); }
   if(!sgCount(label)&&typeof logMiss==='function') logMiss('texte',label,S.veh?vehLabel(S.veh):''); }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||(t.id!=='txtIn'&&t.id!=='q')) return; clearTimeout(_sgT); _sgT=setTimeout(()=>sgShow(t),90); });
-document.addEventListener('focusin',e=>{ const t=e.target; if(t&&(t.id==='txtIn'||t.id==='q')&&t.value.trim().length>=2) sgShow(t); });
+document.addEventListener('focusin',e=>{ const t=e.target; if(t&&(t.id==='txtIn'||t.id==='q'||t.id==='refIn')) sgLift(t); if(t&&(t.id==='txtIn'||t.id==='q')&&t.value.trim().length>=2) sgShow(t); });
 document.addEventListener('keydown',e=>{ const d=document.getElementById('sgBox'); if(!d||d.hidden||e.target!==_sgFor) return; const it=[...d.querySelectorAll('.sg-it')];
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); _sgIdx=(_sgIdx+(e.key==='ArrowDown'?1:-1)+it.length)%it.length; it.forEach((b,i)=>b.classList.toggle('on',i===_sgIdx)); }
   else if(e.key==='Enter'&&_sgIdx>=0){ e.preventDefault(); e.stopPropagation(); sgPick(it[_sgIdx].dataset.v); }
   else if(e.key==='Escape') sgHide(); },true);
 document.addEventListener('mousedown',e=>{ const b=e.target.closest&&e.target.closest('.sg-it'); if(b){ e.preventDefault(); sgPick(b.dataset.v); return; } if(!(e.target.closest&&e.target.closest('#sgBox'))&&e.target!==_sgFor) sgHide(); });
 document.addEventListener('touchstart',e=>{ if(!(e.target.closest&&e.target.closest('#sgBox'))&&e.target!==_sgFor) sgHide(); },{passive:true});
-window.addEventListener('scroll',()=>{ if(_sgFor) sgPlace(_sgFor); },{passive:true}); window.addEventListener('resize',()=>{ if(_sgFor) sgPlace(_sgFor); });
+window.addEventListener('scroll',()=>{ if(_sgFor) sgPlace(_sgFor); },{passive:true}); if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ if(_sgFor) sgPlace(_sgFor); }); window.addEventListener('resize',()=>{ if(_sgFor) sgPlace(_sgFor); });
 document.addEventListener('submit',()=>sgHide(),true); window.addEventListener('hashchange',sgHide);
 
 /* ============ Pied de page ============ */
