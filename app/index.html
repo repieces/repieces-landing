@@ -4752,7 +4752,7 @@ Object.assign(ACT,{
 });
 
 /* Liens externes (étiquettes PDF) : toujours dans une nouvelle fenêtre, même dans l'appli installée */
-document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } else location.href=a.href; },true);
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; const app=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone; if(!app) return; /* navigateur classique : target=_blank suffit */ const w=window.open(a.href,'_blank'); if(w){ e.preventDefault(); try{ w.opener=null; }catch{} } },true);
 </script>
 </body>
 </html>
