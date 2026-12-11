@@ -1624,7 +1624,7 @@ function orderCard(c,adminView){
     else { if(seller&&!buyer) actions+=shipBox(c); else actions+=nextBox('wait','Le vendeur prépare votre colis',`Expédition sous 5 jours maximum, sinon vous êtes remboursé automatiquement. ${c.relais?'Livraison au point relais <b>'+esc(c.relais.nom)+'</b>.':''} Vous recevrez le suivi par e-mail.`); }
   } else if(c.status==='expediee'){
     const bx=c.boxtal||{}, trk=(bx.tracking&&bx.tracking.number)||c.tracking||'', turl=bx.tracking&&bx.tracking.url, tmsg=bx.tracking&&bx.tracking.message;
-    const trkHtml=`<div class="trk">${ico('truck')}<div class="grow"><b>${esc(c.carrier||'Colis')}</b>${trk?` · <span class="num">${esc(trk)}</span>`:''}${tmsg?`<span>${esc(tmsg)}</span>`:''}</div>${turl?`<a class="btn ghost sm" href="${esc(turl)}" target="_blank" rel="noopener">Suivre</a>`:trk?`<button class="btn ghost sm" data-act="copy" data-text="${esc(trk)}">${ico('copy')}</button>`:''}</div>`;
+    const trkHtml=`<div class="trk">${ico('truck')}<div class="grow"><b>${esc(c.carrier||'Colis')}</b>${trk?` · <span class="num">${esc(trk)}</span>`:''}${tmsg?`<span>${esc(tmsg)}</span>`:''}</div>${turl?`<a class="btn ghost sm" href="${esc(turl)}" target="_blank" rel="noopener" data-newtab="1">Suivre le colis ↗</a>`:trk?`<button class="btn ghost sm" data-act="copy" data-text="${esc(trk)}">${ico('copy')}</button>`:''}</div>`;
     if(buyer) actions+=nextBox('go','Votre colis est en route','Dès réception, vérifiez la pièce puis confirmez : le vendeur est payé uniquement à ce moment-là.',trkHtml+`<button class="btn primary block" data-act="receive" data-id="${c.id}">${ico('check')} J’ai reçu ma pièce, elle est conforme</button><button class="btn ghost block sm" data-act="litige" data-id="${c.id}">Un problème avec la pièce ?</button>`);
     else if(seller) actions+=nextBox('wait','En route vers l’acheteur',`Vos <b>${eur(c.net!=null?c.net:c.prix)}</b> sont libérés dès qu’il confirme la réception (ou automatiquement 3 jours après la livraison, sans réclamation).`,trkHtml);
   } else if(c.status==='terminee'){
@@ -4815,6 +4815,9 @@ Object.assign(ACT,{
 });
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); e.stopPropagation();
   const id=a.dataset.order; if(!id||S.mode!=='db'){ const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } return; } lblOpen(id); },true);
+
+/* Liens externes (suivi transporteur…) : nouvel onglet, y compris dans l'appli installée sur téléphone ou ordinateur */
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-newtab]'); if(!a) return; const w=window.open(a.href,'_blank','noopener'); if(w!==null||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone) e.preventDefault(); },true);
 /* ============ Croissance : marketplace inversée, santé du stock, suivi vendeurs, préférences e-mail ============ */
 const DAYC=864e5;
 const ST_LBL={stock:'Stock privé',brouillon:'Brouillon',retiree:'Suspendue',active:'En ligne'};
