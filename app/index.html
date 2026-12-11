@@ -934,6 +934,24 @@ h1,h2,h3,p,.btn{overflow-wrap:break-word}
 .hero-cats{margin:0 -16px;padding:0 16px 2px}.hero-cats .chip{flex:none}
 @media(min-width:1000px){.hero-cats{margin:0;padding:0;flex-wrap:wrap}}
 @media(max-width:999px){body:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus) .tabbar,body:has(input:not([type=checkbox]):not([type=radio]):focus,textarea:focus) .fab{opacity:0;pointer-events:none;transform:translateY(120%)}.tabbar{transition:opacity .2s ease,transform .2s ease}}
+/* ===== Accueil façon petites annonces ===== */
+.home-cats{gap:10px}.hc{flex:none;display:grid;justify-items:center;gap:5px;width:72px;font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.2}
+.hc-i{width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--sh)}.hc-i svg.art{width:34px;height:34px}
+.lc .p-row .p,.lc .p{font-size:18px}
+.lc .t{font-family:var(--body)!important;font-weight:500!important;font-size:13.5px!important;color:var(--ink)}
+.lc .body{gap:3px!important;padding:9px 10px 11px!important}
+.lc-loc{display:flex;align-items:center;gap:3px}.lc-loc svg{width:12px;height:12px;flex:none}
+.lc .why-sale{margin:2px 0 0;font-size:11px;padding:1px 6px}
+.lc .ph img{padding:0!important;object-fit:cover!important}
+@media(max-width:999px){
+ .brandhero.lbc{padding:16px 14px 14px}
+ .brandhero.lbc .hero-h1{font-size:22px}
+ .brandhero.lbc .lead{display:block!important;font-size:14px;margin-top:4px;line-height:1.4}
+ .grid{gap:10px}
+}
+
+.tab.sell .sell-i{display:grid;place-items:center;width:30px;height:30px;margin-top:-4px;border-radius:10px;background:var(--violet);color:#fff;box-shadow:0 6px 14px -6px rgba(91,33,182,.6)}.tab.sell .sell-i svg{width:18px;height:18px}.tab.sell{color:var(--violet)}
+@media(min-width:1000px){.tab.sell{background:var(--violet);color:#fff}.tab.sell .sell-i{width:auto;height:auto;margin:0;background:none;box-shadow:none}.tab.sell:hover{background:#4C1D95;color:#fff}}
 /* ===== Fluidité et finition ===== */
 body{text-rendering:optimizeLegibility}
 #view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
@@ -1424,7 +1442,7 @@ function render(){ if(typeof applyContenus==='function') applyContenus();
     if(r==='compte'&&isLogged()){ const n=notifs().filter(x=>x.act!=='msg-open').length; if(n) cnt=`<span class="cnt">${n}</span>`; }
     if(r==='admin'){ const n=S.comptes.filter(c=>c.kyc==='pending').length+S.litiges.filter(l=>l.status==='ouvert').length; if(n) cnt=`<span class="cnt">${n}</span>`; }
     const on=S.route===r||(r==='compte'&&['annonces','connexion'].includes(S.route))||(r==='pro'&&['stock','import','vendre'].includes(S.route))||(r==='compte'&&!pro&&S.route==='stock');
-    return `<a class="tab ${on?'on':''}" href="#${r}">${ico(i)}<span>${l}</span>${cnt}</a>`; }).join('');
+    return `<a class="tab ${on?'on':''}${r==='vendre'?' sell':''}" href="#${r}">${r==='vendre'?`<span class="sell-i">${ico(i)}</span>`:ico(i)}<span>${l}</span>${cnt}</a>`; }).join('');
   const c=myCompte(); const nCart=cartItems().reduce((s,x)=>s+x.qte,0);
   $('#topright').innerHTML = (S.mode==='boot'?`<span class="pill grey"><span class="spin"></span></span>`:'') + `<button class="icon-btn cartbtn" data-act="cart-open" aria-label="Panier" title="Panier">${ico('bag')}${nCart?`<span class="cnt">${nCart}</span>`:''}</button>` + (c?`<a href="#compte" class="avatar sm" style="text-decoration:none" aria-label="Mon compte">${esc(initials(c.nom))}</a>`:'');
   const ck=$('#cookie'); if(ck){ let ok=false; try{ ok=localStorage.getItem('rp2_cookie')==='1'; }catch{} ck.hidden=ok||S.mode==='boot'; document.body.classList.toggle('has-cookie',!ck.hidden); }
@@ -1463,7 +1481,7 @@ function cardItem(a){
   return `<article class="lc"><button class="ph" data-act="open" data-id="${a.id}" aria-label="${esc(a.titre)}">${photoOrArt(a)}</button>
     <span class="badge">${isBoosted(a)?`<span class="pill">★ Boosté</span>`:etatPill(a)}</span>
     <button class="fav ${fav?'on':''}" data-act="fav" data-id="${a.id}" aria-label="Favori">${ico('heart')}</button>
-    <button class="body" data-act="open" data-id="${a.id}" style="text-align:left"><div class="t">${esc(a.titre)}</div>${erreurCmd(a)?`<div class="why-sale">${ico('check')} Erreur de commande</div>`:''}<div class="p-row">${prixHtml(a)}</div>${(a.refs||[])[0]?`<div class="ref-m ellip">${esc(a.marque||'')} ${esc(a.refs[0])}</div>`:''}<div class="s ellip">${livraisonTxt(a)}${a.qte>1?` · ${a.qte} dispo`:''}</div><div class="s ellip">${esc(a.vendeur?.nom||'')} · ${esc(a.vendeur?.ville||'')}${distTxt(a)?` · <span class="dist">${distTxt(a)}</span>`:''}</div>${cv?compatPill(cv):gv?`<span class="pill compat-you" style="width:fit-content">${ico('car')} Compatible · votre ${esc(gv.nom||gv.modele)}</span>`:''}</button></article>`;
+    <button class="body" data-act="open" data-id="${a.id}" style="text-align:left"><div class="p-row">${prixHtml(a)}</div><div class="t">${esc(a.titre)}</div>${(a.refs||[])[0]||a.marque?`<div class="s ellip">${esc(a.marque||'')}${a.marque&&(a.refs||[])[0]?' · ':''}${esc((a.refs||[])[0]||'')}</div>`:''}${erreurCmd(a)?`<div class="why-sale">${ico('check')} Erreur de commande</div>`:''}<div class="s ellip lc-loc">${ico('pin')}${esc(a.vendeur?.ville||'')}${distTxt(a)?` · <span class="dist">${distTxt(a)}</span>`:''}${a.qte>1?` · ${a.qte} dispo`:''}</div>${cv?compatPill(cv):gv?`<span class="pill compat-you" style="width:fit-content">${ico('car')} Compatible · votre ${esc(gv.nom||gv.modele)}</span>`:''}</button></article>`;
 }
 function listItem(a,showEtat){
   return `<button class="li" data-act="open" data-id="${a.id}"><div class="ph">${photoOrArt(a)}</div><div class="grow"><div class="row between" style="align-items:flex-start"><div class="grow" style="font-weight:600;line-height:1.3">${esc(a.titre)}</div><b class="num" style="font-family:var(--display);flex:none">${eur(a.prix)}</b></div><div class="row wrap" style="gap:6px;margin-top:4px">${showEtat?etatPill(a,'style="padding:2px 8px"'):''}${sellerHtml(a)}</div><div class="xs muted" style="margin-top:3px">${esc(a.vendeur?.ville||'')} · ${canPickup(a)?'retrait en magasin · ':'envoi · '}${timeAgo(a.createdAt||Date.now())}</div></div></button>`;
@@ -1475,29 +1493,30 @@ function viewAcheter(){
   const act=activeAnnonces();
   let out='<div class="stack">';
   if(!S.veh){
-    const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
+    const boosted=act.filter(isBoosted).sort(sorter()).slice(0,8); const recent=[...act].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,10);
     const nbVend=new Set(act.map(a=>a.sellerId)).size; const nbVeh=Object.keys(VEHICLES).length;
     const jr=typeof journeeHtml==='function'?journeeHtml():'';
-    out+=(jr?'<div class="dsk-pair">'+jr:'')+`<section class="card hero brandhero stack${jr?' compact':''}">
+    out+=(jr?'<div class="dsk-pair">'+jr:'')+`<section class="card hero brandhero stack lbc${jr?' compact':''}">
       <div><h1 class="hero-h1">${slog('perd')}</h1><p class="lead">${esc(typeof heroLead==='function'?heroLead():'Pièces auto jamais montées, d’occasion ou reconditionnées, remises en circulation par les garages, magasins, carrossiers et particuliers. Référence exacte, état réel, compatibilité vérifiée.')}</p></div>
       <div class="stack ssearch" style="gap:10px">${searchBoxHtml()}</div>
     </section>${jr?'</div>':''}
-    <div class="paths">
-      <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Référence exacte, payé seulement à la réception.</span></span></a>
-      <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit.</span></span></a>
-      <a class="path pro" href="#import"><span class="pi">${ico('store')}</span><span><b>Déstocker en pro</b><span class="d">Votre stock dormant en ligne en 2 min.</span></span></a>
-    </div>
-    <div class="trust">${[['car','Compatibilité vérifiée par plaque'],['shield','Paiement bloqué jusqu’à réception'],['truck','Étiquette d’envoi générée'],['check','Vendeurs à identité vérifiée']].map(([i,t])=>`<span class="tchip">${ico(i)}${t}</span>`).join('')}</div>
+    <div class="chips scroll home-cats">${Object.entries(CATS).map(([k,l])=>`<button class="hc" data-act="cat-go" data-cat="${k}"><span class="hc-i">${art(k)}</span><span>${l.split(' & ')[0]}</span></button>`).join('')}</div>
     ${boosted.length?`<div class="section-h"><h2>★ Sélection du moment</h2><span class="xs muted">${boosted.length}</span></div><div class="hscroll">${boosted.map(a=>`<div class="hcard">${cardItem(a)}</div>`).join('')}</div>`:''}
+    ${recent.length?`<div class="section-h"><h2>Annonces récentes</h2><a class="xs" href="#acheter" data-act="cat-go" data-cat="all">Tout voir</a></div><div class="grid">${recent.map(cardItem).join('')}</div>`:''}
+    ${(()=>{ const dr=act.filter(a=>refPrix(a)).sort((a,b)=>(b.prixHist[b.prixHist.length-1].at)-(a.prixHist[a.prixHist.length-1].at)).slice(0,6); return dr.length?`<div class="section-h"><h2>Prix en baisse</h2><span class="xs muted">baisses réelles des 30 derniers jours</span></div><div class="grid">${dr.map(cardItem).join('')}</div>`:''; })()}
+    <div class="ctax">
+      <button class="ctax-c find" data-act="demande-open"><span class="ctax-i">${ico('search')}</span><span class="kick">Pièce introuvable ?</span><b>Dites-nous ce que vous cherchez</b><span class="ctax-d">Les garages, magasins et distributeurs reçoivent votre demande « Je cherche » et vous répondent. Gratuit.</span><span class="ctax-b">Je cherche une pièce ${ico('chev')}</span></button>
+      <a class="ctax-c sell" href="#vendre"><span class="ctax-i">${ico('camera')}</span><span class="kick">Une pièce qui dort chez vous ?</span><b>Transformez-la en argent</b><span class="ctax-d">Erreur de commande, non retournable, stock dormant : une photo de la boîte, on trouve l’acheteur à qui elle monte.</span><span class="ctax-b">Vendre en 2 minutes ${ico('chev')}</span></a>
+    </div>
     <div class="h2x"><div><span class="kick">Rayons</span><h2>Parcourir par catégorie</h2></div></div>
     <div class="catx">${Object.entries(CATS).map(([k,l],i)=>{ const n=act.filter(a=>a.cat===k).length; return `<button class="catx-t" style="--h:${[262,152,24,205,330,45,190,280,0,120][i%10]}" data-act="cat-go" data-cat="${k}"><span class="catx-i">${art(k)}</span><span class="catx-m"><b>${l}</b><span>${n?n+' pièce'+(n>1?'s':'')+' en vente':'Nouveau rayon'}</span></span><span class="catx-go">${ico('chev')}</span></button>`; }).join('')}</div>
     <section class="howx"><div class="howx-h"><span class="kick">Simple et protégé</span><h2>Comment ça marche</h2><p>La bonne pièce du premier coup, au prix d’une pièce qui dormait sur une étagère.</p></div>
       <div class="howx-s">${[['car','Votre plaque','On identifie le véhicule et les références qui montent dessus : constructeur et équivalences.'],['tag','Les offres compatibles','Pièces neuves jamais montées, d’occasion ou reconditionnées, de pros et de particuliers vérifiés.'],['shield','Payé, expédié, protégé','L’argent reste bloqué jusqu’à réception. Étiquette d’envoi générée, ou retrait chez le vendeur.']].map(([i,t,d],n)=>`<div class="howx-c"><span class="howx-n">${n+1}</span><span class="howx-i">${ico(i)}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
-    ${(()=>{ const dr=act.filter(a=>refPrix(a)).sort((a,b)=>(b.prixHist[b.prixHist.length-1].at)-(a.prixHist[a.prixHist.length-1].at)).slice(0,6); return dr.length?`<div class="section-h"><h2>Prix en baisse</h2><span class="xs muted">baisses réelles des 30 derniers jours</span></div><div class="grid">${dr.map(cardItem).join('')}</div>`:''; })()}
-    ${recent.length?`<div class="section-h"><h2>Nouveautés</h2><a class="xs" href="#acheter" data-act="cat-go" data-cat="all">Tout voir</a></div><div class="grid">${recent.map(cardItem).join('')}</div>`:''}
-    <div class="ctax">
-      <button class="ctax-c find" data-act="demande-open"><span class="ctax-i">${ico('search')}</span><span class="kick">Pièce introuvable ?</span><b>Dites-nous ce que vous cherchez</b><span class="ctax-d">Les garages, magasins et distributeurs reçoivent votre demande « Je cherche » et vous répondent. Gratuit.</span><span class="ctax-b">Je cherche une pièce ${ico('chev')}</span></button>
-      <a class="ctax-c sell" href="#vendre"><span class="ctax-i">${ico('camera')}</span><span class="kick">Une pièce qui dort chez vous ?</span><b>Transformez-la en argent</b><span class="ctax-d">Erreur de commande, non retournable, stock dormant : une photo de la boîte, on trouve l’acheteur à qui elle monte.</span><span class="ctax-b">Vendre en 2 minutes ${ico('chev')}</span></a>
+    <div class="trust">${[['car','Compatibilité vérifiée par plaque'],['shield','Paiement bloqué jusqu’à réception'],['truck','Étiquette d’envoi générée'],['check','Vendeurs à identité vérifiée']].map(([i,t])=>`<span class="tchip">${ico(i)}${t}</span>`).join('')}</div>
+    <div class="paths">
+      <a class="path" href="#acheter" data-act="focus-search"><span class="pi">${ico('search')}</span><span><b>Acheter une pièce</b><span class="d">Référence exacte, payé seulement à la réception.</span></span></a>
+      <a class="path sell" href="#vendre"><span class="pi">${ico('plus')}</span><span><b>Vendre mes pièces</b><span class="d">Une photo de la boîte suffit.</span></span></a>
+      <a class="path pro" href="#import"><span class="pi">${ico('store')}</span><span><b>Déstocker en pro</b><span class="d">Votre stock dormant en ligne en 2 min.</span></span></a>
     </div>
     ${isLogged()&&myCompte().type!=='particulier'?`<a class="ctax-c pro" href="#pro"><span class="ctax-i">${ico('store')}</span><div class="ctax-pm"><span class="kick">Magasin ou garage ?</span><b>Tout votre stock dormant en ligne d’un coup</b><span class="ctax-d">Importez par fichier, dictée, scan ou Autodecision, et sourcez des pièces pour vos clients chez les autres pros.</span></div><span class="ctax-b">Espace Métier ${ico('chev')}</span></a>`:''}`;
   } else {
@@ -4343,7 +4362,7 @@ function admCroissance(){
 
 /* ---------- 9. contenus et identité ---------- */
 const CONT_KEYS=[['main','Accroche principale'],['perd','Titre de l’accueil'],['chance','Sous-slogan'],['repare','Slogan acheteurs'],['repart','Slogan étiquettes / partage'],['revanche','Slogan vendeurs']];
-var HERO_LEAD_DEF='Chaque pièce ici a été mal commandée une fois : neuve, jamais montée, à prix cassé. On vérifie la référence pour que ça ne vous arrive pas.';
+var HERO_LEAD_DEF='Une pièce en trop dans le garage ? Vendez-la. Une pièce à changer ? Trouvez-la ici, moins cher.';
 function contenus(){ return cfg().contenus||{}; }
 function sloganOf(k){ const c=contenus(); return (c.slogans&&c.slogans[k])||SLOGANS_DEF[k]||''; }
 function admContenus(){
