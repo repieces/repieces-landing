@@ -737,6 +737,12 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 @media(max-width:370px){.stabs button .i{display:none}}@media(min-width:1000px){.stabs button{font-size:14px;gap:7px}}
 .why-sale{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#15803D;background:#E9F9EF;border-radius:6px;padding:2px 7px;margin:4px 0 2px;width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.why-sale .i{width:12px;height:12px;flex:none}
 .mya-st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}.mya-st button{border:0;background:var(--bg);color:var(--ink,#222);font:inherit;font-weight:600;padding:6px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.mya-st button .i{width:13px;height:13px}.mya-st button.danger{background:#FEE2E2;color:#B91C1C}
+.raf-head{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 6px}
+.raf-list{display:grid;gap:6px;max-height:46vh;overflow:auto;margin-bottom:12px}
+.raf-it{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 8px 6px 6px}
+.raf-ph{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#fff;flex:none}.raf-ph img{width:100%;height:100%;object-fit:cover}
+.raf-n{position:absolute;left:3px;top:3px;background:var(--violet);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:0 5px;line-height:16px}
+.raf-empty{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}.raf-empty .i{width:20px;height:20px;flex:none;color:var(--violet)}
 </style>
 </head>
 <body>
@@ -1705,6 +1711,7 @@ function viewVendre(){
   return `<div class="stack"><div>${f.editId?`<div class="note blue">✏️<div><b>Modification de votre annonce.</b> Changez les photos, le prix ou le texte, puis enregistrez. <button class="btn ghost sm" data-act="ann-edit-cancel">Annuler</button></div></div>`:''}<h1>${f.editId?'Modifier l’annonce':'Vendre une pièce'}</h1><p>${slog('perd','quiet')}</p><p class="muted small">${commTxt(c.type)}. L’acheteur paie la livraison et la protection.</p></div>
   ${c.type!=='particulier'&&!f.editId?`<a class="note blue" href="#stock" style="text-decoration:none">${ico('store')}<div><b>Vous avez du stock dormant ?</b> Importez votre inventaire (liste, CSV ou dictée) et publiez des dizaines d\u2019annonces d\u2019un coup. <u>Mon stock →</u></div></a>`:''}
   ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification : vous pouvez vendre, le premier virement partira après validation.':'Identité non vérifiée : vous pouvez publier, mais le virement de vos ventes attendra la vérification.'} <a href="#compte">Mon compte</a></div></div>`:''}
+  ${f.editId||!isLogged()?'':`<button class="card pad row" style="gap:12px;text-align:left;width:100%" data-act="rafale"><span class="veh"><span class="ico">${ico('box')}</span></span><span class="grow"><b>Plusieurs pièces ? Dépôt en rafale</b><span class="small muted" style="display:block">Photographiez vos boîtes à la suite : chaque photo devient un brouillon pré-rempli, il ne reste que le prix.</span></span>${ico('chev','chev')}</button>`}
   ${f.editId?'':`<button class="card pad row" style="gap:12px;text-align:left;width:100%;border-color:var(--violet)" data-act="scan" data-target="sell"><span class="veh"><span class="ico">${ico('scan')}</span></span><span class="grow"><b>Vendre en 1 photo : photographiez la boîte</b><span class="small muted" style="display:block">Référence, marque, désignation et code-barres sont lus automatiquement${S.sample&&S.sampleImg?' par l’IA':''}, la photo est ajoutée à l’annonce.</span></span>${ico('chev','chev')}</button>`}
   ${f.oneShot?(()=>{ const m=oneShotTodo(f); return f.iaBusy?`<div class="note blue">${ico('bolt')}<div><b>Annonce en préparation…</b> Référence lue, recherche du prix du marché en cours.</div></div>`:m.length?`<div class="note blue">${ico('bolt')}<div><b>Annonce pré-remplie en 1 photo.</b> Il reste : ${m.join(', ')}.</div></div>`:`<div class="note ok">${ico('check')}<div><b>Annonce prête en 1 photo !</b> Vérifiez puis publiez en bas de page.</div></div>`; })():''}
   <section class="card pad stack"><h3>1 · Photos <span class="muted small" style="font-weight:500">(3 max, la 1re est la couverture)</span></h3>
@@ -1816,7 +1823,7 @@ function annRow(a){
   return `<section class="card mya">
     <div class="mya-top"><button class="ph" data-act="open" data-id="${a.id}">${photoOrArt(a)}</button>
       <div class="grow" style="min-width:0"><button class="mya-t" data-act="open" data-id="${a.id}">${esc(a.titre)}</button>
-        <div class="mya-p"><b class="num">${eur(a.prix)}</b>${a.qte>1?`<span class="muted small"> · x${a.qte}</span>`:''}<span class="pill ${cls}">${annStatut(a)}</span>${isBoosted(a)?`<span class="pill">★ Boostée</span>`:''}</div>
+        <div class="mya-p">${a.prix>0?`<b class="num">${eur(a.prix)}</b>`:`<b style="color:var(--warn,#B45309)">Prix à fixer</b>`}${a.qte>1?`<span class="muted small"> · x${a.qte}</span>`:''}<span class="pill ${cls}">${annStatut(a)}</span>${isBoosted(a)?`<span class="pill">★ Boostée</span>`:''}</div>
         ${act?stkLine(a):''}</div>
       ${act||a.status==='brouillon'?`<button class="icon-btn sm" data-act="delete-annonce" data-id="${a.id}" aria-label="Supprimer">${ico('trash')}</button>`:''}</div>
     ${motif?`<div class="note bad small">${ico('info')}<div>Motif : ${esc(motif)}</div></div>`:''}
@@ -4297,6 +4304,17 @@ const STRIPE_PCT=0.015, STRIPE_FIX=0.25; // estimation cartes européennes : à 
 function margeCommande(c){ const comm=+c.commission||0, f=+c.fee||0, lab=c.mode&&c.mode!=='retrait'?(+cfg().labelMargin||0):0, stripe=r2((+c.total||0)*STRIPE_PCT+STRIPE_FIX), promo=c.promoId?(+c.remise||0):0; return {brut:r2(comm+f+lab),stripe,promo,net:r2(comm+f+lab-stripe-promo)}; }
 function med(arr){ if(!arr.length) return null; const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; }
 function jours(ms){ return ms==null?'—':ms<36e5?Math.max(1,Math.round(ms/6e4))+' min':ms<864e5?Math.round(ms/36e5)+' h':Math.round(ms/864e5)+' j'; }
+/* Boxtal : prélèvement les 5 et 20 de chaque mois (paiement différé). Estimation à partir du prix HT enregistré à la création de chaque étiquette. */
+function boxtalDebits(now){ const d=new Date(now), y=d.getFullYear(), m=d.getMonth(), day=d.getDate(); const mk=(yy,mm,dd)=>new Date(yy,mm,dd).getTime();
+  const prev=day>=20?mk(y,m,20):day>=5?mk(y,m,5):mk(y,m-1,20); const next=day<5?mk(y,m,5):day<20?mk(y,m,20):mk(y,m+1,5); const after=new Date(next).getDate()===5?mk(new Date(next).getFullYear(),new Date(next).getMonth(),20):mk(new Date(next).getFullYear(),new Date(next).getMonth()+1,5); return {prev,next,after}; }
+function boxtalCard(C){ const now=Date.now(), {prev,next,after}=boxtalDebits(now); const fd=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+  const lab=C.filter(c=>c.boxtal&&c.boxtal.orderId), cout=c=>r2((+c.boxtal.priceHT||0)*1.2), at=c=>c.boxtal.createdAt||c.paidAt||0;
+  const per=lab.filter(c=>at(c)>=prev&&at(c)<next), tot=r2(per.reduce((s,c)=>s+cout(c),0)); const sansPrix=per.filter(c=>!(+c.boxtal.priceHT));
+  const M30=lab.filter(c=>now-at(c)<30*864e5), enc=r2(M30.reduce((s,c)=>s+(+c.ship||0),0)), dep=r2(M30.reduce((s,c)=>s+cout(c),0));
+  const err=C.filter(c=>c.boxtalError&&!(c.boxtal&&c.boxtal.orderId)&&['payee','expediee'].includes(c.status));
+  const kpi=(v,l,h)=>`<div class="kpi"><span class="v num">${v}</span><span class="l">${l}</span>${h?`<span class="xs muted">${h}</span>`:''}</div>`;
+  return `<section class="card pad stack"><h3>Boxtal · étiquettes</h3><div class="kpis">${kpi(eur(tot),'prochain prélèvement · '+fd(next),per.length+' étiquette'+(per.length>1?'s':'')+' depuis le '+fd(prev)+(sansPrix.length?' · '+sansPrix.length+' sans prix':''))}${kpi(fd(after),'prélèvement suivant','les étiquettes créées à partir du '+fd(next))}${kpi(eur(r2(enc-dep)),'marge livraison sur 30 j',eur(enc)+' payés par les acheteurs − '+eur(dep)+' Boxtal TTC')}${kpi(err.length,'étiquettes en erreur',err.length?'à recréer depuis la commande':'aucune')}</div>
+    <p class="help">Estimation : prix HT de chaque étiquette au moment de sa création + 20 % de TVA. Le montant exact est celui du relevé Boxtal (prélèvement les 5 et 20 du mois).</p></section>`; }
 function admPilotage(){ const now=Date.now(), J30=30*864e5; const C=S.commandes.filter(c=>!c.test), A=S.annonces, D=S.demandes;
   const payees=C.filter(c=>['payee','expediee','livree','terminee','retour'].includes(c.status)||c.paidAt), ok=C.filter(c=>c.status==='terminee');
   const annul=C.filter(c=>c.status==='annulee'), annulDispo=annul.filter(c=>/dispo|stock|vendu/i.test(String(c.annuleMotif||c.motif||''))), retours=C.filter(c=>c.status==='retour'||c.retour), retCompat=retours.filter(c=>/compat|monte pas|mauvaise r[ée]f|ne correspond/i.test(String((c.retour||{}).motif||'')));
@@ -4316,6 +4334,7 @@ function admPilotage(){ const now=Date.now(), J30=30*864e5; const C=S.commandes.
     <section class="card pad stack"><h3>Demandes des acheteurs</h3><div class="kpis">${kpi(D.length,'demandes « Je cherche »',dRec.length+' sur 30 j')}${kpi(pct(dDone.length,D.length),'demandes ayant trouvé une solution')}${kpi(jours(med(delaisRep)),'délai médian jusqu’à une offre',delaisRep.length?'':'non mesuré pour l’instant')}</div></section>
     <section class="card pad stack"><h3>Stock importé</h3><div class="kpis">${kpi(imp.length,'pièces importées')}${kpi(pct(impPub.length,imp.length),'effectivement publiées')}${kpi(A.filter(a=>a.status==='stock').length,'en stock privé')}</div></section>
     <section class="card pad stack"><h3>Ce que rapporte une commande</h3><div class="kpis">${kpi(eur(tot('brut')),'revenus bruts','commission + protection + marge étiquette')}${kpi('−'+eur(tot('stripe')),'frais de paiement (estimés)','1,5 % + 0,25 € par paiement')}${kpi('−'+eur(tot('promo')),'codes promo')}${kpi(eur(tot('net')),'marge nette',payees.length?'soit '+eur(r2(tot('net')/payees.length))+' par commande':'')}</div><p class="help">Non inclus : aides à la livraison, avantages ambassadeurs et coût de traitement (support, litiges), à ajouter dès qu’ils existent. Les frais Stripe sont estimés : remplacez-les par les frais réels du relevé Stripe.</p></section>
+    ${boxtalCard(C)}
     <section class="card pad stack"><h3>Stock à aller chercher</h3><p class="small muted" style="margin:0">Demandes ouvertes des 30 derniers jours, un acheteur compté une seule fois par pièce, sans annonce correspondante en ligne.</p>${G.length?`<div class="adm-tablewrap"><table class="adm-table"><thead><tr><th>Pièce recherchée</th><th class="num">Acheteurs</th><th>Véhicules</th><th>Départements</th><th>Dernière</th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(g.label)}</td><td class="num">${g.n}</td><td class="small">${esc([...g.veh].slice(0,2).join(', ')||'—')}</td><td class="small">${esc([...g.cps].filter(Boolean).join(', ')||'—')}</td><td class="small">${new Date(g.dernier).toLocaleDateString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small">Aucune demande ouverte sans offre pour l’instant.</p>`}</section>
     <section class="card pad stack"><h3>Pas encore mesuré</h3><p class="small" style="margin:0">Recherches sans résultat, abandons de publication et consultations : il faut d’abord enregistrer ces événements (table dédiée). Rien n’est affiché tant que la donnée n’existe pas.</p></section></div>`; }
 /* ---------- MA JOURNÉE : le tableau du matin ---------- */
@@ -4354,7 +4373,7 @@ function journeeHtml(){
   const ecoul=ventes.filter(x=>!['attente_paiement','annulee','remboursee'].includes(x.status)).length;
   const recup=ventes.filter(x=>x.status==='terminee').reduce((s,x)=>s+(x.net!=null?x.net:x.prix),0);
   const head=T.length?`${T.length} point${T.length>1?'s':''} en attente`:(pro?'Rien en attente. Votre stock se vend tranquillement.':'Rien en attente, tout est à jour.');
-  const tools=pro?[['scan','Ajouter une pièce','#vendre'],['search','Sourcing comptoir','#pro','sourcing'],['box','Mon stock','#stock'],['truck','Mes ventes','#commandes']]:[['scan','Vendre une pièce','#vendre'],['tag','Mes annonces','#annonces'],['box','Commandes','#commandes']];
+  const tools=pro?[['scan','Ajouter une pièce','#vendre'],['camera','Dépôt en rafale','#rafale','rafale'],['search','Sourcing comptoir','#pro','sourcing'],['box','Mon stock','#stock'],['truck','Mes ventes','#commandes']]:[['scan','Vendre une pièce','#vendre'],['tag','Mes annonces','#annonces'],['box','Commandes','#commandes']];
   const row=x=>x.n?`<button class="jr-t ${x.tone||''}" data-act="notif" data-n="${esc(JSON.stringify({act:x.n.act,data:x.n.data}))}">`:x.tab?`<button class="jr-t ${x.tone||''}" data-act="jr-go" data-r="pro" data-tab="${x.tab}">`:`<a class="jr-t ${x.tone||''}" href="${x.href}">`;
   const end=x=>x.n||x.tab?'</button>':'</a>';
   return `<section class="card jr">
@@ -4364,7 +4383,7 @@ function journeeHtml(){
     <div class="jr-tools" style="grid-template-columns:repeat(${tools.length},1fr)">${tools.map(([i,l,h,tab])=>tab?`<button class="jr-tool" data-act="jr-go" data-r="${h.slice(1)}" data-tab="${tab}">${ico(i)}<span>${l}</span></button>`:`<a class="jr-tool" href="${h}">${ico(i)}<span>${l}</span></a>`).join('')}</div>
   </section>`;
 }
-try{ ACT['jr-go']=el=>{ S.proTab=el.dataset.tab||S.proTab; location.hash=el.dataset.r; render(); }; }catch{}
+try{ ACT['jr-go']=el=>{ if(el.dataset.tab==='rafale'){ rafaleOpen(); return; } S.proTab=el.dataset.tab||S.proTab; location.hash=el.dataset.r; render(); }; }catch{}
 /* ============ Recherche unifiée : plaque · référence · description ============
    Principe : nos clients se sont déjà trompés une fois. On les guide (3 façons de chercher, la plus sûre en premier),
    on reconnaît ce qu'ils tapent quel que soit l'onglet, et on ne les laisse jamais sur un échec sec. */
@@ -4464,6 +4483,56 @@ const _catGo=ACT['cat-go']; ACT['cat-go']=(el,e)=>{ S.rs=null; return _catGo(el,
 const _chgVeh=ACT['change-veh']; if(_chgVeh) ACT['change-veh']=(el,e)=>{ S.rs=null; return _chgVeh(el,e); };
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.sm){ S.sval={...(S.sval||{}),[t.dataset.sm]:t.value}; if(t.id==='plateIn') S.plate=t.value; sHintUpdate(t); } });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-form]'); if(!f) return; if(f.dataset.form==='ref'){ e.preventDefault(); refSearch($('#refIn').value); } else if(f.dataset.form==='texte'){ e.preventDefault(); texteSearch($('#txtIn').value); } });
+/* ============ Dépôt en rafale ============
+   Le garagiste photographie ses boîtes à la suite ; chaque photo est lue en arrière-plan (code-barres + étiquette)
+   et devient un brouillon pré-rempli avec sa photo. Il ne reste qu'à mettre le prix depuis Mes annonces. */
+function rafaleOpen(){ if(!isLogged()){ go('compte'); toast('Connectez-vous pour déposer vos pièces'); return; } if(!S.rafale) S.rafale={items:[],busy:false,done:0}; setSheet(`<div class="sheet-title"><h2>Dépôt en rafale</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div id="rafBody">${rafaleBody()}</div>`); }
+function rafaleBody(){ const R=S.rafale; const n=R.items.length, lect=R.items.filter(x=>x.status==='attente'||x.status==='lecture').length, lus=R.items.filter(x=>x.status==='ok').length;
+  const row=(it,i)=>`<div class="raf-it"><div class="raf-ph">${it.photo?`<img src="${it.photo}" alt="">`:''}<span class="raf-n">${i+1}</span></div>
+    <div class="grow" style="min-width:0">${it.status==='attente'||it.status==='lecture'?`<div class="small muted"><span class="spin" style="width:13px;height:13px;vertical-align:-2px"></span> ${it.status==='lecture'?'Lecture de l’étiquette…':'En attente…'}</div>`
+      :it.status==='ok'?`<b class="ellip" style="display:block">${esc(it.titre||it.ref)}</b><span class="xs mono">${esc([it.marque,it.ref].filter(Boolean).join(' '))}</span>${it.lk?` <span class="pill ok" style="font-size:11px">Réf. reconnue</span>`:''}`
+      :`<b class="small">Étiquette illisible</b><div class="xs muted">Brouillon « à identifier », avec la photo</div>`}</div>
+    <button class="icon-btn sm" data-act="raf-del" data-i="${i}" aria-label="Retirer">${ico('x')}</button></div>`;
+  return `<p class="small muted" style="margin:0 0 10px">Photographiez vos boîtes une par une, étiquette bien visible. Chaque photo devient un <b>brouillon pré-rempli</b> (référence, marque, désignation, photo) : vous n’aurez plus qu’à mettre le prix.</p>
+    <div class="row" style="gap:8px"><button class="btn primary grow" data-act="raf-cam" ${R.busy?'disabled':''}>${ico('camera')} ${n?'Boîte suivante':'Photographier une boîte'}</button><button class="btn ghost" data-act="raf-gal" ${R.busy?'disabled':''}>${ico('box')} Galerie</button></div>
+    ${n?`<div class="raf-head"><b>${n} pièce${n>1?'s':''}</b><span class="xs muted">${lect?lect+' en lecture · ':''}${lus} référence${lus>1?'s':''} lue${lus>1?'s':''}</span></div><div class="raf-list">${R.items.map(row).join('')}</div>
+      <button class="btn blue block" data-act="raf-save" ${R.busy||lect?'disabled':''}>${R.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${R.done}/${n}…`:lect?'Lecture en cours…':`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
+      <p class="help" style="text-align:center">Vous les retrouvez dans Mes annonces → « Brouillon » : ajoutez le prix et publiez.</p>`
+    :`<div class="raf-empty">${ico('scan')}<span>Astuce : posez les boîtes sur une table bien éclairée et enchaînez. La lecture se fait pendant que vous photographiez la suivante.</span></div>`}`; }
+function rafRefresh(){ const b=$('#rafBody'); if(b) b.innerHTML=rafaleBody(); }
+async function rafAdd(files){ const R=S.rafale; for(const f of files){ if(!f||!/^image\//.test(f.type||'image/')) continue; const it={id:uid('r'),file:f,status:'attente'}; try{ it.photo=await fileToDataUrl(f,900); }catch{} R.items.push(it); } rafRefresh(); rafPump(); }
+async function rafPump(){ const R=S.rafale; if(!R||R.pumping) return; R.pumping=true;
+  try{ let it; while((it=R.items.find(x=>x.status==='attente'))){ it.status='lecture'; rafRefresh(); await rafRead(it).catch(()=>{ it.status='vide'; }); delete it.file; rafRefresh(); } }
+  finally{ R.pumping=false; } }
+async function rafRead(it){ const ia=!!(S.sample&&S.sampleImg);
+  const [bar,iaRes]=await Promise.all([readBarcode(it.file).catch(()=>null), ia?S.sample.json(SCAN_PROMPT,{images:[it.file],modelTier:'quick'}).catch(()=>null):Promise.resolve(null)]);
+  const r=(iaRes&&typeof iaRes==='object')?iaRes:{};
+  const cands=[r.reference,...(Array.isArray(r.autres_references)?r.autres_references:[]),bar].filter(Boolean).map(String);
+  let lk=null, lkRef=null; for(const c of cands){ const h=lookupRef(c); if(h){ lk=h; lkRef=c; break; } }
+  it.ean=(r.ean&&/^\d{8,14}$/.test(String(r.ean)))?String(r.ean):(bar&&/^\d{8,14}$/.test(bar)?bar:'');
+  it.ref=String(r.reference||'').trim()||(bar&&!/^\d{8,14}$/.test(bar)?bar:'')||lkRef||'';
+  it.marque=String(r.marque||'').trim(); const des=String(r.designation||'').trim()||(lk?lk.label:'');
+  it.titre=des?(des+(it.marque&&!des.toLowerCase().includes(it.marque.toLowerCase())?' '+it.marque:'')):'';
+  it.cat=CATS[r.categorie]?r.categorie:(lk?lk.cat:''); it.lk=lk;
+  if(it.photo&&Array.isArray(r.cadre)){ const c=await cropDataUrl(it.photo,r.cadre).catch(()=>null); if(c) it.photo=c; }
+  it.status=(it.ref||it.titre||it.ean)?'ok':'vide'; }
+async function rafSave(){ const R=S.rafale, c=myCompte(); if(!R||R.busy||!R.items.length) return; R.busy=true; R.done=0; rafRefresh(); let ok=0, fail=0;
+  for(const it of [...R.items]){
+    const id=uid('a'); const refs=it.ref?[it.ref]:[]; if(it.lk){ for(const x of it.lk.parts[0].p.oem) if(refKey(x)!==refKey(it.ref)) refs.push(x); }
+    const a={id,titre:(it.titre||it.ref||'Pièce à identifier').slice(0,120),marque:it.marque||'',refs,ean:it.ean||'',cat:it.cat||'autre',etat:'neuf-emballe',motif:'erreur-commande',prix:0,prixRef:null,qte:1,taille:it.cat==='vitrage'?'XL':'M',compat:it.lk?it.lk.vehicles:[],desc:'Pièce neuve, jamais montée, dans son emballage d’origine.',photos:it.photo?[it.photo]:[],retrait:c.type!=='particulier',vendeurType:c.type==='particulier'?'particulier':'pro',status:'brouillon',sellerId:S.me,vendeur:{nom:c.nom,type:c.type,ville:c.ville||'',cp:c.cp||'',ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!it.lk,boost:false,source:'rafale',createdAt:Date.now()};
+    try{ await dbSet('annonces',id,a); ok++; R.items=R.items.filter(x=>x!==it); }catch(e){ fail++; }
+    R.done=ok+fail; rafRefresh();
+  }
+  R.busy=false;
+  if(!fail){ S.rafale=null; closeSheet(); go('annonces'); render(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''} : ajoutez le prix et publiez`); }
+  else { rafRefresh(); toast(`${ok} créé${ok>1?'s':''}, ${fail} en échec : réessayez`); } }
+Object.assign(ACT,{
+  'rafale':()=>rafaleOpen(),
+  'raf-cam':()=>pickFile('image/*',fs=>rafAdd(fs),true),
+  'raf-gal':()=>pickFile('image/*',fs=>rafAdd(fs),false,true),
+  'raf-del':el=>{ const R=S.rafale; if(!R||R.busy) return; R.items.splice(+el.dataset.i,1); rafRefresh(); },
+  'raf-save':()=>rafSave(),
+});
 </script>
 </body>
 </html>
