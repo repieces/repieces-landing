@@ -28,7 +28,7 @@ const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || '';
 
 function pct(x) { return `${Math.round((+x || 0) * 100)} %`; }
 function faq(cfg) {
-  const comm = cfg.lancement ? '0 % de commission pendant le lancement' : `${pct(cfg.commPart)} pour un particulier, ${pct(cfg.commPro)} pour un professionnel`;
+  const comm = `${pct(cfg.commPart)} pour un particulier, ${pct(cfg.commPro)} pour un professionnel`; // pas d'offre à 0 % (règle métier)
   return `Repieces (repieces.fr, app : app.repieces.fr) est la marketplace française des pièces auto et moto jamais montées (erreurs de commande, pièces non retournables, stocks dormants de garages et magasins), d'occasion ou reconditionnées.
 ACHETER : l'acheteur saisit sa plaque sur app.repieces.fr, Repieces identifie le véhicule et indique pour chaque pièce : compatible (données de correspondance confirmées), à vérifier, ou non compatible. Paiement par carte, bloqué par Repieces jusqu'à la réception.
 LIVRAISON : point relais Mondial Relay ou Colissimo à domicile, frais de port selon le poids, payés par l'acheteur. Pièces encombrantes ou fragiles (pare-chocs, capot, portière, vitrage) : remise en main propre uniquement. Vendeur professionnel : remise en main propre possible en magasin avec un code de retrait. Le vendeur expédie sous 48 h ouvrées ; sans expédition sous 5 jours, la commande est annulée et remboursée.
