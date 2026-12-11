@@ -898,6 +898,27 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .imp-fix-r{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;padding-top:8px;border-top:1px dashed #FDE68A}
 .seg.type-grid{display:grid;grid-template-columns:1fr 1fr}.seg.type-grid button{padding:11px 8px;line-height:1.25}
 @media(max-width:559px){.row.pf-2{flex-direction:column;align-items:stretch;gap:14px}}
+/* ===== Fiche annonce ===== */
+.fx-hero{position:relative;margin:0 -16px}
+.fx-hero .gallery{margin:0;padding:0 16px;gap:10px}
+.fx-hero .gallery .g{width:100%;height:auto;aspect-ratio:4/3;max-height:340px;border-radius:18px;background:#F4F3F8}
+.fx-hero .gallery.multi .g{width:88%}
+.fx-hero .gallery .g img{object-fit:cover}
+.fx-close{position:absolute;top:10px;right:26px;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(23,21,42,.15);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fx-n{position:absolute;left:28px;bottom:10px;background:rgba(23,21,42,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.fx-head{display:grid;gap:6px}
+.fx-t{font-size:21px;line-height:1.2;letter-spacing:-.015em}
+.fx-ref{font-size:13px;color:var(--muted);margin:0}
+.fx-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);margin-top:4px}.fx-meta span{display:inline-flex;align-items:center;gap:5px}.fx-meta svg{width:15px;height:15px}
+.fx-doute{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.fx-doute>svg:first-child{width:22px;height:22px;color:var(--violet);flex:none}.fx-doute>span{flex:1;display:grid;gap:1px}.fx-doute b{font-size:14.5px}.fx-doute span span{font-size:12.5px;color:var(--muted)}.fx-doute .chev{color:var(--muted)}
+.cmp{background:var(--card)!important;border-radius:14px!important;padding:12px 14px!important}
+.cmp-h{display:grid;gap:1px}.cmp-h b{font-size:15px;color:var(--ok)}
+.cmp-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline}.cmp-l li b{white-space:nowrap}.cmp-l a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.cmp-l li.me b{color:var(--violet)}
+.sticky-cta{border-top:1px solid var(--line);margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+@media(min-width:1000px){.fx-hero{margin:-18px -16px 0}.fx-hero .gallery .g{max-height:380px}}
+
 /* ===== Fluidité et finition ===== */
 body{text-rendering:optimizeLegibility}
 #view.enter{animation:viewin .26s cubic-bezier(.2,.8,.2,1)}
@@ -1544,13 +1565,14 @@ function openAnnonce(id){
   const sold=a.status!=='active'; const refs=(a.refs||[]); const lk=refs.map(r=>lookupRef(r)).find(Boolean);
   const nbSeller=activeAnnonces().filter(x=>x.sellerId===a.sellerId).length;
   setSheet(`
-    <div class="sheet-title"><div class="row">${etatPill(a)}${isBoosted(a)?`<span class="pill">★ Boosté${a.boostUntil?' jusqu’au '+new Date(a.boostUntil).toLocaleDateString('fr-FR'):''}</span>`:''}${a.verifie===false?`<span class="pill warn">compat. à vérifier</span>`:''}</div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
-    <div class="gallery">${(a.photos&&a.photos.length?a.photos.map(p=>`<div class="g"><img src="${p}" alt=""></div>`):[`<div class="g">${art(a.cat)}</div>`]).join('')}</div>
-    <div><h2>${esc(a.titre)}</h2><div class="row between" style="margin-top:6px"><span class="row" style="gap:8px;flex-wrap:wrap">${prixHtml(a,true)}${bEtat(a)==='on'?`<span class="pill blue">${ico('trend')} Prix en baisse</span>`:''}</span>${a.qte>1?`<span class="pill grey">${a.qte} disponibles</span>`:''}</div></div>
+    <div class="fx-hero"><div class="gallery ${(a.photos||[]).length>1?'multi':''}">${(a.photos&&a.photos.length?a.photos.map((p,i)=>`<div class="g"><img src="${p}" alt="${i?'':esc(a.titre)}" decoding="async"></div>`):[`<div class="g">${art(a.cat)}</div>`]).join('')}</div>${(a.photos||[]).length>1?`<span class="fx-n">${a.photos.length} photos</span>`:''}<button class="close fx-close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+    <div class="fx-head"><div class="row wrap" style="gap:6px">${etatPill(a)}${isBoosted(a)?`<span class="pill">★ Boosté${a.boostUntil?' jusqu’au '+new Date(a.boostUntil).toLocaleDateString('fr-FR'):''}</span>`:''}${a.verifie===false?`<span class="pill warn">Compatibilité à vérifier</span>`:''}</div>
+      <h2 class="fx-t">${esc(a.titre)}</h2>${a.marque||(a.refs||[])[0]?`<p class="fx-ref num">${esc(a.marque||'')}${a.marque&&(a.refs||[])[0]?' · ':''}${(a.refs||[])[0]?'Réf. '+esc(a.refs[0]):''}</p>`:''}
+      <div class="row between" style="margin-top:4px"><span class="row" style="gap:8px;flex-wrap:wrap">${prixHtml(a,true)}${bEtat(a)==='on'?`<span class="pill blue">${ico('trend')} Prix en baisse</span>`:''}</span>${a.qte>1?`<span class="pill grey">${a.qte} disponibles</span>`:''}</div>
+      <div class="fx-meta xs"><span>${ico('truck')} ${livraisonTxt(a)}</span>${a.qte>1?'':'<span>Dernière disponible</span>'}<span>${ico('shield')} Payé seulement à la réception</span></div></div>
     ${proCondHtml(a)}
-    ${!mine&&!sold?`<button class="btn soft block" data-act="doute" data-id="${a.id}">${ico('shield')} Un doute sur la compatibilité ? Vérifiez avant d’acheter</button>`:''}
+    ${!mine&&!sold?`<button class="fx-doute" data-act="doute" data-id="${a.id}">${ico('car')}<span><b>Va-t-elle sur ma voiture ?</b><span>Vérifiez avec votre plaque avant d’acheter</span></span>${ico('chev','chev')}</button>`:''}
     ${a.marche&&a.marche.prix>a.prix?compareHtml(a):a.prixRef>a.prix?`<p class="small muted" style="margin:0">Prix neuf constaté par le vendeur : ${eur(a.prixRef)} (indicatif)</p>`:''}
-    <div class="row wrap xs" style="gap:10px"><span>${ico('truck')} ${livraisonTxt(a)}</span>${a.qte>1?'':'<span>Dernière disponible</span>'}${(a.refs||[])[0]?`<span class="num">Réf. ${esc(a.refs[0])}</span>`:''}</div>
     ${!mine&&!sold?`<div class="row"><button class="btn ghost grow sm" data-act="cart-add" data-id="${a.id}">${ico('bag')} Ajouter au panier</button>${(isProViewer()&&(nbSeller>1||a.qte>1))?`<button class="btn ghost grow sm" data-act="lot-open" data-sid="${esc(a.sellerId)}" data-id="${a.id}">${ico('store')} Prix pour un lot</button>`:`<button class="btn ghost grow sm" data-act="fav" data-id="${a.id}">${ico('heart')} ${S.fav.has(a.id)?'Suivie':'Suivre le prix'}</button>`}</div>`:''}
     ${mine?annPerfHtml(a):''}
     ${erreurCmd(a)?`<div class="note ok">${ico('check')}<div><b>Pièce neuve, jamais montée</b> : elle a simplement été commandée par erreur${a.exclu&&a.exclu.label?` pour une <b>${esc(a.exclu.label)}</b>, sur laquelle elle ne montait pas`:''}. Vérifiez la référence ou votre plaque : on vous dit si elle va sur votre voiture.</div></div>`:''}
@@ -1842,9 +1864,9 @@ async function payBoost(id){
 function retraitCodeOf(c){ if(c.codeRetrait) return c.codeRetrait; S.rcodes=S.rcodes||{}; if(S.rcodes[c.id]) return S.rcodes[c.id]; if(S.mode==='db'&&!S.rcodes['_'+c.id]){ S.rcodes['_'+c.id]=1; apiCall('/stripe/release',{orderId:c.id,action:'code'}).then(r=>{ if(r&&r.code){ S.rcodes[c.id]=r.code; const el=document.getElementById('rc-'+c.id); if(el) el.textContent=r.code; } }).catch(()=>{ delete S.rcodes['_'+c.id]; }); } return '····'; }
 
 /* Comparateur : prix neuf constaté en ligne au moment de la mise en vente */
-function compareHtml(a){ const m=a.marche; const all=[{site:m.site,url:m.url,prix:m.prix},...(m.autres||[])].filter(o=>o.prix>0).sort((x,y)=>x.prix-y.prix); const eco=r2(all[0].prix-a.prix); if(eco<=0) return ''; const pct=Math.round(eco/all[0].prix*100); const lien=(s,u,p)=>`<li class="row between"><span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(s||'Site')}</a>`:esc(s||'Site')}</span><b>${eur(p)}</b></li>`;
-  return `<div class="cmp"><div class="row between"><b>${eur(eco)} de moins que le moins cher ailleurs</b><span class="pill ok">−${pct} %</span></div>
-  <ul class="cmp-l">${all.map(o=>lien(o.site,o.url,o.prix)).join('')}<li class="row between"><span><b>Repieces</b></span><b>${eur(a.prix)}</b></li></ul>
+function compareHtml(a){ const m=a.marche; const all=[{site:m.site,url:m.url,prix:m.prix},...(m.autres||[])].filter(o=>o.prix>0).sort((x,y)=>x.prix-y.prix); const eco=r2(all[0].prix-a.prix); if(eco<=0) return ''; const pct=Math.round(eco/all[0].prix*100); const nm=x=>String(x||'Site').split(/\s*[(\[]/)[0].trim()||'Site'; const lien=(s,u,p)=>`<li><span class="ellip">${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(nm(s))}</a>`:esc(nm(s))}</span><b class="num">${eur(p)}</b></li>`;
+  return `<div class="cmp"><div class="cmp-h"><span class="xs muted">Prix neuf ailleurs</span><b>${eur(eco)} de moins qu’ailleurs</b></div>
+  <ul class="cmp-l">${all.map(o=>lien(o.site,o.url,o.prix)).join('')}<li class="me"><span><b>Ici, sur Repieces</b></span><b class="num">${eur(a.prix)}</b></li></ul>
   <p class="help" style="margin:0">Prix neuf livré constaté le ${new Date(m.at).toLocaleDateString('fr-FR')}. Indicatif.</p></div>`; }
 
 function compatNote(a,pk){ if(!S.veh) return '';
