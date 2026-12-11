@@ -1566,7 +1566,7 @@ function shipBox(c){
   const hasLabel=!!bx.labelUrl, pending=!hasLabel&&!!bx.orderId, err=!hasLabel&&!pending&&c.boxtalError;
   let labelStep;
   if(S.mode!=='db') labelStep=`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} Voir l’étiquette</button>`;
-  else if(hasLabel) labelStep=`<a class="btn primary sm" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener">${ico('print')} Imprimer (PDF)</a>`;
+  else if(hasLabel) labelStep=`<a class="btn primary sm" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener" data-ext="1">${ico('print')} Imprimer (PDF)</a>`;
   else if(pending) labelStep=`<span class="sx-wait"><span class="spin"></span> En préparation chez ${esc(carrier)}…</span>`;
   else labelStep=`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} ${err?'Réessayer':'Créer l’étiquette'}</button>`;
   const errHtml=err?`<div class="sx-err">${ico('info')}<div><b>L’étiquette n’a pas pu être créée.</b> Réessayez dans un instant ; si ça persiste, l’équipe Repieces s’en occupe.<details><summary>Détail technique</summary><code>${esc(c.boxtalError)}</code></details></div></div>`:'';
@@ -1639,7 +1639,7 @@ function barcode(code){ let out=''; for(const ch of code){ const n=parseInt(ch,3
 async function openLabelDb(c){
   const head=`<div class="sheet-title"><h2>Étiquette d’envoi</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>`;
   const bx=c.boxtal||{};
-  if(bx.labelUrl){ setSheet(head+`<div class="note blue">${ico('print')}<div>Étiquette ${esc(c.carrier||'')} prête${bx.tracking&&bx.tracking.number?' · suivi '+esc(bx.tracking.number):''}.</div></div><a class="btn primary block" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener">${ico('print')} Ouvrir l’étiquette PDF</a>${c.status==='payee'?`<button class="btn ghost block" data-act="ship" data-id="${c.id}" style="margin-top:8px">${ico('truck')} Marquer expédié</button>`:''}`); return; }
+  if(bx.labelUrl){ setSheet(head+`<div class="note blue">${ico('print')}<div>Étiquette ${esc(c.carrier||'')} prête${bx.tracking&&bx.tracking.number?' · suivi '+esc(bx.tracking.number):''}.</div></div><a class="btn primary block" href="${esc(bx.labelUrl)}" target="_blank" rel="noopener" data-ext="1">${ico('print')} Ouvrir l’étiquette PDF</a>${c.status==='payee'?`<button class="btn ghost block" data-act="ship" data-id="${c.id}" style="margin-top:8px">${ico('truck')} Marquer expédié</button>`:''}`); return; }
   if(bx.orderId){ setSheet(head+`<div class="note grey">${ico('info')}<div>Envoi ${esc(bx.orderId)} créé chez Boxtal. L’étiquette PDF arrive dans quelques instants par e-mail et ici.</div></div>`); return; }
   setSheet(head+`<p class="help"><span class="spin"></span> Création de l’étiquette ${c.mode==='relay'?'Mondial Relay':'Colissimo'}…</p>`);
   try{ const r=await apiCall('/boxtal',{action:'label',orderId:c.id}); c.boxtal=r.boxtal; closeSheet(); render(); toast('Étiquette demandée : elle s’affiche dans la commande d’ici une minute'); }
@@ -4294,7 +4294,7 @@ function drCmd(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return '<p>Co
     ${admCan('finance')?`<div class="row"><button class="btn danger grow" data-act="adm-confirm" data-do="litige-resolve" data-id="${c.id}" data-v="rembourser" data-typed="REMBOURSER" data-msg="Rembourser ${eur(c.total)} à l’acheteur ? Le vendeur ne sera pas payé. Action irréversible.">Rembourser l’acheteur</button><button class="btn okb grow" data-act="adm-confirm" data-do="litige-resolve" data-id="${c.id}" data-v="liberer" data-typed="PAYER" data-msg="Libérer ${eur(c.net!=null?c.net:c.prix)} au vendeur et clore le litige ? Action irréversible.">Payer le vendeur</button></div>`:`<p class="xs muted">Décision réservée aux administrateurs « finance ».</p>`}</section>`:''}
   ${admCan('finance')&&!l&&['payee','expediee'].includes(c.status)?`<div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="adm-confirm" data-do="adm-refund" data-id="${c.id}" data-typed="REMBOURSER" data-msg="Annuler et rembourser ${eur(c.total)} à l’acheteur ? Action irréversible.">Annuler et rembourser</button></div>`:''}
   ${c.payoutPending&&admCan('finance')?`<button class="btn ghost sm" data-act="payout-retry" data-id="${c.id}">Réessayer le virement vendeur</button>`:''}
-  ${c.mode!=='retrait'&&['payee','expediee'].includes(c.status)?(c.boxtal&&c.boxtal.labelUrl?`<a class="btn primary sm" href="${esc(c.boxtal.labelUrl)}" target="_blank" rel="noopener">${ico('print')} Étiquette ${esc(c.carrier||'')}</a>`:c.status==='payee'?`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} ${c.boxtal&&c.boxtal.orderId?'Étiquette en préparation':'Créer l’étiquette Boxtal'}</button>${c.boxtalError?`<p class="xs" style="color:var(--bad)">${esc(c.boxtalError)}</p>`:''}`:''):''}
+  ${c.mode!=='retrait'&&['payee','expediee'].includes(c.status)?(c.boxtal&&c.boxtal.labelUrl?`<a class="btn primary sm" href="${esc(c.boxtal.labelUrl)}" target="_blank" rel="noopener" data-ext="1">${ico('print')} Étiquette ${esc(c.carrier||'')}</a>`:c.status==='payee'?`<button class="btn primary sm" data-act="label" data-id="${c.id}">${ico('print')} ${c.boxtal&&c.boxtal.orderId?'Étiquette en préparation':'Créer l’étiquette Boxtal'}</button>${c.boxtalError?`<p class="xs" style="color:var(--bad)">${esc(c.boxtalError)}</p>`:''}`:''):''}
   <div class="row wrap" style="gap:6px"><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.buyerId}" data-order="${c.id}" data-other="${c.buyerId}">${ico('chat')} Écrire à l’acheteur</button><button class="btn ghost sm" data-act="msg-open" data-thread="support:${c.sellerId}" data-order="${c.id}" data-other="${c.sellerId}">${ico('chat')} Écrire au vendeur</button></div>
   <h3>Échanges liés</h3>${miniList(msgs.slice(-10),m=>`<div class="adm-mi"><b>${esc(m.fromNom||sellerOf(m.from).nom)}</b><span>${esc(m.text)}</span></div>`,'Aucun message sur cette commande.')}
   <h3>Historique administratif</h3>${admLogHtml(x=>x.cible_id===id)}`; }
@@ -4750,6 +4750,9 @@ Object.assign(ACT,{
   'msg-filter':el=>{ S.msgFilter=el.dataset.v; render(); },
   'msg-quick':el=>{ const i=$('#msgText'); if(!i) return; i.value=el.dataset.v; msgAutosize(i); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch{} },
 });
+
+/* Liens externes (étiquettes PDF) : toujours dans une nouvelle fenêtre, même dans l'appli installée */
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[data-ext]'); if(!a) return; e.preventDefault(); const w=window.open(a.href,'_blank'); if(w){ try{ w.opener=null; }catch{} } else location.href=a.href; },true);
 </script>
 </body>
 </html>
