@@ -105,6 +105,7 @@ module.exports = C.handler(async (req, res) => {
     const conv = (row && row.data) || null; if (!conv) throw C.httpErr(404, 'Conversation introuvable');
     const now = Date.now();
     if (b.action === 'wa-lu') { conv.unread = 0; await sb.from('vehicules').upsert({ id, data: conv }); return res.status(200).json({ conv: { num, ...conv } }); }
+    // « Suivi conseiller » 24 h : l'IA continue de répondre 24/24 (règle métier), elle sait seulement qu'un conseiller suit la conversation.
     if (b.action === 'wa-ia') { conv.humanUntil = b.pause ? now + 24 * 3600e3 : null; conv.unread = 0; await sb.from('vehicules').upsert({ id, data: conv });
       await C.adminLog(sb, user, me, b.pause ? 'whatsapp-pause-ia' : 'whatsapp-reprise-ia', 'whatsapp', num, {}); return res.status(200).json({ conv: { num, ...conv } }); }
     const text = String(b.text || '').trim().slice(0, 3000); if (!text) throw C.httpErr(400, 'Message vide');
