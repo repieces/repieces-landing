@@ -30,7 +30,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
@@ -169,6 +169,44 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.kick{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-bottom:4px}
+.h2x{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 2px}.h2x h2{font-size:24px;letter-spacing:-.02em;margin:0}.h2x p{margin:0}
+.catx{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:760px){.catx{grid-template-columns:repeat(3,1fr);gap:12px}}@media(min-width:1100px){.catx{grid-template-columns:repeat(4,1fr)}}
+.catx-t{--h:262;display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:#fff;border:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .2s,border-color .2s;min-width:0}
+.catx-t:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px hsl(var(--h) 60% 35% / .5);border-color:hsl(var(--h) 60% 85%)}
+.catx-i{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,hsl(var(--h) 90% 96%),hsl(var(--h) 75% 89%))}
+.catx-i svg.art{width:34px;height:34px}.catx-i svg.art *{stroke:hsl(var(--h) 55% 38%)}
+.catx-m{flex:1;min-width:0;display:grid;gap:2px}.catx-m b{font:700 14px var(--display);line-height:1.2}.catx-m span{font-size:12px;color:var(--muted)}
+.catx-go{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:hsl(var(--h) 50% 45%);opacity:0;transform:translateX(-4px);transition:.2s}.catx-go svg{width:16px;height:16px}.catx-t:hover .catx-go{opacity:1;transform:none}
+@media(max-width:520px){.catx{gap:8px}.catx-t{gap:10px;padding:10px;border-radius:16px}.catx-go{display:none}.catx-i{width:40px;height:40px;border-radius:12px}.catx-i svg.art{width:26px;height:26px}.catx-m b{font-size:13px}.catx-m span{font-size:11.5px}}
+.howx{position:relative;overflow:hidden;border-radius:24px;padding:26px 20px;background:radial-gradient(120% 140% at 100% 0%,#5B21B6 0%,#2D1B69 45%,#141026 100%);color:#fff;display:grid;gap:20px}
+.howx::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(74,222,128,.22),transparent 70%)}
+.howx-h .kick{color:#A7F3D0}.howx-h h2{color:#fff;font-size:26px;margin:0 0 6px;letter-spacing:-.02em}.howx-h p{color:#CFC8F2;margin:0;font-size:14.5px;max-width:520px}
+.howx-s{display:grid;gap:12px;position:relative;z-index:1}@media(min-width:760px){.howx-s{grid-template-columns:repeat(3,1fr);gap:14px}.howx{padding:34px}}
+.howx-c{position:relative;display:grid;gap:6px;padding:18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+.howx-n{position:absolute;top:12px;right:16px;font:800 44px/1 var(--display);color:rgba(255,255,255,.12)}
+.howx-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#4ADE80,#22C55E);color:#0B2A17;margin-bottom:6px}.howx-i svg{width:20px;height:20px}
+.howx-c b{font:700 16px var(--display);color:#fff}.howx-c>span:last-child{font-size:13.5px;color:#CFC8F2;line-height:1.45}
+.ctax{display:grid;gap:12px}@media(min-width:760px){.ctax{grid-template-columns:1fr 1fr;gap:14px}}
+.ctax-c{position:relative;overflow:hidden;display:grid;gap:6px;align-content:start;padding:22px;border-radius:22px;text-align:left;text-decoration:none;font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);transition:transform .15s,box-shadow .2s}
+.ctax-c:hover{transform:translateY(-2px);box-shadow:0 20px 40px -24px rgba(36,20,90,.45)}
+.ctax-c b{font:800 20px/1.2 var(--display);letter-spacing:-.01em}.ctax-d{font-size:14px;color:var(--muted);line-height:1.45;max-width:440px}
+.ctax-i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#EEF2FF,#DBE4FF);color:#3949AB;margin-bottom:6px}.ctax-i svg{width:22px;height:22px}
+.ctax-b{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:800;font-size:14.5px;color:#3949AB}.ctax-b svg{width:16px;height:16px}
+.ctax-c.find .kick{color:#3949AB}
+.ctax-c.sell{background:linear-gradient(140deg,#7C3AED,#4C1DB0);border:0;color:#fff}.ctax-c.sell .kick{color:#C4B5FD}.ctax-c.sell .ctax-d{color:#E2DAFC}
+.ctax-c.sell .ctax-i{background:rgba(255,255,255,.16);color:#fff}.ctax-c.sell .ctax-b{background:#fff;color:#4C1DB0;padding:10px 16px;border-radius:12px;justify-self:start}
+.ctax-c.sell::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.catbar{display:grid;gap:10px;padding:12px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -22px rgba(36,20,90,.35)}
+.catbar .input.row{border-radius:14px;background:#F7F5FC}.catbar .chips.scroll{margin:0 -12px;padding-left:12px;padding-right:12px}
+.footx{margin-top:18px;border-radius:24px;background:#141026;color:#CFC8F2;padding:28px 22px 18px;display:grid;gap:22px}
+.footx-top{display:grid;gap:22px}@media(min-width:760px){.footx-top{grid-template-columns:1.6fr 1fr 1fr 1fr}.footx{padding:36px 34px 20px}}
+.footx-logo{font:800 24px var(--display);color:#fff;letter-spacing:-.02em}.footx-logo span{color:#fff;opacity:.9}.footx-logo{color:#4ADE80}
+.footx-b p{margin:6px 0 0}.footx-b .slog{color:#fff}.footx-s{font-size:13px;color:#9C94C4;max-width:340px;line-height:1.5}
+.footx-col{display:grid;gap:8px;align-content:start}.footx-col b{color:#fff;font:700 14px var(--display);margin-bottom:2px}
+.footx-col a,.footx-col button{color:#B9B1E0;text-decoration:none;font:inherit;font-size:13.5px;background:none;border:0;padding:0;text-align:left;cursor:pointer}.footx-col a:hover,.footx-col button:hover{color:#fff}
+.footx-trust{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}.footx-trust span{display:inline-flex;align-items:center;gap:6px}.footx-trust svg{width:15px;height:15px;color:#4ADE80}
+.footx-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:#7D75A8}
 .sg-box{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(36,20,90,.35);padding:6px;max-height:min(60vh,420px);overflow:auto}
 .sg-it{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;background:none;border-radius:10px;font:inherit;font-size:15px;color:#3F3B4E;text-align:left;cursor:pointer}
 .sg-it svg{flex:none;width:16px;height:16px;color:#9A93B5}.sg-it:hover,.sg-it.on{background:#F3EEFE}
@@ -1380,16 +1418,16 @@ function viewAcheter(){
     </div>
     <div class="trust">${[['car','Compatibilité vérifiée par plaque'],['shield','Paiement bloqué jusqu’à réception'],['truck','Étiquette d’envoi générée'],['check','Vendeurs à identité vérifiée']].map(([i,t])=>`<span class="tchip">${ico(i)}${t}</span>`).join('')}</div>
     ${boosted.length?`<div class="section-h"><h2>★ Sélection du moment</h2><span class="xs muted">${boosted.length}</span></div><div class="hscroll">${boosted.map(a=>`<div class="hcard">${cardItem(a)}</div>`).join('')}</div>`:''}
-    <div class="section-h"><h2>Parcourir par catégorie</h2></div>
-    <div class="catgrid">${Object.entries(CATS).map(([k,l])=>{ const n=act.filter(a=>a.cat===k).length; return `<button class="cat-tile" data-act="cat-go" data-cat="${k}">${art(k)}<b>${l}</b><span>${n?n+' pièce'+(n>1?'s':''):'bientôt'}</span></button>`; }).join('')}</div>
-    <section class="card pad stack" style="gap:10px"><h3>Comment ça marche</h3><div class="steps3">
-      <div><span class="n">1</span><b>Votre plaque</b><span>On identifie le véhicule et les références qui montent dessus, OEM et équivalences.</span></div>
-      <div><span class="n">2</span><b>Les offres compatibles</b><span>Pièces neuves de particuliers et de garages, prix cassé, prix magasin barré, vendeur vérifié.</span></div>
-      <div><span class="n">3</span><b>Payé, expédié, protégé</b><span>Paiement bloqué jusqu’à réception, étiquette générée, retrait possible chez le vendeur.</span></div></div></section>
+    <div class="h2x"><div><span class="kick">Rayons</span><h2>Parcourir par catégorie</h2></div></div>
+    <div class="catx">${Object.entries(CATS).map(([k,l],i)=>{ const n=act.filter(a=>a.cat===k).length; return `<button class="catx-t" style="--h:${[262,152,24,205,330,45,190,280,0,120][i%10]}" data-act="cat-go" data-cat="${k}"><span class="catx-i">${art(k)}</span><span class="catx-m"><b>${l}</b><span>${n?n+' pièce'+(n>1?'s':'')+' en vente':'Nouveau rayon'}</span></span><span class="catx-go">${ico('chev')}</span></button>`; }).join('')}</div>
+    <section class="howx"><div class="howx-h"><span class="kick">Simple et protégé</span><h2>Comment ça marche</h2><p>La bonne pièce du premier coup, au prix d’une pièce qui dormait sur une étagère.</p></div>
+      <div class="howx-s">${[['car','Votre plaque','On identifie le véhicule et les références qui montent dessus : constructeur et équivalences.'],['tag','Les offres compatibles','Pièces neuves jamais montées, d’occasion ou reconditionnées, de pros et de particuliers vérifiés.'],['shield','Payé, expédié, protégé','L’argent reste bloqué jusqu’à réception. Étiquette d’envoi générée, ou retrait chez le vendeur.']].map(([i,t,d],n)=>`<div class="howx-c"><span class="howx-n">${n+1}</span><span class="howx-i">${ico(i)}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
     ${(()=>{ const dr=act.filter(a=>refPrix(a)).sort((a,b)=>(b.prixHist[b.prixHist.length-1].at)-(a.prixHist[a.prixHist.length-1].at)).slice(0,6); return dr.length?`<div class="section-h"><h2>Prix en baisse</h2><span class="xs muted">baisses réelles des 30 derniers jours</span></div><div class="grid">${dr.map(cardItem).join('')}</div>`:''; })()}
     ${recent.length?`<div class="section-h"><h2>Nouveautés</h2><a class="xs" href="#acheter" data-act="cat-go" data-cat="all">Tout voir</a></div><div class="grid">${recent.map(cardItem).join('')}</div>`:''}
-    <button class="band" data-act="demande-open" style="width:100%;text-align:left;background:var(--card);border-color:var(--line)"><div class="grow"><b>Vous ne trouvez pas votre pièce ?</b><span>Postez « Je cherche » : les garages, magasins et distributeurs du secteur reçoivent votre demande et vous répondent.</span></div><span class="btn blue sm">Je cherche</span></button>
-    <a class="band" href="#vendre"><div class="grow"><b>Une pièce qui dort chez vous ?</b><span>Erreur de commande, non retournable, stock dormant : photographiez la boîte, on trouve l’acheteur à qui ça monte. ${slog('perd','quiet')}</span></div><span class="btn primary sm">Vendre</span></a>
+    <div class="ctax">
+      <button class="ctax-c find" data-act="demande-open"><span class="ctax-i">${ico('search')}</span><span class="kick">Pièce introuvable ?</span><b>Dites-nous ce que vous cherchez</b><span class="ctax-d">Les garages, magasins et distributeurs reçoivent votre demande « Je cherche » et vous répondent. Gratuit.</span><span class="ctax-b">Je cherche une pièce ${ico('chev')}</span></button>
+      <a class="ctax-c sell" href="#vendre"><span class="ctax-i">${ico('camera')}</span><span class="kick">Une pièce qui dort chez vous ?</span><b>Transformez-la en argent</b><span class="ctax-d">Erreur de commande, non retournable, stock dormant : une photo de la boîte, on trouve l’acheteur à qui elle monte.</span><span class="ctax-b">Vendre en 2 minutes ${ico('chev')}</span></a>
+    </div>
     ${isLogged()&&myCompte().type!=='particulier'?`<a class="band pro" href="#pro"><div class="grow"><b>Magasin ou garage ?</b><span>Importez votre stock dormant en une fois (fichier, dictée, scan, Autodecision) et sourcez des pièces pour vos clients.</span></div><span class="btn blue sm">Espace Métier</span></a>`:''}`;
   } else {
     const v=S.veh; const byCat={};
@@ -1435,17 +1473,16 @@ function viewAcheter(){
   }
   if(!S.veh){
     const list=filtered(act);
-    out+=`<div class="section-h" id="catalogue"><h2>Toutes les annonces</h2><span class="xs muted">${act.length} en vente</span></div>
-    <p class="small">${slog('repare','quiet')}</p>
-    <div class="row"><div class="input row grow" style="padding:0 12px;min-width:0;flex:1 1 0"><span class="muted">${ico('search')}</span><input id="q" class="grow" style="border:0;background:transparent;padding:12px 8px;min-width:0;outline:none" placeholder="Référence, marque, pièce…" value="${esc(S.q)}" aria-label="Rechercher"><button type="button" class="muted" data-act="scan" data-target="search" aria-label="Chercher avec une photo" title="Chercher avec une photo" style="display:inline-flex">${ico('camera')}</button></div>
+    out+=`<div class="h2x" id="catalogue"><div><span class="kick">${act.length} pièce${act.length>1?'s':''} en vente</span><h2>Toutes les annonces</h2></div><p class="small muted">${slog('repare','quiet')}</p></div>
+    <div class="catbar"><div class="row"><div class="input row grow" style="padding:0 12px;min-width:0;flex:1 1 0"><span class="muted">${ico('search')}</span><input id="q" class="grow" style="border:0;background:transparent;padding:12px 8px;min-width:0;outline:none" placeholder="Référence, marque, pièce…" value="${esc(S.q)}" aria-label="Rechercher"><button type="button" class="muted" data-act="scan" data-target="search" aria-label="Chercher avec une photo" title="Chercher avec une photo" style="display:inline-flex">${ico('camera')}</button></div>
       <select class="input" id="sort" style="width:auto;padding-right:30px;flex:none;max-width:118px" aria-label="Trier">${[['recent','Récent'],['baisse','En baisse'],['prix-asc','Prix ↑'],['prix-desc','Prix ↓'],['dist','Distance']].map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select><button class="icon-btn" data-act="flt-open" aria-label="Filtres" style="position:relative;${fltCount()?'border-color:var(--violet);color:var(--violet)':''}">${ico('filter')}${fltCount()?`<span class="cnt" style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--violet);color:#fff;font-size:10px;display:grid;place-items:center">${fltCount()}</span>`:''}</button></div>
-    <div class="chips scroll">${[['all','Tout'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip ${S.cat===k?'on':''}" data-act="cat" data-cat="${k}">${l}</button>`).join('')}</div>${myCarHtml(act)}`;
+    <div class="chips scroll">${[['all','Tout'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip ${S.cat===k?'on':''}" data-act="cat" data-cat="${k}">${l}</button>`).join('')}</div>${myCarHtml(act)}</div>`;
     if(!S.loaded) out+=`<div class="grid">${[0,1,2,3].map(()=>`<div class="lc"><div class="ph"></div><div class="body"><div class="skel"></div><div class="skel" style="width:60%"></div></div></div>`).join('')}</div>`;
     else if(!list.length) out+=`<div class="card empty">${ico('box')}<h3>${act.length?'Aucune annonce ne correspond':'Aucune annonce pour l’instant'}</h3><p>${slog('perd')}</p><p class="muted small">${act.length?'Essayez une autre catégorie ou une référence.':'Soyez le premier à publier une pièce.'}</p><a class="btn primary sm" href="#vendre">${ico('plus')} Vendre une pièce</a></div>`;
     else { if(S.flt.rayon) out+=`<div class="row small" style="gap:6px;flex-wrap:wrap">${ico('pin')} À moins de ${S.flt.rayon} km de ${S.userGeo?'votre position':esc(myCp())} · ${list.length} annonce${list.length>1?'s':''} <button class="chip" data-act="rayon" data-v="">Partout ✕</button></div>`; else if(list.some(pickupOnly)) out+=`<div class="note blue">${ico('pin')}<div>Certaines pièces sont à récupérer en main propre. <b>Voir celles près de chez vous :</b> <span class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${RAYONS.slice(1).map(([k,l])=>`<button class="chip" data-act="rayon" data-v="${k}">${l}</button>`).join('')}</span></div></div>`; out+=`<div class="grid">${list.map(cardItem).join('')}</div>`; }
     if(S.stale) out+=`<div class="note warn">${ico('info')}<div>Connexion lente : les annonces affichées peuvent ne pas être à jour.</div></div>`;
   }
-  out+=`<div class="foot">${slog(S.veh?'repare':'perd')}${legalLinks()}${S.mode==='db'?'':'<span class="demo" style="padding:0">Prototype Repieces · plaques, références et paiement en mode démonstration</span>'}</div></div>`;
+  out+=(typeof footX==='function'?footX():`<div class="foot">${slog(S.veh?'repare':'perd')}${legalLinks()}</div>`)+(S.mode==='db'?'':'<p class="demo xs muted" style="text-align:center">Prototype Repieces · plaques, références et paiement en mode démonstration</p>')+'</div>';
   return out;
 }
 
@@ -5033,6 +5070,15 @@ document.addEventListener('mousedown',e=>{ const b=e.target.closest&&e.target.cl
 document.addEventListener('touchstart',e=>{ if(!(e.target.closest&&e.target.closest('#sgBox'))&&e.target!==_sgFor) sgHide(); },{passive:true});
 window.addEventListener('scroll',()=>{ if(_sgFor) sgPlace(_sgFor); },{passive:true}); window.addEventListener('resize',()=>{ if(_sgFor) sgPlace(_sgFor); });
 document.addEventListener('submit',()=>sgHide(),true); window.addEventListener('hashchange',sgHide);
+
+/* ============ Pied de page ============ */
+function footX(){ const legal=Object.entries(LEGAL).map(([k,[t]])=>`<a href="#legal" data-act="legal-go" data-tab="${k}">${/utilis/i.test(t)?'CGU':/vente/i.test(t)?'CGV':esc(t)}</a>`).join('');
+  return `<footer class="footx"><div class="footx-top"><div class="footx-b"><span class="footx-logo">RE<span>pieces</span></span><p>${slog('perd')}</p><p class="footx-s">La marketplace des pièces auto jamais montées, d’occasion et reconditionnées. Les erreurs de commande des uns réparent les voitures des autres.</p></div>
+    <div class="footx-col"><b>Acheter</b><a href="#acheter" data-act="focus-search">Rechercher une pièce</a><a href="#catalogue" data-act="cat-go" data-cat="all">Toutes les annonces</a><button data-act="demande-open">Je cherche une pièce</button></div>
+    <div class="footx-col"><b>Vendre</b><a href="#vendre">Déposer une pièce</a><a href="#import">Importer mon stock</a><a href="#pro">Espace pro</a></div>
+    <div class="footx-col"><b>Aide</b><a href="#aide">Questions fréquentes</a>${legal}</div></div>
+    <div class="footx-trust">${[['shield','Paiement sécurisé, bloqué jusqu’à réception'],['truck','Envoi Mondial Relay et Colissimo'],['check','Vendeurs vérifiés']].map(([i,t])=>`<span>${ico(i)}${t}</span>`).join('')}</div>
+    <div class="footx-bot"><span>© ${new Date().getFullYear()} REpieces · Espace Auto 92, Nanterre</span><span>Fait en France</span></div></footer>`; }
 </script>
 </body>
 </html>
