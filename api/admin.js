@@ -2,6 +2,7 @@
 //   'whoami'  : droits de l'admin connecté (owner / support / catalogue / finance) et état 2FA
 //   'status'  : état des intégrations (présence des variables, jamais leurs valeurs)
 //   'imports' : imports de stock de tous les vendeurs (catalogue), avec erreurs ligne par ligne
+//   'order-mails' : renvoyer les e-mails de confirmation d'une commande
 //   'log'     : journal des actions administratives, paginé et filtré côté serveur
 //   'wa-list' / 'wa-send' / 'wa-ia' / 'wa-lu' : messagerie WhatsApp (lire, répondre en humain, pause / reprise de l'IA)
 const C = require('../lib/common');
@@ -33,6 +34,17 @@ module.exports = C.handler(async (req, res) => {
     });
   }
 
+  if (b.action === 'order-mails') {
+    // Renvoie les e-mails de confirmation d'une commande payée (acheteur + vendeur) et note le résultat.
+    if (!can('support')) throw C.httpErr(403, 'Réservé au support.');
+    const o = await C.getDoc(sb, 'commandes', String(b.orderId || ''));
+    if (!o) throw C.httpErr(404, 'Commande introuvable');
+    if (['attente_paiement', 'annulee'].includes(o.status)) throw C.httpErr(409, 'Commande non payée');
+    const seller = await C.getDoc(sb, 'comptes', o.sellerId); const buyer = await C.getDoc(sb, 'comptes', o.buyerId);
+    const r = await require('./stripe/webhook').orderMails(sb, o, seller, buyer && buyer.email);
+    await C.adminLog(sb, user, me, 'order-mails', 'commande', o.id, r).catch(() => {});
+    return res.status(200).json(r);
+  }
   if (b.action === 'misses') {
     if (!can('catalogue') && !can('support')) throw C.httpErr(403, 'Réservé aux administrateurs « catalogue ».');
     const days = Math.min(90, Math.max(1, parseInt(b.days, 10) || 30));
