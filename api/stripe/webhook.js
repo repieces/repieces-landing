@@ -71,6 +71,10 @@ async function onPaid(sb, stripe, s) {
   const id = s.metadata && s.metadata.orderId; if (!id) return;
   const o = await C.getDoc(sb, 'commandes', id);
   if (!o || o.status !== 'attente_paiement') return; // déjà traité
+  // Filet de sécurité : si la pièce a été vendue entre-temps (paiements simultanés), on rembourse tout de suite.
+  const manque = [];
+  for (const it of (o.items || [])) { const a = await C.getDoc(sb, 'annonces', it.aid).catch(() => null); if (!a || a.status === 'vendue' || (a.qte || 1) < it.qte) manque.push(it.titre); }
+  if (manque.length) return oversold(sb, stripe, s, o, manque);
   let chargeId = null;
   try { const pi = await stripe.paymentIntents.retrieve(s.payment_intent, { expand: ['latest_charge'] }); chargeId = pi.latest_charge ? (pi.latest_charge.id || pi.latest_charge) : null; } catch (_) {}
   const now = Date.now();
@@ -116,4 +120,18 @@ async function onPaid(sb, stripe, s) {
         : `Préparez le colis (taille ${C.esc(o.taille || 'M')}), imprimez l'étiquette depuis l'appli puis marquez la commande « expédiée ». Vos fonds (${C.eur(o.net)} net, commission déduite) sont libérés quand l'acheteur confirme la réception.`}</p>${btn('Voir la commande')}`,
     });
   }
+}
+
+async function oversold(sb, stripe, s, o, manque) {
+  const now = Date.now(); let refund = null;
+  try { const r = await stripe.refunds.create({ payment_intent: s.payment_intent, reason: 'requested_by_customer', metadata: { orderId: o.id, motif: 'stock' } }); refund = { id: r.id, amount: (r.amount || 0) / 100, at: now }; }
+  catch (e) { console.error('refund oversold', e.message); }
+  await C.patchDoc(sb, 'commandes', o.id, { status: 'annulee', annulePar: 'stock', annuleMotif: 'Pièce vendue entre-temps (stock indisponible)', annuleAt: now, updatedAt: now, refund,
+    stripe: { ...(o.stripe || {}), sessionId: s.id, paymentIntent: s.payment_intent, amountTotal: (s.amount_total || 0) / 100 } });
+  try {
+    const buyer = await C.getDoc(sb, 'comptes', o.buyerId); const to = (s.customer_details && s.customer_details.email) || (buyer && buyer.email);
+    if (to) await C.sendMail({ to, subject: 'Commande annulée et remboursée — pièce déjà vendue',
+      title: 'Désolé, la pièce venait d’être vendue',
+      html: `<p>Un autre acheteur a validé son paiement quelques secondes avant vous pour : <b>${manque.map(C.esc).join(', ')}</b>.</p><p>Votre commande est annulée et <b>vous êtes remboursé intégralement</b> (${C.eur((s.amount_total || 0) / 100)}), sur la carte utilisée. Le remboursement apparaît sous 3 à 5 jours ouvrés selon votre banque.</p><p>Vous pouvez demander à être prévenu dès qu’une pièce identique est remise en vente.</p>${C.mailBtn('Chercher une autre offre', C.APP_URL)}` });
+  } catch (e) { console.error('mail oversold', e.message); }
 }
