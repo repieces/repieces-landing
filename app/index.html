@@ -1548,8 +1548,8 @@ function viewAcheter(){
   } else {
     const v=S.veh; const byCat={};
     for(const [pk,p] of Object.entries(v.parts)){ (byCat[p.cat]=byCat[p.cat]||[]).push([pk,p]); }
-    const offersFor=pk=>act.filter(a=>matchPart(v,a)===pk);
-    const compatAll=act.filter(a=>matchPart(v,a));
+    const offersFor=pk=>act.filter(a=>matchPart(v,a)===pk&&compatState(v,a)!=='non');
+    const compatAll=act.filter(a=>compatState(v,a)==='ok');
     out+=`<section class="card pad stack" style="gap:12px">
       <div class="veh"><div class="ico">${ico('car')}</div><div class="grow"><div class="row between"><h2 class="ellip">${esc(v.marque)} ${esc(v.modele)}</h2><button class="btn ghost sm" data-act="change-veh">Changer</button></div><p class="small muted">${esc(v.motor)} · ${v.energie} · ${v.annee} · <span class="num">${esc(v.plate)}</span></p></div></div>
       ${(()=>{ if(!compatAll.length) logMiss('plaque',vehLabel(v),vehLabel(v)); return ''; })()}
@@ -1557,7 +1557,7 @@ function viewAcheter(){
     </section>`;
     if(v.real){
       const mk=normPlate(String(v.modele||'').split(/\s+/)[0]||'');
-      const cite=act.filter(a=>!matchPart(v,a)&&mk.length>=3&&normPlate((a.titre||'')+' '+(a.desc||'')).includes(mk));
+      const cite=act.filter(a=>compatState(v,a)==='verif'&&mk.length>=3&&normPlate((a.titre||'')+' '+(a.desc||'')).includes(mk));
       out+=`<div class="note blue">${ico('info')}<div>Véhicule identifié par sa plaque${v.ktype?` (KType ${esc(v.ktype)})`:''}. La compatibilité exacte pièce par pièce arrive avec le catalogue constructeur ; en attendant, vérifiez la référence avec le vendeur ou demandez-la à Repieces.</div></div>`;
       if(compatAll.length) out+=`<div class="section-h"><h2>Compatibles avec votre véhicule</h2><span class="xs muted">${compatAll.length}</span></div><div class="grid">${compatAll.sort(sorter()).map(cardItem).join('')}</div>`;
       if(cite.length) out+=`<div class="section-h"><h2>Annonces qui citent votre ${esc(String(v.modele||'').split(/\s+/)[0])}</h2><span class="xs muted">à vérifier</span></div><div class="grid">${cite.sort(sorter()).map(cardItem).join('')}</div>`;
@@ -1622,7 +1622,7 @@ function compatPill(s){ return s==='ok'?`<span class="pill ok" style="width:fit-
 function openAnnonce(id){
   const a=S.annonces.find(x=>x.id===id); if(!a) return; S.lastOpened=id; countView(a);
   const mine=a.sellerId===S.me; const pk=S.veh&&matchPart(S.veh,a); const v=a.vendeur||{}; const sc=compteOf(a.sellerId);
-  const compatList=(a.compat||[]).map(k=>VEHICLES[k]).filter(Boolean);
+  const compatList=(a.compat||[]).filter(k=>!(a.exclu&&a.exclu.key===k)).map(k=>VEHICLES[k]).filter(Boolean);
   const sold=a.status!=='active'; const refs=(a.refs||[]); const lk=refs.map(r=>lookupRef(r)).find(Boolean);
   const nbSeller=activeAnnonces().filter(x=>x.sellerId===a.sellerId).length;
   setSheet(`
@@ -1798,7 +1798,7 @@ function orderCard(c,adminView){
   } else if(c.status==='annulee'){
     actions+=`<div class="note grey">${ico('info')}<div>Commande annulée${c.annulePar==='auto'?' automatiquement : non expédiée sous 5 jours':c.annulePar==='vendeur'?' par le vendeur':' par l’acheteur'}. Acheteur remboursé de ${eur(c.total)}, pièce remise en ligne.</div></div>`;
   } else if(c.status==='retour'){
-    actions+=`<div class="note blue">${ico('truck')}<div>Retour en cours · suivi <b class="num">${esc(c.retour?.tracking||'')}</b> · frais de retour ${eur(c.retour?.frais||0)} déduits du remboursement.</div></div>`;
+    actions+=`<div class="note blue">${ico('truck')}<div>Retour en cours · ${c.retour?.tracking?`suivi <b class="num">${esc(c.retour.tracking)}</b>`:'étiquette envoyée par Repieces par e-mail'} · frais de retour ${eur(c.retour?.frais||0)} déduits du remboursement.</div></div>`;
     if(buyer) actions+=`<button class="btn ghost block sm" data-act="retour-label" data-id="${c.id}">${ico('print')} Étiquette de retour</button>`;
     if(seller&&!buyer) actions+=`<button class="btn primary block" data-act="retour-recu" data-id="${c.id}">${ico('check')} Pièce reçue en retour, rembourser l’acheteur</button>`;
   }
@@ -2733,15 +2733,16 @@ async function aiPriceStock(){
 }
 
 /* ---------- « Un doute ? » : assistant compatibilité + relais WhatsApp ---------- */
-function douteVerdict(a,plate){ const v=plate?findVehicle(plate):null; if(!v) return {code:'sans-vehicule',v:null,pk:null}; const pk=matchPart(v,a); if(pk&&pk!=='_compat') return {code:'verifie',v,pk}; if(pk==='_compat') return {code:'declare',v,pk}; return {code:a.verifie===false?'non-verifie':'aucune',v,pk:null}; }
-const VERDICT_L={verifie:['ok','Référence vérifiée : compatible avec ce véhicule'],declare:['blue','Déclarée compatible par le vendeur (à confirmer)'],aucune:['warn','Aucune correspondance trouvée pour ce véhicule'],'non-verifie':['warn','Référence non vérifiée par le catalogue'],'sans-vehicule':['grey','Indiquez votre plaque pour vérifier']};
+function douteVerdict(a,plate){ const n=normPlate(plate); const v=n?(findVehicle(n)||(S.veh&&normPlate(S.veh.plate)===n?S.veh:null)):null; if(!v) return {code:'sans-vehicule',v:null,pk:null}; const pk=matchPart(v,a); const st=compatState(v,a);
+  if(st==='non') return {code:'non',v,pk:null}; if(st==='ok') return {code:'verifie',v,pk:pk&&pk!=='_compat'?pk:null}; if(pk==='_compat') return {code:'declare',v,pk:null}; return {code:a.verifie===false?'non-verifie':'aucune',v,pk:null}; }
+const VERDICT_L={verifie:['ok','Référence vérifiée : compatible avec ce véhicule'],non:['bad','Non compatible avec ce véhicule (signalé par le vendeur ou nos données)'],declare:['blue','Déclarée compatible par le vendeur (à confirmer)'],aucune:['warn','Aucune correspondance trouvée pour ce véhicule'],'non-verifie':['warn','Référence non vérifiée par le catalogue'],'sans-vehicule':['grey','Indiquez votre plaque pour vérifier']};
 function openDoute(id){ const a=S.annonces.find(x=>x.id===id); if(!a) return; S.doute={aid:id,plate:S.veh?S.veh.plate:'',q:'Est-ce que cette pièce monte sur ma voiture ?',answer:'',busy:false}; renderDoute(); }
 function renderDoute(){
   const d=S.doute; if(!d) return; const a=S.annonces.find(x=>x.id===d.aid); if(!a) return; const vd=douteVerdict(a,d.plate); const [tone,label]=VERDICT_L[vd.code]; const ia=!!S.sample;
   const wa=hasOrdered()? waHuman(`Bonjour Repieces, un doute sur la compatibilité : ${a.titre} (réf ${(a.refs||[])[0]||'?'}) pour ${vd.v?vehLabel(vd.v):'ma voiture'}${d.plate?' ('+fmtPlate(d.plate)+')':''}. ${d.q||''} ${SHARE_BASE}#annonce-${a.id}`):null;
   setSheet(`<div class="sheet-title"><div><h2>Un doute sur la compatibilité ?</h2><div class="small muted">${esc(a.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="field"><label for="dtPlate">Votre plaque</label><div class="plate" style="max-width:260px"><span class="eu"><i></i>F</span><input id="dtPlate" value="${esc(d.plate)}" placeholder="AB-123-CD" maxlength="9" autocapitalize="characters" autocomplete="off" style="font-size:20px"></div></div>
-    <div class="note ${tone}">${ico(vd.code==='verifie'?'check':'info')}<div><b>${label}</b>${vd.v?`<br>${esc(vehLabel(vd.v))} · ${vd.v.annee}${vd.pk&&vd.pk!=='_compat'?' · '+esc(vd.v.parts[vd.pk].l):''}`:''}</div></div>
+    <div class="note ${tone}">${vd.code==='non'?'✗':ico(vd.code==='verifie'?'check':'info')}<div><b>${label}</b>${vd.v?`<br>${esc(vehLabel(vd.v))} · ${vd.v.annee}${vd.pk&&vd.pk!=='_compat'?' · '+esc(vd.v.parts[vd.pk].l):''}`:''}</div></div>
     <div class="field"><label for="dtQ">Votre question</label><textarea class="input" id="dtQ" style="min-height:64px">${esc(d.q)}</textarea></div>
     ${ia?`<button class="btn primary block" data-act="doute-ask" ${d.busy?'disabled':''}>${d.busy?'<span class="spin"></span> L’assistant vérifie…':`${ico('bolt')} Demander à l’assistant Repieces`}</button>`:`<p class="help">L’assistant IA est disponible dans l’application Claude ; ici, contactez-nous directement.</p>`}
     ${d.answer?`<div class="card pad" style="white-space:pre-wrap;font-size:14px;line-height:1.45">${esc(d.answer)}</div>`:''}
@@ -2753,13 +2754,13 @@ async function askDoute(){
   d.busy=true; renderDoute();
   const compat=(a.compat||[]).map(k=>VEHICLES[k]).filter(Boolean).map(vehLabel).join(' ; ')||'non renseigné';
   const prompt=`Tu es l'assistant compatibilité de Repieces, marketplace de pièces auto neuves d'occasion. Réponds en français, en 3 phrases maximum, sans inventer de référence.
-Commence par un verdict en un mot parmi : COMPATIBLE, PROBABLE, INCERTAIN, INCOMPATIBLE, puis explique et dis ce que l'acheteur doit vérifier (côté, phase, diamètre, finition, numéro de série…).
+Commence par un verdict parmi : COMPATIBLE (uniquement si le résultat du catalogue ci-dessous est « Référence vérifiée »), À VÉRIFIER, INCOMPATIBLE. Tu ne peux jamais affirmer la compatibilité toi-même. Puis explique et dis ce que l'acheteur doit vérifier (côté, phase, diamètre, finition, numéro de série…).
 Pièce en vente : ${a.titre}. Marque : ${a.marque||'?'}. Références : ${(a.refs||[]).join(', ')||'aucune'}. Catégorie : ${CATS[a.cat]||a.cat}. État : ${ETATS[a.etat]||a.etat}. Description vendeur : ${a.desc||'—'}.
 Véhicules déclarés compatibles sur Repieces : ${compat}.
 Résultat du catalogue Repieces pour le véhicule de l'acheteur : ${VERDICT_L[vd.code][1]}${vd.pk&&vd.v&&vd.pk!=='_compat'?' ('+vd.v.parts[vd.pk].l+', OEM '+(vd.v.parts[vd.pk].oem[0]||'')+')':''}.
 Véhicule de l'acheteur : ${vd.v?vehLabel(vd.v)+' '+vd.v.annee+' '+vd.v.energie+' (VIN '+vd.v.vin+')':(d.plate?'plaque '+fmtPlate(d.plate)+' non reconnue':'non indiqué')}.
 Question : ${d.q}`;
-  try{ const {text}=await S.sample(prompt,{modelTier:'default'}); d.answer=text; }catch(e){ d.answer=''; toast(e&&e.code==='not_granted'?'Assistant non autorisé sur cet appareil : écrivez-nous sur WhatsApp.':'Assistant indisponible pour le moment : écrivez-nous sur WhatsApp.'); }
+  try{ const {text}=await S.sample(prompt,{modelTier:'default'}); d.answer=vd.code==='verifie'?text:String(text||'').replace(/^\s*(\*\*)?\s*(COMPATIBLE|PROBABLE|INCERTAIN)\b/i,'$1À VÉRIFIER'); }catch(e){ d.answer=''; toast(e&&e.code==='not_granted'?'Assistant non autorisé sur cet appareil : écrivez-nous sur WhatsApp.':'Assistant indisponible pour le moment : écrivez-nous sur WhatsApp.'); }
   finally{ d.busy=false; renderDoute(); }
 }
 
@@ -2899,7 +2900,7 @@ function openRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c) return; 
     <div class="note">${ico('shield')}<div>Pièce neuve, non montée, dans son emballage d’origine. Les frais de retour (${eur(shipPrice(c.taille,'relay'))}) sont déduits du remboursement, sauf si la pièce n’est pas conforme : utilisez alors « Signaler un problème ».</div></div>
     <div class="field"><label for="rtMotif">Motif</label><select class="input" id="rtMotif"><option>Je n’en ai plus besoin</option><option>Commandée en double</option><option>Changement d’avis</option><option>Autre</option></select></div>
     <button class="btn primary block" data-act="retour-send" data-id="${c.id}">Générer l’étiquette de retour</button>`); }
-async function sendRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!canReturn(c)) return; const tracking='RR'+String(Math.floor(1e9+Math.random()*9e9)); const frais=shipPrice(c.taille,'relay'); try{ await dbUpdate('commandes',c.id,{status:'retour',retour:{motif:$('#rtMotif')?.value||'',tracking,frais,createdAt:Date.now()},updatedAt:Date.now()}); mailLog('retour',c.buyerId,{no:invoiceNo(c)}); notify('retour',c.id); closeSheet(); toast(S.mode==='db'?'Retour enregistré : Repieces vous envoie l’étiquette par e-mail sous 24 h ouvrées':'Étiquette de retour générée : déposez le colis sous 7 jours'); }catch(e){ toast(writeErr(e)); } }
+async function sendRetour(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!canReturn(c)) return; const tracking=S.mode==='db'?null:'RR'+String(Math.floor(1e9+Math.random()*9e9)); const frais=shipPrice(c.taille,'relay'); try{ await dbUpdate('commandes',c.id,{status:'retour',retour:{motif:$('#rtMotif')?.value||'',tracking,frais,createdAt:Date.now()},updatedAt:Date.now()}); mailLog('retour',c.buyerId,{no:invoiceNo(c)}); notify('retour',c.id); closeSheet(); toast(S.mode==='db'?'Retour enregistré : Repieces vous envoie l’étiquette par e-mail sous 24 h ouvrées':'Étiquette de retour générée : déposez le colis sous 7 jours'); }catch(e){ toast(writeErr(e)); } }
 function openReturnLabel(id){ const c=S.commandes.find(x=>x.id===id); if(!c||!c.retour) return; if(S.mode==='db'){ toast('Votre étiquette de retour vous est envoyée par e-mail par Repieces.'); return; } const sh=SHIP_L[c.taille||'M'];
   setSheet(`<div class="sheet-title"><h2>Étiquette de retour</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="label"><div class="hd"><b>Mondial Relay · RETOUR</b><span style="font-size:12px">Rétractation 14 j</span></div><div class="cols"><div><b>Expéditeur</b>${esc(c.acheteurNom||'Client Repieces')}<br>via Repieces</div><div><b>Destinataire</b>${esc(c.vendeur.nom)}<br>${esc(c.vendeur.cp)} ${esc(c.vendeur.ville)}</div></div>${barcode(c.retour.tracking)}<div class="track">${esc(c.retour.tracking)}</div><div class="foot" style="display:flex;padding:8px 0 0"><span>${sh.l}</span><span>Repieces · ${SLOGANS.repart}</span><span>Cmd ${esc(c.id.slice(1,9).toUpperCase())}</span></div></div>
@@ -2988,11 +2989,11 @@ async function garageSave(list){ try{ localStorage.setItem('rp2_garage',JSON.str
 async function garageAdd(v,silent){ const list=garageList(); if(list.some(g=>g.key===v.key)) return; const g={key:v.key,plate:v.plate,label:`${v.marque} ${v.modele}`,nom:'',addedAt:Date.now(),...(v.real?{veh:v}:{})}; await garageSave([...list,g]); if(!silent) toast(`${g.label} ajoutée à votre garage`); }
 async function garageRemove(key){ await garageSave(garageList().filter(g=>g.key!==key)); toast('Véhicule retiré de votre garage'); }
 function garageVehicles(){ return garageList().map(g=>VEHICLES[g.key]?{key:g.key,...VEHICLES[g.key],nom:g.nom}:(g.veh?{...g.veh,nom:g.nom}:null)).filter(Boolean); }
-function garageMatch(a){ for(const v of garageVehicles()){ if(matchPart(v,a)) return v; } return null; }
+function garageMatch(a){ for(const v of garageVehicles()){ if(compatState(v,a)==='ok') return v; } return null; }
 function garageHtml(){
   const list=garageList(); const act=activeAnnonces();
   return `<section class="card pad stack" style="gap:10px"><div class="row between"><h3>${ico('car')} Mon garage</h3><button class="btn ghost sm" data-act="garage-add">${ico('plus')} Ajouter</button></div>
-    ${list.length?`<div class="stack" style="gap:6px">${list.map(g=>{ const v=VEHICLES[g.key]; const n=v?act.filter(a=>matchPart({key:g.key,...v},a)).length:0; return `<div class="row between" style="gap:8px"><button class="row grow" style="gap:10px;text-align:left" data-act="garage-use" data-key="${g.key}"><span class="plate-sm num">${esc(g.plate)}</span><span><b class="small">${esc(g.nom||g.label)}</b><span class="xs muted" style="display:block">${n} pièce${n>1?'s':''} compatible${n>1?'s':''} en vente</span></span></button><button class="icon-btn" data-act="garage-del" data-key="${g.key}" aria-label="Retirer">${ico('x')}</button></div>`; }).join('')}</div><p class="help">Les annonces compatibles portent le badge « Compatible · votre véhicule ». Filtre « Mes véhicules » dans le catalogue.</p>`:`<p class="small muted">Enregistrez vos véhicules : chaque pièce compatible sera signalée dans tout le catalogue et vous serez prévenu des nouveautés.</p>`}</section>`;
+    ${list.length?`<div class="stack" style="gap:6px">${list.map(g=>{ const v=VEHICLES[g.key]; const n=v?act.filter(a=>compatState({key:g.key,...v},a)==='ok').length:0; return `<div class="row between" style="gap:8px"><button class="row grow" style="gap:10px;text-align:left" data-act="garage-use" data-key="${g.key}"><span class="plate-sm num">${esc(g.plate)}</span><span><b class="small">${esc(g.nom||g.label)}</b><span class="xs muted" style="display:block">${n} pièce${n>1?'s':''} compatible${n>1?'s':''} en vente</span></span></button><button class="icon-btn" data-act="garage-del" data-key="${g.key}" aria-label="Retirer">${ico('x')}</button></div>`; }).join('')}</div><p class="help">Les annonces compatibles portent le badge « Compatible · votre véhicule ». Filtre « Mes véhicules » dans le catalogue.</p>`:`<p class="small muted">Enregistrez vos véhicules : chaque pièce compatible sera signalée dans tout le catalogue et vous serez prévenu des nouveautés.</p>`}</section>`;
 }
 function openGarageAdd(){ setSheet(`<div class="sheet-title"><h2>Ajouter un véhicule</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
   <div class="field"><label for="gaPlate">Plaque ou VIN</label><div class="plate"><span class="eu"><i></i>F</span><input id="gaPlate" autocapitalize="characters" autocomplete="off" placeholder="AB-123-CD" maxlength="17"></div></div>
@@ -4765,13 +4766,14 @@ function refMatches(rs){ const act=activeAnnonces(); const K=rs.k; const lk=look
   const refsOf=a=>[...(a.refs||[]),a.eurocode,a.ean].filter(Boolean).map(rk);
   const exact=act.filter(a=>refsOf(a).includes(K));
   for(const a of exact) for(const o of (a.oem||[])) oemSet.add(rk(o));
-  const ex=new Set(exact.map(a=>a.id)); const equiv=[]; const why={};
-  for(const a of act){ if(ex.has(a.id)) continue; const hit=[...(a.oem||[]),...(a.refs||[])].find(r=>oemSet.has(rk(r))); if(hit){ equiv.push(a); why[a.id]=hit; } }
+  const sure=new Set([K,...(srv.fiable===false?[]:(srv.oem||[]).map(rk))]); if(lk) for(const h of lk.parts) for(const r of [...(h.p.oem||[]),...(h.p.eq||[])]) sure.add(rk(r)); for(const a of exact) if(a.oemSrc!=='ia') for(const o of (a.oem||[])) sure.add(rk(o));
+  const ex=new Set(exact.map(a=>a.id)); const equiv=[]; const why={}; const doubt={};
+  for(const a of act){ if(ex.has(a.id)) continue; const hits=[...(a.oem||[]),...(a.refs||[])].filter(r=>oemSet.has(rk(r))); if(hits.length){ const ok=hits.find(r=>sure.has(rk(r))&&(a.oemSrc!=='ia'||(a.refs||[]).some(x=>rk(x)===rk(r)))); equiv.push(a); why[a.id]=ok||hits[0]; if(!ok) doubt[a.id]=1; } }
   const eq=new Set(equiv.map(a=>a.id));
   const proches=K.length>=5?act.filter(a=>!ex.has(a.id)&&!eq.has(a.id)&&[...refsOf(a),...(a.oem||[]).map(rk)].some(r=>r.length>=5&&(r.includes(K)||(K.length>=7&&K.includes(r))))):[];
   const oems=[...new Set([...(srv.oem||[]),...(lk?lk.parts.flatMap(h=>h.p.oem||[]):[])])].filter(o=>rk(o)!==K).slice(0,8);
   const vehs=lk?lk.vehicles.map(vk=>VEHICLES[vk]).filter(Boolean).map(v=>v.marque+' '+v.modele):[];
-  return {exact:exact.sort(sorter()),equiv:equiv.sort(sorter()),proches:proches.sort(sorter()),why,oems,vehs,label:lk&&lk.label,ktypes:(srv.ktypes||[]).length,fiable:srv.fiable!==false}; }
+  return {exact:exact.sort(sorter()),equiv:equiv.sort(sorter()),proches:proches.sort(sorter()),why,doubt,oems,vehs,label:lk&&lk.label,ktypes:(srv.ktypes||[]).length,fiable:srv.fiable!==false}; }
 function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exact.length+r.equiv.length; const g=garageList(); if(!rs.busy&&!n&&!rs.logged){ rs.logged=1; logMiss('ref',rs.q); }
   const item=(a,tag)=>`<div class="rs-item">${tag?`<div class="rs-why ${tag[0]}">${tag[1]}</div>`:''}${cardItem(a)}</div>`;
   let out=`<div class="stack"><button class="rs-back" data-act="rs-clear">${ico('chev','back')} Nouvelle recherche</button>
@@ -4784,7 +4786,7 @@ function refResultsHtml(){ const rs=S.rs; const r=refMatches(rs); const n=r.exac
   </section>
   <div class="note blue">${ico('shield')}<div><b>Pour ne pas se tromper :</b> comparez avec la référence de votre ancienne pièce${g.length?'':', ou ajoutez votre plaque'}. Votre paiement reste bloqué jusqu’à la réception.${g.length?'':`<div style="margin-top:8px"><button class="btn ghost sm" data-act="rs-plate">${ico('car')} Ajouter ma plaque</button></div>`}</div></div>`;
   if(r.exact.length) out+=`<div class="section-h"><h2>Référence identique</h2><span class="xs muted">${r.exact.length}</span></div><div class="grid">${r.exact.map(a=>item(a,['ok',ico('check')+' Même référence'])).join('')}</div>`;
-  if(r.equiv.length) out+=`<div class="section-h"><h2>Équivalences</h2><span class="xs muted">autres marques, même pièce d’origine</span></div><div class="grid">${r.equiv.map(a=>item(a,['eq',ico('check')+' Équivalent<br>OEM '+esc(r.why[a.id])])).join('')}</div>`;
+  if(r.equiv.length) out+=`<div class="section-h"><h2>Équivalences</h2><span class="xs muted">autres marques, même pièce d’origine</span></div><div class="grid">${r.equiv.map(a=>item(a,r.doubt[a.id]?['warn','À vérifier : équivalence non confirmée<br>OEM '+esc(r.why[a.id])]:['eq',ico('check')+' Équivalent<br>OEM '+esc(r.why[a.id])])).join('')}</div>`;
   if(r.proches.length) out+=`<div class="section-h"><h2>Références proches</h2><span class="xs muted">à vérifier avant d’acheter</span></div><div class="grid">${r.proches.slice(0,8).map(a=>item(a,['warn','À vérifier : référence approchante'])).join('')}</div>`;
   if(!n){ out+=`<section class="card pad stack rs-empty" style="gap:12px"><div><h3>Personne ne vend encore cette référence</h3><p class="small muted" style="margin:4px 0 0">C’est fréquent pour une pièce précise. Les garages et magasins partenaires mettent en ligne chaque jour : on vous prévient dès qu’elle ou un équivalent arrive.</p></div>
       <button class="btn primary block" data-act="rs-demande">${ico('bell')} Me prévenir dès qu’elle arrive</button>
