@@ -4,8 +4,10 @@
 //   'imports' : imports de stock de tous les vendeurs (catalogue), avec erreurs ligne par ligne
 //   'order-mails' : renvoyer les e-mails de confirmation d'une commande
 //   'log'     : journal des actions administratives, paginé et filtré côté serveur
+//   'registre' / 'registre-ecarter' / 'registre-fusion' / 'registre-rebuild' : registre des demandes non satisfaites
 //   'wa-list' / 'wa-send' / 'wa-ia' / 'wa-lu' : messagerie WhatsApp (lire, répondre en humain, pause / reprise de l'IA)
 const C = require('../lib/common');
+const R = require('../lib/registre');
 
 const set = (k) => !!(process.env[k] && String(process.env[k]).trim());
 
@@ -57,6 +59,48 @@ module.exports = C.handler(async (req, res) => {
       for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 5) a.veh.push(v); agg.set(k, a); }
     const list = [...agg.values()].sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 200);
     return res.status(200).json({ days, total: list.reduce((s, x) => s + x.n, 0), list });
+  }
+
+  if (b.action === 'registre' || b.action === 'registre-rebuild') {
+    // Registre des demandes non satisfaites : besoins (sans donnée personnelle) + indicateurs de satisfaction.
+    if (!can('catalogue') && !can('support')) throw C.httpErr(403, 'Réservé aux administrateurs « catalogue ».');
+    const list = b.action === 'registre-rebuild' ? await R.rebuild(sb) : await R.load(sb);
+    if (b.action === 'registre-rebuild') await C.adminLog(sb, user, me, 'registre-rebuild', 'registre', null, { besoins: list.length });
+    const { data: dm } = await sb.from('demandes').select('data').limit(5000);
+    const D = (dm || []).map((r) => r.data || {});
+    const now = Date.now(); const mois = [];
+    for (let i = 0; i < 6; i++) { const d = new Date(now); d.setUTCDate(1); d.setUTCHours(0, 0, 0, 0); d.setUTCMonth(d.getUTCMonth() - i); const f = new Date(d); f.setUTCMonth(f.getUTCMonth() + 1);
+      mois.push({ mois: d.toISOString().slice(0, 7), ...R.stats(D, d.getTime(), Math.min(f.getTime(), now + 1)) }); }
+    const parStatut = {}; for (const n of list) parStatut[n.statut] = (parStatut[n.statut] || 0) + 1;
+    return res.status(200).json({ besoins: list.slice(0, 1000), total: list.length, parStatut, mois, semaine: R.stats(D, now - 7 * R.DAY, now + 1), majAt: Math.max(0, ...list.map((n) => n.majAt || 0)) });
+  }
+  if (b.action === 'registre-ecarter') {
+    // Écarter (pièce interdite, test, absurde) ou réactiver un besoin ; tracé dans le journal d'audit.
+    if (!can('catalogue') && !can('support')) throw C.httpErr(403, 'Réservé aux administrateurs « catalogue ».');
+    const key = String(b.key || '').slice(0, 120); const id = 'need:' + key;
+    const { data: row } = await sb.from('vehicules').select('data').eq('id', id).maybeSingle();
+    if (!row) throw C.httpErr(404, 'Besoin introuvable (lancez « Mettre à jour » d’abord)');
+    const n = row.data || {};
+    const next = b.reactiver ? { ...n, statut: (n.offres || []).length ? 'offre_dispo' : 'ouvert', ecarte: null, fusionneDans: null }
+      : { ...n, statut: 'ecarte', ecarte: { raison: String(b.raison || 'écarté').slice(0, 200), par: (me && me.nom) || user.email || '', at: Date.now() } };
+    await sb.from('vehicules').upsert({ id, data: next });
+    await C.adminLog(sb, user, me, b.reactiver ? 'registre-reactiver' : 'registre-ecarter', 'besoin', key, { raison: b.raison || '' });
+    return res.status(200).json({ ok: true, besoin: next });
+  }
+  if (b.action === 'registre-fusion') {
+    // Deux besoins identiques : « de » est écarté et pointe vers « vers » ; ses signaux restent comptés dans les indicateurs.
+    if (!can('catalogue') && !can('support')) throw C.httpErr(403, 'Réservé aux administrateurs « catalogue ».');
+    const de = String(b.de || '').slice(0, 120), vers = String(b.vers || '').slice(0, 120);
+    if (!de || !vers || de === vers) throw C.httpErr(400, 'Deux besoins différents attendus');
+    const [{ data: r1 }, { data: r2 }] = await Promise.all([sb.from('vehicules').select('data').eq('id', 'need:' + de).maybeSingle(), sb.from('vehicules').select('data').eq('id', 'need:' + vers).maybeSingle()]);
+    if (!r1 || !r2) throw C.httpErr(404, 'Besoin introuvable');
+    const a = r1.data || {}, v = r2.data || {};
+    const somme = (x, y) => ({ recherche: (+x.recherche || 0) + (+y.recherche || 0), wa: (+x.wa || 0) + (+y.wa || 0), demande: (+x.demande || 0) + (+y.demande || 0), alerte: (+x.alerte || 0) + (+y.alerte || 0) });
+    const v2 = { ...v, src: somme(v.src || {}, a.src || {}), signaux: (+v.signaux || 0) + (+a.signaux || 0), refs: [...new Set([...(v.refs || []), ...(a.refs || [])])].slice(0, 5), veh: [...new Set([...(v.veh || []), ...(a.veh || [])])].slice(0, 5), fusions: [...new Set([...(v.fusions || []), de])] };
+    const a2 = { ...a, statut: 'ecarte', fusionneDans: vers, ecarte: { raison: 'fusionné', par: (me && me.nom) || user.email || '', at: Date.now() } };
+    await sb.from('vehicules').upsert([{ id: 'need:' + vers, data: v2 }, { id: 'need:' + de, data: a2 }]);
+    await C.adminLog(sb, user, me, 'registre-fusion', 'besoin', vers, { de });
+    return res.status(200).json({ ok: true });
   }
 
   if (b.action === 'imports') {

@@ -2,6 +2,7 @@
   "crons": [
     { "path": "/api/keepalive", "schedule": "0 6 * * *" },
     { "path": "/api/cron/baisses", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/registre", "schedule": "10 5 * * *" },
     { "path": "/api/cron/paiements", "schedule": "15 5 * * *" },
     { "path": "/api/cron/digest?type=jour", "schedule": "30 5 * * *" },
     { "path": "/api/cron/digest?type=semaine", "schedule": "40 5 * * 1" },

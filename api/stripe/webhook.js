@@ -5,6 +5,7 @@
 // est atomique (C.patchDocIf), donc le second passage ne fait rien (pas de double étiquette, stock ni e-mail).
 const C = require('../../lib/common');
 const P = require('../../lib/paiement');
+const R = require('../../lib/registre');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
@@ -126,6 +127,8 @@ async function onPaid(sb, stripe, s) {
   if (o.offreId) { try { await C.patchDoc(sb, 'offres', o.offreId, { used: true, orderId: id }); } catch (_) {} }
   if (o.promoId) { try { const p = await C.getDoc(sb, 'promos', o.promoId); if (p) await C.patchDoc(sb, 'promos', p.id, { used: (p.used || 0) + 1 }); } catch (_) {} }
   if (o.mode === 'dom' && o.adresse) { try { await C.patchDoc(sb, 'comptes', o.buyerId, { adresse: o.adresse }); } catch (_) {} }
+  // Registre des demandes non satisfaites : la demande « Je cherche » de l'acheteur qui correspond est satisfaite.
+  try { await R.onOrderPaid(sb, { ...o, ...upd }); } catch (e) { console.error('registre', e && e.message); }
 
   // Étiquette Boxtal créée automatiquement : le vendeur la trouve prête dans sa commande et par e-mail.
   if (o.mode !== 'retrait' && process.env.BOXTAL_LABELS === 'on') {

@@ -2,27 +2,27 @@
 // et compteurs anonymes du parcours de dépôt (type 'funnel' : depot-commence, depot-publie, depot-abandon-<étape>).
 // Anonyme : on ne garde ni l'utilisateur ni l'adresse IP, seulement la recherche, un compteur par jour et
 // quelques véhicules associés. Une ligne par jour et par recherche dans la table vehicules (« miss:AAAAMMJJ:type:clé »).
-// La lecture se fait côté admin (/api/admin, action 'misses').
+// Alimente le registre des demandes non satisfaites (lib/registre). Lecture côté admin (/api/admin, actions 'misses' et 'registre').
 const C = require('../lib/common');
+const R = require('../lib/registre');
 
-const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const keyOf = (type, q) => type === 'texte' || type === 'funnel'
-  ? q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60)
-  : q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
+// Limite de fréquence par adresse, en mémoire seulement (l'adresse n'est jamais écrite en base) :
+// au plus 30 recherches par minute, pour qu'un robot ne gonfle pas les compteurs.
+const MAX_PAR_MINUTE = 30;
+const vus = new Map();
+function tropFrequent(req) {
+  const ip = String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim();
+  if (!ip) return false;
+  const slot = Math.floor(Date.now() / 60000); const k = ip + '|' + slot;
+  const n = (vus.get(k) || 0) + 1; vus.set(k, n);
+  if (vus.size > 5000) for (const key of vus.keys()) if (!key.endsWith('|' + slot)) vus.delete(key);
+  return n > MAX_PAR_MINUTE;
+}
 
 module.exports = C.handler(async (req, res) => {
   const b = req.json || {};
   const type = ['ref', 'texte', 'plaque', 'funnel'].includes(b.type) ? b.type : 'texte';
-  const q = clean(b.q, 80); const k = keyOf(type, q);
-  if (k.length < 3) return res.status(200).json({ ok: true, skipped: true });
-  const sb = C.admin();
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const id = `miss:${day}:${type}:${k.replace(/ /g, '_')}`;
-  const { data } = await sb.from('vehicules').select('data').eq('id', id).maybeSingle();
-  const d = (data && data.data) || { q, type, n: 0, first: Date.now(), veh: [] };
-  d.n = Math.min((d.n || 0) + 1, 100000); d.last = Date.now(); d.q = q;
-  const veh = clean(b.veh, 60); if (veh && !d.veh.includes(veh) && d.veh.length < 5) d.veh.push(veh);
-  const { error } = await sb.from('vehicules').upsert({ id, data: d });
-  if (error) console.error('miss', error.message);
-  res.status(200).json({ ok: true });
+  if (tropFrequent(req)) return res.status(200).json({ ok: true, skipped: true });
+  const ok = await R.logMiss(C.admin(), type, b.q, b.veh);
+  res.status(200).json({ ok: true, skipped: !ok });
 });
