@@ -175,6 +175,10 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .empty svg{width:40px;height:40px;color:var(--muted)}
 .note{padding:12px 14px;border-radius:12px;background:var(--violet-soft);color:var(--violet);font-size:13px;display:flex;gap:10px;align-items:flex-start}
 .note svg{width:18px;height:18px;flex:none;margin-top:1px}
+.maj .grow{min-width:0} .maj .xs{display:block;margin-top:3px} .maj-x{background:none;border:0;color:inherit;opacity:.6;padding:2px;cursor:pointer} .maj-x svg{width:16px;height:16px}
+.maj-undo{margin-top:8px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;display:inline-flex;gap:4px;align-items:center} .maj-undo svg{width:14px;height:14px}
+.maj-d{margin-top:4px} .maj-d summary{cursor:pointer;text-decoration:underline} .maj-l{margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--ink,#111)} .maj-l li{margin:2px 0;word-break:break-word} .maj-l span{font-weight:700} .maj-l s{opacity:.55}
+@keyframes majFlash{0%{box-shadow:0 0 0 0 rgba(124,58,237,.0);background-color:var(--violet-soft)}40%{box-shadow:0 0 0 4px rgba(124,58,237,.25)}100%{box-shadow:0 0 0 0 rgba(124,58,237,0)}} .maj-flash{animation:majFlash 1.4s ease-out} @media (prefers-reduced-motion:reduce){.maj-flash{animation:none}}
 .note.ok{background:var(--ok-soft);color:var(--ok)} .note.warn{background:var(--warn-soft);color:var(--warn)} .note.blue{background:var(--blue-soft);color:var(--blue)} .note.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)} .note.bad{background:var(--bad-soft);color:var(--bad)}
 .banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
 .kick{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-bottom:4px}
@@ -2103,7 +2107,7 @@ function viewVendre(){
   ${f.oneShot?(()=>{ const m=oneShotTodo(f); return f.iaBusy?`<div class="note blue">${ico('bolt')}<div><b>Annonce en préparation…</b> Référence lue, recherche du prix du marché en cours.</div></div>`:m.length?`<div class="note blue">${ico('bolt')}<div><b>Annonce pré-remplie.</b> Il manque : ${m.join(', ')}.</div></div>`:`<div class="note ok">${ico('check')}<div><b>C’est prêt.</b> Un coup d’œil, et mettez en vente en bas de page.</div></div>`; })():''}
   <section class="card pad stack"><h3>1 · Photos <span class="muted small" style="font-weight:500">(3 max, la 1re est la couverture)</span></h3>
     <div class="slots">${PHOTO_SLOTS.map((sl,i)=>{ const p=f.photos[i]; const q=(f.photoQ||[])[i]; return p?`<div class="slot on"><img src="${p}" alt="">${i===0?`<span class="cov">Couverture</span><button class="crop" data-act="photo-crop" data-i="0">Recadrer</button>`:`<button class="cov set" data-act="photo-cover" data-i="${i}">★ Couverture</button>`}${q?`<span class="pq">${esc(q)}</span>`:''}<button class="rm" data-act="rm-photo" data-i="${i}" aria-label="Retirer">${ico('x')}</button></div>`:i===f.photos.length?`<button class="slot" data-act="add-photo">${ico('camera')}<b>${sl[0]}</b><span>${sl[1]}</span></button>`:`<div class="slot off"><b>${sl[0]}</b><span>${sl[1]}</span></div>`; }).join('')}</div>
-    <p class="help">Une couverture nette, la pièce seule sur fond clair, se repère tout de suite dans la liste. Touchez « ★ Couverture » pour changer la photo principale.</p></section>
+    <p class="help">Une couverture nette, la pièce seule sur fond clair, se repère tout de suite dans la liste. Touchez « ★ Couverture » pour changer la photo principale. Chaque nouvelle photo est relue : la fiche se met à jour toute seule.</p>${majHtml(f)}</section>
   <section class="card pad stack"><h3>2 · Référence</h3>
     <div class="row"><input class="input grow" id="sRef" placeholder="OEM ou fabricant : 402064151R, Bosch 0 986 479 R56…" value="${esc(f.ref)}" data-s="ref" ${f.noRef?'disabled':''} autocomplete="off"><button class="icon-btn" data-act="scan" data-target="sell" aria-label="Scanner le code-barres" title="Scanner le code-barres de la boîte" ${f.noRef?'disabled':''}>${ico('scan')}</button><button class="btn blue" data-act="check-ref" ${f.noRef?'disabled':''}>Vérifier</button></div>
     ${f.checked&&f.lk?`<div class="note ok">${ico('check')}<div><b>Référence reconnue : ${esc(f.lk.label)}</b><br>${CATS[f.lk.cat]} · compatible ${f.lk.vehicles.map(k=>esc(vehLabel(VEHICLES[k]))).join(', ')}${demand?`<br><b style="color:var(--blue)">${demand} acheteur${demand>1?'s':''} cherche${demand>1?'nt':''} cette pièce : ils seront prévenus dès la mise en vente.</b>`:''}</div></div>`:''}
@@ -2128,7 +2132,7 @@ function viewVendre(){
     <div class="kv" id="prixInfo">${prixInfo(prix)}</div>
     <div id="sellBaisse">${sellBaisseHtml(f,prix)}</div></section>
   <section class="card pad stack"><h3>5 · Expédition</h3>
-    <div class="field"><label>Poids du colis emballé</label>${poidsBloc(f)}</div>
+    <div class="field"><label>Poids du colis emballé</label><div id="sPoidsBloc">${poidsBloc(f)}</div></div>
     <div class="row"><div class="field grow"><label for="sVille">Ville</label><input class="input" id="sVille" value="${esc(f.ville)}" data-s="ville" autocomplete="address-level2"></div><div class="field" style="width:36%"><label for="sCp">Code postal</label><input class="input num" id="sCp" inputmode="numeric" maxlength="5" value="${esc(f.cp)}" data-s="cp" autocomplete="postal-code"></div></div>
     ${f.encombrant?'':c.type!=='particulier'?`<label class="row small g8"><input type="checkbox" id="sRetrait" data-s="retrait" ${f.retrait?'checked':''}> Retrait en magasin possible (gratuit pour l’acheteur, avec code de retrait)</label>`:`<div class="note grey">${ico('truck')}<div>Envoi uniquement. À la vente, imprimez l’étiquette et déposez le colis sous 48 h ouvrées, en point relais ou à La Poste.</div></div>`}</section>
   <section class="card pad row g12"><div class="avatar sm">${esc(initials(c.nom))}</div><div class="grow"><b>${esc(c.nom)}</b><div class="small muted">${TYPES[c.type]} · ${esc(c.ville||'')}${kycOk(c)?' · vérifié ✓':''}</div></div><a class="btn ghost sm" href="#compte">Modifier</a></section>
@@ -2168,7 +2172,7 @@ async function publish(draft){
   { const cpS=String(f.cp||c.cp||'').replace(/\D/g,''); if(cpS.length===5){ const g=await geoFetch(cpS).catch(()=>null); if(g) a.geo=g; } }
   let size=JSON.stringify(a).length; while(size>240000&&a.photos.length){ a.photos.pop(); size=JSON.stringify(a).length; toast('Photo retirée : annonce trop lourde.'); }
   if(!(a.prix>0)) a.prix=0; if(pol.controle){ a.status='controle'; a.controleMotif=pol.controle; } if(draft) a.status='brouillon';
-  if(ed){ const keep={status:['brouillon','controle','stock','refusee'].includes(ed.status)?a.status:ed.status,sellerId:ed.sellerId,createdAt:ed.createdAt,boost:ed.boost,boostUntil:ed.boostUntil,vues:ed.vues,confirmedAt:ed.confirmedAt}; for(const k in keep) if(keep[k]===undefined) delete keep[k]; Object.assign(a,keep,{vendeur:{...(ed.vendeur||{}),...a.vendeur,ventes:(ed.vendeur||{}).ventes||a.vendeur.ventes,note:(ed.vendeur||{}).note||0},updatedAt:Date.now()}); if(!(f.ia&&f.ia.src)&&ed.marche) a.marche=ed.marche; a.prixHist=ed.prix!==a.prix?[...(ed.prixHist||[]),{prix:ed.prix,at:Date.now()}].slice(-20):(ed.prixHist||[]); if(!br&&ed.baisse&&ed.prix===a.prix) a.baisse=ed.baisse;
+  if(ed){ const keep={status:['brouillon','controle','stock','refusee'].includes(ed.status)?a.status:ed.status,sellerId:ed.sellerId,createdAt:ed.createdAt,boost:ed.boost,boostUntil:ed.boostUntil,vues:ed.vues,confirmedAt:ed.confirmedAt}; for(const k in keep) if(keep[k]===undefined) delete keep[k]; Object.assign(a,keep,{vendeur:{...(ed.vendeur||{}),...a.vendeur,ventes:(ed.vendeur||{}).ventes||a.vendeur.ventes,note:(ed.vendeur||{}).note||0},updatedAt:Date.now()}); if(!(f.ia&&f.ia.src)&&ed.marche&&!f.dropMarche) a.marche=ed.marche; a.prixHist=ed.prix!==a.prix?[...(ed.prixHist||[]),{prix:ed.prix,at:Date.now()}].slice(-20):(ed.prixHist||[]); if(!br&&ed.baisse&&ed.prix===a.prix) a.baisse=ed.baisse;
     f.busy=true; render(); try{ await dbSet('annonces',id,a); const i=S.annonces.findIndex(x=>x.id===id); if(i>=0) S.annonces[i]=a; S.sell=null; go('annonces'); toast(a.status==='brouillon'?'Brouillon enregistré':a.status==='controle'?'Annonce envoyée en contrôle':'Annonce modifiée'); setTimeout(()=>openAnnonce(id),250); }catch(e){ toast(writeErr(e)); if(S.sell) S.sell.busy=false; render(); } return; }
   f.busy=true; render();
   if(a.status!=='active'){ f.busy=true; render(); try{ await dbSet('annonces',id,a); S.sell=null; go('annonces'); toast(a.status==='brouillon'?'Brouillon enregistré : complétez-le quand vous voulez':'Annonce envoyée en contrôle : publiée après vérification'); }catch(e){ toast(writeErr(e)); if(S.sell){ S.sell.busy=false; render(); } } return; }
@@ -2178,8 +2182,65 @@ async function publish(draft){
 function addPhotos(files){
   const f=S.sell; if(!f) return; const room=3-f.photos.length; [...files].slice(0,room).forEach(file=>{
     const img=new Image(); const url=URL.createObjectURL(file);
-    img.onload=()=>{ const max=S.mode==='db'?1280:640, lim=S.mode==='db'?420000:60000; const sc=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); let q=0.82, d=cv.toDataURL('image/jpeg',q); while(d.length>lim&&q>0.3){ q-=0.1; d=cv.toDataURL('image/jpeg',q); } f.photos.push(d); (f.photoQ=f.photoQ||[])[f.photos.length-1]=photoQuality(cv); URL.revokeObjectURL(url); render(); };
+    img.onload=()=>{ const max=S.mode==='db'?1280:640, lim=S.mode==='db'?420000:60000; const sc=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); let q=0.82, d=cv.toDataURL('image/jpeg',q); while(d.length>lim&&q>0.3){ q-=0.1; d=cv.toDataURL('image/jpeg',q); } f.photos.push(d); (f.photoQ=f.photoQ||[])[f.photos.length-1]=photoQuality(cv); URL.revokeObjectURL(url); render(); photoReview(file); };
     img.onerror=()=>{ URL.revokeObjectURL(url); toast('Image illisible'); }; img.src=url; });
+}
+
+/* ---------- Relecture de la fiche à chaque photo ajoutée ou remplacée (dépôt ET modification) ----------
+   Le serveur (api/ai action « photo-fiche », lib/photofiche.js) lit la photo, repasse la référence lue par TecDoc
+   et renvoie les changements. On les applique tout de suite, avec « Annuler » pour revenir à la fiche d'avant.
+   Puis : réfs d'origine, véhicules et poids via /api/oem (TecDoc), prix du marché via /api/prix.
+   Le prix de vente n'est changé que s'il était vide ou égal à l'ancienne suggestion ; sinon on propose. */
+const MAJ_CHAMPS={ref:'Référence',marque:'Marque',titre:'Désignation',cat:'Catégorie',ean:'Code EAN',desc:'Description'};
+const MAJ_SNAP=['ref','noRef','lk','checked','titre','marque','cat','desc','ean','oemInfo','oemTok','oemBusy','poids','poidsOk','poidsKeep','poidsPese','poidsSrc','taille','tailleEst','encombrant','prix','prixRef','ia','iaBusy','dropMarche','poidsEdit'];
+function photoReview(src){ const f=S.sell; if(!f||S.mode!=='db'||!isLogged()) return; f.pBusy=(f.pBusy||0)+1; render(); f.pq=(f.pq||Promise.resolve()).then(()=>photoReviewRun(f,src)).catch(()=>{}).finally(()=>{ f.pBusy=Math.max(0,(f.pBusy||1)-1); if(S.sell===f) render(); }); }
+async function photoReviewRun(f,src){
+  if(S.sell!==f) return;
+  try{ let image=src, barcode='';
+    if(typeof src!=='string'){ image=await imgToDataUrlHQ(src); barcode=(await readBarcode(src).catch(()=>null))||''; }
+    const fiche={ref:f.noRef?'':f.ref,marque:f.marque,titre:f.titre,cat:f.cat,desc:f.desc,ean:f.ean,etat:f.etat,oem:(f.oemInfo&&f.oemInfo.oem)||[]};
+    const r=await apiCall('/ai',{action:'photo-fiche',image,barcode,fiche});
+    if(S.sell===f) applyMaj(f,r);
+  }catch(e){ if(S.sell===f) toast('Lecture de la photo indisponible : '+((e&&e.message)||'réessayez.')); }
+}
+function applyMaj(f,r){
+  const ch=(r&&r.changes)||[];
+  if(!ch.length){ if(r&&(r.verdict==='meme'||r.verdict==='equivalent')&&!(f.maj&&f.maj.changes.length)) f.maj={verdict:r.verdict,changes:[]}; return; }
+  const snap={}; for(const k of MAJ_SNAP) snap[k]=f[k];
+  const refCh=ch.some(c=>c.champ==='ref');
+  for(const c of ch){ if(c.champ==='ref'){ f.ref=c.apres; f.noRef=!c.apres; } else f[c.champ]=c.apres; }
+  if(refCh){ f.oemInfo=null; f.oemTok=null; f.oemBusy=false; f.lk=f.ref?lookupRef(f.ref):null; f.checked=!!f.ref; f.ia=null; f.prixRef=''; f.dropMarche=true; }
+  if(refCh||ch.some(c=>c.champ==='titre'||c.champ==='cat')){ f.poidsOk=false; f.poidsKeep=0; f.poidsPese=''; f.poidsSrc=''; f.poidsEdit=false; } // poids recalculé : TecDoc, sinon estimation
+  const m=f.maj={verdict:r.verdict,changes:ch,snap,alerte:r.alerte||'',tecdoc:r.tecdoc||null};
+  render(); majFlash(ch.map(c=>c.champ)); toast(r.alerte?'Photo différente de la pièce : fiche mise à jour, à vérifier':'Fiche mise à jour d’après la photo');
+  if(refCh&&f.ref){ oemLookup(); majPrix(f,m); }
+}
+const MAJ_IDS={ref:'sRef',titre:'sTitre',marque:'sMarque',cat:'sCat',desc:'sDesc'};
+function majFlash(champs){ requestAnimationFrame(()=>{ for(const c of [...champs,'poids']){ const el=$('#'+(c==='poids'?'sPoidsBloc':MAJ_IDS[c])); if(el){ el.classList.remove('maj-flash'); void el.offsetWidth; el.classList.add('maj-flash'); } } }); }
+async function majPrix(f,m){
+  const o=m.snap, oldPrix=parseFloat(String(o.prix||'').replace(',','.'))||0, oldSug=o.ia&&o.ia.pub&&o.ia.pct!=null?r2(Math.max(1,o.ia.pub*(1-o.ia.pct/100))):0;
+  f.iaBusy=true; render();
+  try{ const [r]=await marketPrices([{ref:f.ref,marque:f.marque,titre:f.titre,ean:f.ean||''}]); if(S.sell!==f||f.maj!==m) return;
+    if(!r||!r.trouve){ f.ia={none:true}; return; }
+    const pct=remiseEtat(f.etat); f.ia={pub:r.livre,pct,portConnu:r.portConnu,src:{site:r.site,url:r.url,at:r.at,prix:r.prix,port:r.port},autres:r.autres||[],conf:'source'}; f.prixRef=String(r.livre.toFixed(2)).replace('.',',');
+    const sug=r2(Math.max(1,r.livre*(1-pct/100)));
+    if(!oldPrix||(oldSug&&Math.abs(oldPrix-oldSug)<0.01)){ f.prix=String(sug.toFixed(2)).replace('.',','); m.prixAuto=sug; setTimeout(()=>{ const el=$('#sPrix'); if(el) el.classList.add('maj-flash'); },0); } else m.prixSug=sug;
+  }catch{} finally{ if(S.sell===f&&f.maj===m){ f.iaBusy=false; render(); } }
+}
+function majHtml(f){
+  const busy=f.pBusy?`<div class="note blue"><span class="spin" style="width:14px;height:14px"></span><div><b>Lecture de la photo…</b> La fiche se met à jour automatiquement.</div></div>`:'';
+  const m=f.maj; if(!m) return busy;
+  if(!m.changes.length) return busy+`<div class="note ok small">${ico('check')}<div>Photo vérifiée : elle correspond à la pièce de l’annonce.</div></div>`;
+  const v=(c,x)=>{ x=c==='cat'?(CATS[x]||x):x; x=String(x||''); return x?esc(x.length>90?x.slice(0,88)+'…':x):'<i>vide</i>'; };
+  const t=m.tecdoc;
+  const tec=f.oemBusy?'Recherche des références d’origine, des véhicules et du poids (TecDoc)…':t?(t.trouve?`Catalogue TecDoc : ${t.nbOem} réf. d’origine, ${t.nbVehicules} version${t.nbVehicules>1?'s':''} de véhicule${t.poids?`, ${String(t.poids).replace('.',',')} kg`:''}.`:'Référence absente du catalogue TecDoc : compatibilité « à vérifier ».'):m.alerte?'Plus de référence : compatibilité « à vérifier » tant que vous n’indiquez pas la bonne.':'';
+  const prix=f.iaBusy?'Recherche du prix du marché…':m.prixAuto?`Prix de vente mis à jour avec le prix conseillé : ${eur(m.prixAuto)}.`:m.prixSug&&Math.abs((parseFloat(String(f.prix).replace(',','.'))||0)-m.prixSug)>=0.01?`Prix du marché mis à jour. Votre prix (${eur(parseFloat(String(f.prix).replace(',','.'))||0)}) n’a pas bougé : prix conseillé <b class="num">${eur(m.prixSug)}</b>. <button class="btn ghost sm" data-act="maj-prix" style="margin-top:4px">Utiliser ${eur(m.prixSug)}</button>`:'';
+  const noms=m.changes.map(c=>MAJ_CHAMPS[c.champ]||c.champ); if(m.changes.some(c=>c.champ==='ref'||c.champ==='titre'||c.champ==='cat')) noms.push('Poids');
+  return busy+`<div class="note ${m.alerte?'warn':'ok'} maj">${ico(m.alerte?'info':'bolt')}<div class="grow"><div class="row between g8"><b>${m.alerte?esc(m.alerte)+' Fiche refaite d’après la photo.':'Fiche mise à jour d’après la photo'}</b><button class="maj-x" data-act="maj-ok" aria-label="Fermer">${ico('x')}</button></div>
+    <span class="xs">${esc(noms.join(' · '))}</span>
+    ${tec?`<div class="xs">${esc(tec)}</div>`:''}${prix?`<div class="xs">${prix}</div>`:''}
+    <details class="maj-d"><summary class="xs">Voir avant / après</summary><ul class="maj-l">${m.changes.map(c=>`<li><span>${MAJ_CHAMPS[c.champ]||c.champ}</span> <s>${v(c.champ,c.avant)}</s> → <b>${v(c.champ,c.apres)}</b></li>`).join('')}</ul></details>
+    <button class="maj-undo" data-act="maj-undo">${ico('back')} Annuler</button></div></div>`;
 }
 
 /* ---------- MES ANNONCES ---------- */
@@ -2791,6 +2852,7 @@ function scanUse(target){
   if(target==='search'){ const lk=ref?lookupRef(ref):null; S.q=ref||des||ean; S.veh=null; S.cat='all'; S.scanPhoto=null; closeSheet(); go('acheter'); render(); setTimeout(()=>{ const t=$('#catalogue'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },120); toast(lk?'Référence reconnue : '+lk.label:'Recherche : '+S.q); return; }
   if(target==='stock'){ if(!S.stock) S.stock=newStock(); const line=`${ref||ean} ; ${des} ; 1 ; `; S.stock.raw=(S.stock.raw?S.stock.raw.replace(/\s+$/,'')+'\n':'')+line; closeSheet(); render(); toast('Ligne ajoutée : complétez quantité et prix'); return; }
   if(!S.sell) S.sell=newSell(); const f=S.sell;
+  if(S.mode==='db'&&(f.editId||f.ref||f.titre)&&S.scanPhoto){ const ph=S.scanPhoto; S.scanPhoto=null; closeSheet(); if(f.photos.length<3){ f.photos.push(ph); render(); } photoReview(ph); return; } // fiche déjà remplie : même relecture qu'une photo ajoutée (annulable)
   f.ref=ref||ean; f.noRef=!f.ref; if(marque) f.marque=marque; if(des&&!f.titre) f.titre=des+(marque?' '+marque:''); if(cat) f.cat=cat; if(ean) f.ean=ean;
   if(S.scanPhoto&&f.photos.length<3) f.photos.push(S.scanPhoto);
   S.scanPhoto=null; closeSheet(); if(f.ref){ f.lk=lookupRef(f.ref); f.checked=true; if(f.lk&&!f.cat) f.cat=f.lk.cat; } if(!f.desc) f.desc=autoDesc(f); f.oneShot=true; render(); window.scrollTo(0,0);
@@ -3404,6 +3466,9 @@ const ACT = {
   'copy':async el=>{ try{ await navigator.clipboard.writeText(el.dataset.text); toast('Copié'); }catch{ toast(el.dataset.text); } },
   'delete-annonce':async el=>{ const id=el.dataset.id; if(!S.annonces.find(x=>x.id===id)) return; if(!el.dataset.sure){ el.dataset.sure='1'; el.classList.add('danger'); toast('Appuyez encore pour confirmer la suppression'); setTimeout(()=>{ delete el.dataset.sure; },3000); return; } try{ await dbDelete('annonces',id); closeSheet(); toast('Annonce supprimée'); }catch(e){ toast(writeErr(e)); } },
   'add-photo':()=>$('#photoInput').click(),
+  'maj-undo':()=>{ const f=S.sell; if(!f||!f.maj||!f.maj.snap) return; Object.assign(f,f.maj.snap); f.maj=null; render(); toast('Fiche remise comme avant la photo'); },
+  'maj-ok':()=>{ const f=S.sell; if(f){ f.maj=null; render(); } },
+  'maj-prix':()=>{ const f=S.sell; if(!f||!f.maj||!f.maj.prixSug) return; f.prix=String(f.maj.prixSug.toFixed(2)).replace('.',','); f.maj.prixAuto=f.maj.prixSug; f.maj.prixSug=0; render(); },
   'rm-photo':el=>{ const i=+el.dataset.i; S.sell.photos.splice(i,1); if(S.sell.photoQ) S.sell.photoQ.splice(i,1); render(); },
   'photo-cover':el=>{ const f=S.sell, i=+el.dataset.i; const [p]=f.photos.splice(i,1); f.photos.unshift(p); if(f.photoQ){ const [q]=f.photoQ.splice(i,1); f.photoQ.unshift(q); } render(); toast('Couverture changée'); },
   'check-ref':()=>{ S.sell.ref=$('#sRef').value; checkRef(); },
