@@ -140,3 +140,42 @@ test('commission : 8 % particulier, 5 % pro, l’ancien réglage « lancement »
   assert.equal(C.commOf(cfg, 100, 'garage'), 5);
   assert.equal(C.fee(cfg, 100), 5.7);
 });
+
+test('libération J+3 : jamais pour une commande en litige ou contestée, ni quand l’admin a suspendu la règle', async () => {
+  const { db, stripe } = install(); const now = Date.now();
+  seed(db, { orderId: 'cLit', aid: 'a1', status: 'litige', extra: { livreAt: now - 10 * JOUR, stripe: { paymentIntent: 'pi_a', chargeId: 'ch_a' } } });
+  seed(db, { orderId: 'cDis', aid: 'a2', status: 'expediee', extra: { livreAt: now - 4 * JOUR, dispute: { id: 'dp_1', status: 'needs_response' }, stripe: { paymentIntent: 'pi_b', chargeId: 'ch_b' } } });
+  await cron()({ method: 'GET', headers: {}, query: {} }, fakeRes());
+  assert.equal(db.get('commandes', 'cLit').status, 'litige');
+  assert.equal(stripe.calls.transfers.length, 0, 'aucun virement pendant un litige ou une contestation bancaire');
+  // Interrupteur admin : autoLiberation false
+  const ctx = install(); (ctx.db.tables.config ||= new Map()).set('app', { id: 'app', key: 'app', value: { autoLiberation: false, autoAnnulation: false } });
+  seed(ctx.db, { orderId: 'cLiv', status: 'expediee', extra: { livreAt: now - 4 * JOUR, stripe: { paymentIntent: 'pi_l', chargeId: 'ch_l' } } });
+  seed(ctx.db, { orderId: 'cOld', aid: 'a3', status: 'payee', extra: { paidAt: now - 6 * JOUR, stripe: { paymentIntent: 'pi_o' } } });
+  await cron()({ method: 'GET', headers: {}, query: {} }, fakeRes());
+  assert.equal(ctx.db.get('commandes', 'cLiv').status, 'expediee'); assert.equal(ctx.db.get('commandes', 'cOld').status, 'payee');
+  assert.equal(ctx.stripe.calls.transfers.length + ctx.stripe.calls.refunds.length, 0);
+});
+
+test('annulation J+5 : une commande expédiée entre-temps n’est pas annulée', async () => {
+  const { db, stripe } = install(); const now = Date.now();
+  seed(db, { orderId: 'cExp', status: 'payee', extra: { paidAt: now - 6 * JOUR, expedieAt: now - JOUR, stripe: { paymentIntent: 'pi_e' } } });
+  await cron()({ method: 'GET', headers: {}, query: {} }, fakeRes());
+  assert.equal(db.get('commandes', 'cExp').status, 'payee'); assert.equal(stripe.calls.refunds.length, 0);
+});
+
+test('webhook Stripe : signature invalide refusée, aucun effet', async () => {
+  const { db, stripe } = install(); seed(db, { qte: 3 });
+  stripe.webhooks.constructEvent = () => { throw new Error('No signatures found'); };
+  const r = await hook(paidEvent('cA1'));
+  assert.equal(r.code, 400); assert.equal(db.get('commandes', 'cA1').status, 'attente_paiement');
+});
+
+test('tâches planifiées (baisses, registre) : refusées sans le secret cron', async () => {
+  install(); process.env.CRON_SECRET = 's3cret';
+  for (const m of ['baisses', 'registre', 'digest']) {
+    const r = fakeRes(); await require('../api/cron/' + m)({ method: 'GET', headers: {}, query: { type: 'jour' } }, r);
+    assert.equal(r.code, 401, m);
+  }
+  delete process.env.CRON_SECRET;
+});

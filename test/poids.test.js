@@ -56,3 +56,21 @@ test('prix du port : palier de poids + marge Repieces', () => {
   assert.strictEqual(C.shipPrice(g, 1, 'relay'), 3.7);
   assert.strictEqual(C.shipPrice(g, 1.1, 'relay'), 9.5);
 });
+
+test('port : bornes des paliers, marge par défaut 1 €, grille admin dans le désordre, marge négative ignorée', () => {
+  const C = require('../lib/common');
+  const cfg = C.CFG_DEFAULT;
+  assert.strictEqual(cfg.labelMargin, 1);
+  assert.strictEqual(C.shipPrice(cfg, 0.5, 'relay'), 4.77);   // pile 0,5 kg : premier palier
+  assert.strictEqual(C.shipPrice(cfg, 0.6, 'relay'), 5.21);   // juste au-dessus : palier ≤ 1 kg (4,21 + 1)
+  assert.strictEqual(C.shipPrice(cfg, 20, 'dom'), 34.17);     // 20 kg : dernier palier
+  assert.strictEqual(C.portCout(cfg, 20.1, 'dom'), null);     // au-delà : pas d'envoi
+  const desordre = { ...cfg, labelMargin: -3, portGrille: [{ max: 20, relay: 9, dom: 12 }, { max: 1, relay: 3, dom: 5 }] };
+  assert.strictEqual(C.shipPrice(desordre, 0.8, 'relay'), 3, 'grille triée, marge négative = 0');
+});
+
+test('colis de plusieurs pièces : poids additionnés (emballage compris), plus de 20 kg = tranche XL', () => {
+  const lourd = { poids: 6, poidsSrc: 'pese' };
+  assert.deepStrictEqual(P.colis([{ a: lourd, qte: 3 }]), { poids: 18, taille: 'L' });
+  assert.strictEqual(P.colis([{ a: lourd, qte: 4 }]).taille, 'XL');
+});
