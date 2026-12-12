@@ -31,10 +31,10 @@ function verify(raw, headers, secretHeader) {
 const T = {
   signup:        { s: 'Votre code Repieces : {code}',           h: 'Bienvenue sur Repieces', p: 'Voici votre code pour confirmer votre adresse e-mail :' },
   magiclink:     { s: 'Votre code de connexion Repieces : {code}', h: 'Connexion à Repieces',  p: 'Voici votre code de connexion :' },
-  recovery:      { s: 'Réinitialisation de votre mot de passe Repieces', h: 'Mot de passe oublié', p: 'Voici votre code pour définir un nouveau mot de passe :' },
-  email_change:  { s: 'Confirmez votre nouvelle adresse Repieces', h: 'Changement d’adresse e-mail', p: 'Voici votre code pour confirmer votre nouvelle adresse :' },
+  recovery:      { s: 'Votre code pour changer de mot de passe : {code}', h: 'Mot de passe oublié', p: 'Voici votre code pour définir un nouveau mot de passe :' },
+  email_change:  { s: 'Votre code pour confirmer votre adresse : {code}', h: 'Changement d’adresse e-mail', p: 'Voici votre code pour confirmer votre nouvelle adresse :' },
   reauthentication: { s: 'Votre code de vérification Repieces : {code}', h: 'Vérification', p: 'Voici votre code de vérification :' },
-  invite:        { s: 'Vous êtes invité sur Repieces',           h: 'Invitation',          p: 'Voici votre code pour créer votre compte :' },
+  invite:        { s: 'Votre invitation Repieces : code {code}',           h: 'Invitation',          p: 'Voici votre code pour créer votre compte :' },
 };
 
 module.exports = async (req, res) => {

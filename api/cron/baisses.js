@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
         if (mails >= MAX_MAILS) break;
         const c = await C.getDoc(sb, 'comptes', u);
         if (!c || !c.email || (c.notifs && c.notifs.alertes === false)) continue;
-        await C.sendMail({ to: c.email, subject: `Prix en baisse : ${f.a.titre} à ${C.eur(f.a2)}`, title: 'Le prix vient de baisser',
+        await C.sendMail({ to: c.email, subject: `Le prix baisse : ${f.a.titre} à ${C.eur(f.a2)}`, title: 'Le prix vient de baisser',
           html: `<p><b>${C.esc(f.a.titre)}</b> passe de <s>${C.eur(f.de)}</s> à <b>${C.eur(f.a2)}</b>.</p><p>${[C.etatTxt(f.a), f.a.qte > 1 ? `${f.a.qte} disponibles` : 'dernière disponible'].filter(Boolean).join(' · ').replace(/^./, (x) => x.toUpperCase())}.</p>${C.mailBtn('Voir la pièce', `${C.APP_URL}/#annonce-${f.a.id}`)}` });
         mails++;
       }

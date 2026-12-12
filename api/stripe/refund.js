@@ -34,7 +34,7 @@ module.exports = C.handler(async (req, res) => {
   }
   const buyer = await C.getDoc(sb, 'comptes', o.buyerId);
   if (buyer && buyer.email) {
-    await C.sendMail({ to: buyer.email, bcc: 'contact@repieces.fr', subject: `Commande ${C.invoiceNo(o)} remboursée`, title: 'Remboursement effectué',
+    await C.sendMail({ to: buyer.email, bcc: 'contact@repieces.fr', subject: `Remboursement effectué : ${o.titre}`, title: 'Remboursement effectué',
       html: `<p>Nous vous remboursons <b>${C.eur(refund.amount)}</b> pour la commande « ${C.esc(o.titre)} »${reason ? ` (${C.esc(reason)})` : ''}. Le montant apparaît sur votre compte sous 5 à 10 jours selon votre banque.</p>` });
   }
   await C.adminLog(sb, user, me, 'remboursement', 'commandes', o.id, { montant: o.total, motif: reason || '', remiseEnStock: !!restock, stripe: !!(refund && refund.id) });

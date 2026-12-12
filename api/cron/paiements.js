@@ -51,7 +51,7 @@ async function run(req, res) {
     try {
       if (!(await P.premiereFois(sb, `rappel-expedition:${o.id}`))) continue;
       const seller = await C.getDoc(sb, 'comptes', o.sellerId);
-      if (seller && seller.email && await C.sendMail({ to: seller.email, subject: `Rappel : expédiez la commande ${C.invoiceNo(o)}`, title: 'Votre colis n’est pas encore parti',
+      if (seller && seller.email && await C.sendMail({ to: seller.email, subject: `Pensez à expédier : ${o.titre}`, title: 'Votre colis n’est pas encore parti',
         html: `<p>La commande « ${C.esc(o.titre)} » a été payée il y a 3 jours et n’est pas encore expédiée. Sans expédition <b>sous 2 jours</b>, elle sera annulée et l’acheteur remboursé.</p>${C.mailBtn('Voir la commande', `${C.APP_URL}/#commandes`)}` })) fait.rappels++;
     } catch (e) { fait.erreurs.push(`${C.invoiceNo(o)} rappel : ${e.message}`); }
   }

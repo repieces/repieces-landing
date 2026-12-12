@@ -59,7 +59,7 @@ test('confirmation de réception en double clic : un seul virement, un seul e-ma
   assert.deepEqual([a.code, b.code].sort(), [200, 409]);
   assert.equal(db.get('commandes', 'cA1').status, 'terminee');
   assert.equal(stripe.calls.transfers.length, 1);
-  assert.equal(mails.filter((m) => /versés/.test(m.subject)).length, 1);
+  assert.equal(mails.filter((m) => /fonds sont libérés/.test(m.subject)).length, 1);
 });
 
 test('accès non autorisé : un tiers ne peut pas libérer les fonds', async () => {
@@ -125,7 +125,7 @@ test('tâche du jour : libère à J+3 après livraison, rappelle à J+3 et annul
   assert.equal(db.get('annonces', 'a3').status, 'active'); assert.equal(db.get('annonces', 'a3').qte, 1);
   assert.equal(db.get('commandes', 'cMag').status, 'payee', 'retrait en magasin : pas d’annulation auto');
   assert.equal(stripe.calls.transfers.length, 1); assert.equal(stripe.calls.refunds.length, 1);
-  assert.equal(mails.filter((m) => /^Rappel/.test(m.subject)).length, 1, 'un seul rappel même si la tâche tourne deux fois');
+  assert.equal(mails.filter((m) => /^Pensez à expédier/.test(m.subject)).length, 1, 'un seul rappel même si la tâche tourne deux fois');
 });
 
 test('tâche du jour : refusée sans le secret cron', async () => {
