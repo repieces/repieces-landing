@@ -33,7 +33,7 @@ module.exports = C.handler(async (req, res) => {
     if (m.shopId === user.id) throw C.httpErr(400, 'Vous êtes déjà titulaire de ce compte');
     await C.patchDoc(sb, 'membres', m.id, { uid: user.id, nom: me.nom || '', statut: 'actif', acceptedAt: Date.now() });
     const shop = await C.getDoc(sb, 'comptes', m.shopId);
-    if (shop && shop.email) await C.sendMail({ to: shop.email, subject: `${me.nom || email} a rejoint votre équipe REpieces`, title: 'Invitation acceptée',
+    if (shop && shop.email) await C.sendMail({ to: shop.email, subject: `${me.nom || email} a rejoint votre équipe Repieces`, title: 'Invitation acceptée',
       html: `<p><b>${C.esc(me.nom || email)}</b> travaille désormais avec vous sur REpieces (rôle : ${ROLES[m.role] || m.role}).</p><p>Vous pouvez changer son rôle ou le retirer à tout moment dans Compte → Mon équipe.</p>` }).catch(() => {});
     return res.status(200).json({ ok: true, shopId: m.shopId });
   }
@@ -64,7 +64,7 @@ module.exports = C.handler(async (req, res) => {
     const d = { shopId: user.id, shopNom: me.nom || '', email: em, role, statut: 'invite', invitedAt: Date.now(), invitedBy: user.id };
     const { error } = await sb.from('membres').upsert({ id, owner: user.id, data: d });
     if (error) throw C.httpErr(500, error.message);
-    await C.sendMail({ to: em, subject: `${me.nom || 'Un magasin'} vous invite sur REpieces`, title: 'Invitation à rejoindre une équipe',
+    await C.sendMail({ to: em, subject: `${me.nom || 'Un magasin'} vous invite sur Repieces`, title: 'Invitation à rejoindre une équipe',
       html: `<p><b>${C.esc(me.nom || 'Un magasin')}</b> vous invite à gérer son compte REpieces avec le rôle <b>${ROLES[role]}</b>.</p><p>Connectez-vous (ou créez votre compte) avec cette adresse e-mail : <b>${C.esc(em)}</b>, puis acceptez l’invitation dans Compte.</p>${C.mailBtn('Accepter l’invitation', `${C.APP_URL}/#compte`)}<p style="font-size:12px;color:#888">Vous n’aurez jamais accès à l’argent du magasin (virements, factures, coordonnées bancaires).</p>` }).catch(() => {});
     return res.status(200).json({ membre: pub({ id, ...d }) });
   }

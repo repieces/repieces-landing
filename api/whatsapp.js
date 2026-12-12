@@ -212,7 +212,7 @@ async function handleMessage(sb, cfg, m, contactName, deadline) {
     patch.demande = now;
     if (process.env.NOTIFY_TO) {
       const hist = [...(conv.turns || []), userTurn].slice(-6);
-      await C.sendMail({ to: process.env.NOTIFY_TO, subject: `WhatsApp Repieces : ${contactName || '+' + from} demande un conseiller`,
+      await C.sendMail({ to: process.env.NOTIFY_TO, note: false, subject: `WhatsApp Repieces : ${contactName || '+' + from} demande un conseiller`,
         title: 'Un client demande un conseiller sur WhatsApp',
         html: `<p><b>${C.esc(contactName || '')}</b> +${C.esc(from)} (client avec commande)</p><p>Dernier message : « ${C.esc(text)} »</p><p>${hist.map((t) => `<b>${t.role === 'user' ? 'Client' : 'Assistant'} :</b> ${C.esc(t.content)}`).join('<br>')}</p><p>Répondez-lui depuis WhatsApp Business ou l’admin Repieces. L’assistant continue de répondre aux autres questions en attendant.</p>` }).catch((e) => console.error('whatsapp mail', e.message));
     }

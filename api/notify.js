@@ -44,8 +44,8 @@ module.exports = C.handler(async (req, res) => {
   } else if (type === 'expedie') {
     const o = await C.getDoc(sb, 'commandes', id);
     if (!o || o.sellerId !== me || o.status !== 'expediee') throw C.httpErr(403, 'Accès refusé');
-    if (await once(sb, `expedie:${id}`)) sent += +(await mailTo(sb, o.buyerId, { pref: 'commandes', subject: `Votre colis est parti${o.tracking ? ' · suivi ' + o.tracking : ''}`, title: 'Votre pièce est en route',
-      html: `<p>« ${C.esc(o.titre)} » vient d’être expédiée${o.carrier ? ` par ${C.esc(o.carrier)}` : ''}${o.tracking ? `, numéro de suivi <b>${C.esc(o.tracking)}</b>` : ''}.</p><p>À réception, vérifiez la pièce puis confirmez dans l’appli : c’est ce qui libère le paiement du vendeur. Un souci ? « Signaler un problème » bloque les fonds.</p>${btn('Suivre ma commande', '#commandes')}` }));
+    if (await once(sb, `expedie:${id}`)) sent += +(await mailTo(sb, o.buyerId, { pref: 'commandes', subject: `Votre pièce est en route : ${o.titre}`, title: 'Votre pièce est en route',
+      html: `<p>Votre pièce « ${C.esc(o.titre)} » vient d’être expédiée.</p>${(o.carrier || o.tracking) ? C.mailInfo([o.carrier && ['Transporteur', C.esc(o.carrier)], o.tracking && ['N° de suivi', C.esc(o.tracking)]]) : ''}<p>À réception, vérifiez la pièce puis confirmez dans l’appli : c’est ce qui libère le paiement du vendeur. Un souci ? Touchez « Signaler un problème » dans les 3 jours : le paiement reste bloqué le temps de régler le litige.</p>${btn('Suivre ma commande', '#commandes')}` }));
   } else if (type === 'message') {
     const m = await C.getDoc(sb, 'messages', id);
     if (!m || m.from !== me || !m.to) throw C.httpErr(403, 'Accès refusé');
@@ -53,7 +53,7 @@ module.exports = C.handler(async (req, res) => {
     if (await once(sb, `msg:${m.to}:${m.thread || ''}:${slot}`)) {
       const from = await C.getDoc(sb, 'comptes', me);
       sent += +(await mailTo(sb, m.to, { pref: 'messages', subject: `Nouveau message de ${from && from.nom ? from.nom : 'un membre Repieces'}`, title: 'Vous avez un nouveau message',
-        html: `<p>« ${C.esc(String(m.text || m.texte || '').slice(0, 400))} »</p>${btn('Répondre', '#messages')}<p style="font-size:12px;color:#6E6C82">Pour votre sécurité, gardez les échanges et le paiement sur Repieces.</p>` }));
+        html: `<p>« ${C.esc(String(m.text || m.texte || '').slice(0, 400))} »</p>${btn('Répondre', '#messages')}<p class="rp-m" style="font-size:14px;color:#8E8E93">Pour votre sécurité, gardez les échanges et le paiement sur Repieces.</p>` }));
     }
   } else if (type === 'litige' || type === 'retour') {
     const o = await C.getDoc(sb, 'commandes', id);
@@ -61,14 +61,14 @@ module.exports = C.handler(async (req, res) => {
     if (await once(sb, `${type}:${id}`)) {
       const no = C.invoiceNo(o);
       const what = type === 'litige' ? 'un problème' : 'un retour (rétractation)';
-      await C.sendMail({ to: ADMIN, subject: `${type === 'litige' ? 'Litige' : 'Retour'} ouvert · ${no} · ${o.titre}`, title: `Arbitrage à faire : ${type}`, html: `<p>L’acheteur signale ${what} sur la commande ${no} (« ${C.esc(o.titre)} », ${C.eur(o.total)}). Les fonds restent bloqués.</p>${btn('Ouvrir l’administration', '#admin')}` });
-      sent += 1 + +(await mailTo(sb, o.sellerId, { pref: 'commandes', subject: `${type === 'litige' ? 'Litige' : 'Retour'} sur la vente ${no}`, title: type === 'litige' ? 'L’acheteur signale un problème' : 'L’acheteur retourne la pièce',
+      await C.sendMail({ to: ADMIN, subject: `${type === 'litige' ? 'Litige' : 'Retour'} ouvert · ${no} · ${o.titre}`, title: `Arbitrage à faire : ${type}`, note: false, html: `<p>L’acheteur signale ${what} sur la commande ${no} (« ${C.esc(o.titre)} », ${C.eur(o.total)}). Les fonds restent bloqués.</p>${btn('Ouvrir l’administration', '#admin')}` });
+      sent += 1 + +(await mailTo(sb, o.sellerId, { pref: 'commandes', subject: `${type === 'litige' ? 'L’acheteur signale un problème' : 'L’acheteur retourne la pièce'} : ${o.titre}`, title: type === 'litige' ? 'L’acheteur signale un problème' : 'L’acheteur retourne la pièce',
         html: `<p>Sur « ${C.esc(o.titre)} », l’acheteur a ouvert ${what}. Les fonds restent bloqués le temps que Repieces examine le dossier (48 h). Vous pouvez répondre dans la messagerie de la commande.</p>${btn('Voir la vente', '#ventes')}` }));
     }
   } else if (type === 'demande') {
     const d = await C.getDoc(sb, 'demandes', id);
     if (!d || d.userId !== me) throw C.httpErr(403, 'Accès refusé');
-    if (await once(sb, `demande:${id}`)) { await C.sendMail({ to: ADMIN, subject: `Je cherche : ${d.label || d.texte || 'pièce'}`, title: 'Nouvelle demande « Je cherche »', html: `<p>${C.esc(d.label || '')} ${d.texte ? '— ' + C.esc(String(d.texte).slice(0, 300)) : ''}</p>` }); sent++; }
+    if (await once(sb, `demande:${id}`)) { await C.sendMail({ to: ADMIN, subject: `Je cherche : ${d.label || d.texte || 'pièce'}`, title: 'Nouvelle demande « Je cherche »', note: false, html: `<p>${C.esc(d.label || '')} ${d.texte ? '— ' + C.esc(String(d.texte).slice(0, 300)) : ''}</p>` }); sent++; }
     // Stock privé des pros : proposer au vendeur de compléter l'annonce quand une pièce correspond de façon fiable
     if (await once(sb, `demande-stock:${id}`)) {
       const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
@@ -79,7 +79,7 @@ module.exports = C.handler(async (req, res) => {
         const refs = new Set((a.refs || []).map(N)); const byRef = toks.some((x) => refs.has(x)); const byVeh = d.vk && d.pk && (a.compat || []).map(String).includes(String(d.vk)) && a.pk === d.pk;
         if (!byRef && !byVeh) continue; if (!vendeurs.has(a.sellerId)) vendeurs.set(a.sellerId, []); vendeurs.get(a.sellerId).push(a); }
       for (const [sid, list] of [...vendeurs].slice(0, 30)) {
-        sent += +(await mailTo(sb, sid, { pref: 'alertes', subject: `Une pièce de votre stock est recherchée : ${list[0].titre}`, title: 'Une recherche correspond à votre stock',
+        sent += +(await mailTo(sb, sid, { pref: 'alertes', subject: `Un acheteur cherche une pièce de votre stock : ${list[0].titre}`, title: 'Une recherche correspond à votre stock',
           html: `<p>Un acheteur cherche « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. Votre stock privé contient <b>${C.esc(list[0].titre)}</b>${list.length > 1 ? ` et ${list.length - 1} autre(s) pièce(s) correspondante(s)` : ''}.</p><p>Complétez l’annonce (photos, état, prix, disponibilité) pour la proposer. Votre stock reste confidentiel tant que vous ne publiez pas.</p>${btn('Compléter mon annonce', '#stock')}` }));
       }
     }
@@ -98,8 +98,8 @@ module.exports = C.handler(async (req, res) => {
         const byVeh = al.vk && compat.has(String(al.vk)) && (!al.pk || !a.pk || al.pk === a.pk);
         if (!byRef && !byVeh) continue;
         seen.add(al.userId);
-        sent += +(await mailTo(sb, al.userId, { pref: 'alertes', subject: `Disponible : ${a.titre}`, title: 'La pièce que vous cherchez est en ligne',
-          html: `<p>« ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${al.label ? ` (votre alerte : ${C.esc(al.label)})` : ''}. Les pièces de déstockage partent vite.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
+        sent += +(await mailTo(sb, al.userId, { pref: 'alertes', subject: `La pièce que vous cherchez est en ligne : ${a.titre}`, title: 'La pièce que vous cherchez est en ligne',
+          html: `<p>La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${al.label ? ` (votre alerte : ${C.esc(al.label)})` : ''}. Les pièces de déstockage partent vite.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 50) break;
       }
       // Abonnés de la boutique (« Suivre ce vendeur ») : prévenus des nouvelles pièces
@@ -109,7 +109,7 @@ module.exports = C.handler(async (req, res) => {
         if (al.type !== 'vendeur' || al.sellerId !== me || !al.userId || al.userId === me || seen.has(al.userId)) continue;
         seen.add(al.userId);
         sent += +(await mailTo(sb, al.userId, { pref: 'suivis', subject: `Nouveau chez ${(vend && vend.nom) || 'un vendeur suivi'} : ${a.titre}`, title: 'Nouvelle pièce chez un vendeur que vous suivez',
-          html: `<p><b>${C.esc((vend && vend.nom) || 'Un vendeur')}</b> vient de publier « ${C.esc(a.titre)} » à <b>${C.eur(+a.prix)}</b>.</p>${btn('Voir la pièce', '#annonce-' + a.id)}<p style="font-size:12px;color:#888">Vous suivez cette boutique. Arrêtez à tout moment depuis la boutique ou Compte → E-mails.</p>` }));
+          html: `<p><b>${C.esc((vend && vend.nom) || 'Un vendeur')}</b> vient de publier « ${C.esc(a.titre)} » à <b>${C.eur(+a.prix)}</b>.</p>${btn('Voir la pièce', '#annonce-' + a.id)}<p class="rp-m" style="font-size:14px;color:#8E8E93">Vous suivez cette boutique. Arrêtez à tout moment depuis la boutique ou Compte → E-mails.</p>` }));
         if (seen.size >= 120) break;
       }
       // Demandes « Je cherche » ouvertes : même véhicule + pièce, même réf / Eurocode, ou désignation qui correspond
@@ -129,8 +129,8 @@ module.exports = C.handler(async (req, res) => {
         const byTxt = (d.vk ? compat.has(String(d.vk)) : true) && lw.length > 0 && lw.every((w) => titre.has(w));
         if (!byRef && !byVeh && !byTxt) continue;
         seen.add(d.userId);
-        sent += +(await mailTo(sb, d.userId, { pref: 'alertes', subject: `Trouvée : ${a.titre}`, title: 'Une pièce correspond à votre demande',
-          html: `<p>Vous cherchiez « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>. Vérifiez la compatibilité avec votre plaque avant d’acheter.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
+        sent += +(await mailTo(sb, d.userId, { pref: 'alertes', subject: `Une pièce correspond à votre demande : ${a.titre}`, title: 'Une pièce correspond à votre demande',
+          html: `<p>Vous cherchiez « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>. Vérifiez la compatibilité avec votre plaque avant d’acheter.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 80) break;
       }
     }

@@ -3,7 +3,7 @@
 // Variables Vercel : SEND_EMAIL_HOOK_SECRET (v1,whsec_...), SMTP_USER, SMTP_PASS, SMTP_HOST, SMTP_PORT
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
-const { mailLayout } = require('../lib/common');
+const { mailLayout, mailCode } = require('../lib/common');
 
 function readRaw(req) {
   return new Promise((resolve, reject) => {
@@ -31,10 +31,10 @@ function verify(raw, headers, secretHeader) {
 const T = {
   signup:        { s: 'Votre code Repieces : {code}',           h: 'Bienvenue sur Repieces', p: 'Voici votre code pour confirmer votre adresse e-mail :' },
   magiclink:     { s: 'Votre code de connexion Repieces : {code}', h: 'Connexion à Repieces',  p: 'Voici votre code de connexion :' },
-  recovery:      { s: 'Réinitialisation de votre mot de passe Repieces', h: 'Mot de passe oublié', p: 'Voici votre code pour définir un nouveau mot de passe :' },
-  email_change:  { s: 'Confirmez votre nouvelle adresse Repieces', h: 'Changement d’adresse e-mail', p: 'Voici votre code pour confirmer votre nouvelle adresse :' },
+  recovery:      { s: 'Votre code pour changer de mot de passe : {code}', h: 'Mot de passe oublié', p: 'Voici votre code pour définir un nouveau mot de passe :' },
+  email_change:  { s: 'Votre code pour confirmer votre adresse : {code}', h: 'Changement d’adresse e-mail', p: 'Voici votre code pour confirmer votre nouvelle adresse :' },
   reauthentication: { s: 'Votre code de vérification Repieces : {code}', h: 'Vérification', p: 'Voici votre code de vérification :' },
-  invite:        { s: 'Vous êtes invité sur Repieces',           h: 'Invitation',          p: 'Voici votre code pour créer votre compte :' },
+  invite:        { s: 'Votre invitation Repieces : code {code}',           h: 'Invitation',          p: 'Voici votre code pour créer votre compte :' },
 };
 
 module.exports = async (req, res) => {
@@ -54,9 +54,9 @@ module.exports = async (req, res) => {
   const subject = tpl.s.replace('{code}', code);
   const nom = (user.user_metadata && user.user_metadata.nom) || '';
 
-  const html = mailLayout(`${tpl.h}${nom ? ', ' + nom : ''}`, `<p style="margin:0 0 14px">${tpl.p}</p>
-  <div style="font:800 34px/1 Arial,Helvetica,sans-serif;letter-spacing:10px;background:#F1ECFB;color:#5B21B6;border-radius:14px;padding:20px 10px;text-align:center;margin:6px 0 18px">${code}</div>
-  <p style="margin:0;color:#55536A">Ce code est valable 1 heure. Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.</p>`, subject);
+  const html = mailLayout(`${tpl.h}${nom ? ', ' + nom : ''}`, `<p style="margin:0">${tpl.p}</p>
+  ${mailCode(code)}
+  <p class="rp-m" style="margin:0;font-size:14px;color:#6C6C70">Ce code est valable 1 heure. Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.</p>`, subject, { note: false });
   const text = `${tpl.h}${nom ? ', ' + nom : ''}\n\n${tpl.p}\n\n${code}\n\nCe code est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n\nRepieces — repieces.fr — contact@repieces.fr`;
 
   if (!process.env.SMTP_PASS) return res.status(500).json({ error: 'SMTP non configuré' });

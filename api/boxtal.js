@@ -201,8 +201,8 @@ async function webhook(req, res) {
     await C.patchDoc(sb, 'commandes', o.id, { boxtal: { ...(o.boxtal || {}), documents: docs, labelUrl: lab && lab.url }, updatedAt: now });
     if (lab && lab.url) {
       const seller = await C.getDoc(sb, 'comptes', o.sellerId);
-      if (seller && seller.email) await C.sendMail({ to: seller.email, subject: `Étiquette prête — ${C.invoiceNo(o)}`, title: 'Votre étiquette d’envoi est prête',
-        html: `<p>Imprimez l’étiquette, collez-la sur le colis et déposez-le ${o.mode === 'relay' ? 'dans un point Mondial Relay' : 'à La Poste'}.</p><p><a href="${C.esc(lab.url)}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">Télécharger l’étiquette</a></p>` });
+      if (seller && seller.email) await C.sendMail({ to: seller.email, subject: `Votre étiquette d’envoi est prête : ${o.titre}`, title: 'Votre étiquette d’envoi est prête',
+        html: `<p>Imprimez l’étiquette, collez-la sur le colis et déposez-le ${o.mode === 'relay' ? 'dans un point Mondial Relay' : 'à La Poste'}.</p>${C.mailBtn('Télécharger l’étiquette', C.esc(lab.url))}<p class="rp-m" style="font-size:14px;color:#8E8E93">Expédiez sous 48 h ouvrées. Puis marquez la commande « expédiée » dans l’appli.</p>` });
     }
   } else if (ev.type === 'TRACKING_CHANGED') {
     const t = ((ev.payload && ev.payload.trackings) || [])[0] || {};
