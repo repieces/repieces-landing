@@ -69,7 +69,9 @@ async function piece(sb, ref, marque) {
   const k = 'oemp:' + key(marque) + ':' + key(ref);
   const cached = await getRow(sb, k);
   // Résultat trouvé : 30 jours. Rien trouvé (ou source en panne) : 1 jour seulement, pour réessayer vite.
-  if (cached && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
+  // Les « rien trouvé » d'avant le branchement réel d'AutoPrécision (12/12/2026) sont ignorés.
+  const vieuxVide = cached && cached.source === 'aucune' && (cached.at || 0) < Date.parse('2026-12-12T08:30:00Z');
+  if (cached && !vieuxVide && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
   const fromAutoprecision = (r, m) => AP.article(sb, r, m);
   for (const f of [fromAutoprecision, fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }

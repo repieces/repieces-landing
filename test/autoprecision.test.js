@@ -49,6 +49,15 @@ test('appel API : en-tête X-Auth-Token, catalogue complet, cache', async () => 
   } finally { global.fetch = old; delete process.env.AUTOPRECISION_API_URL; delete process.env.AUTOPRECISION_API_KEY; }
 });
 
+test('réponse /searchCatalog en tableau (format réel de l’API)', async () => {
+  process.env.AUTOPRECISION_API_URL = 'https://megaws.exemple';
+  process.env.AUTOPRECISION_API_KEY = 'jeton-test';
+  const old = global.fetch;
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => [ART] });
+  try { const r = await AP.article(fakeSb(), '0986494024', 'Bosch'); assert.equal(r.poids, 1.85); }
+  finally { global.fetch = old; delete process.env.AUTOPRECISION_API_URL; delete process.env.AUTOPRECISION_API_KEY; }
+});
+
 test('module éteint sans URL ni clé', async () => {
   assert.equal(await AP.article(fakeSb(), '0986494024', 'Bosch'), null);
 });
