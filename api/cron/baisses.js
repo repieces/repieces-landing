@@ -4,9 +4,9 @@
 // Jamais sous le prix plancher. Prévient le vendeur (résumé du jour) et les acheteurs intéressés.
 const C = require('../../lib/common');
 const B = require('../../lib/baisse');
+const R = require('../../lib/registre');
 
 const MAX_ANNONCES = 400, MAX_MAILS = 120;
-const norm = (r) => String(r || '').replace(/[\s.\-]/g, '').toUpperCase();
 
 async function premiereFois(sb, key) {
   const { error } = await sb.from('vehicules').insert({ id: 'notif:' + key, data: { at: Date.now() } });
@@ -55,11 +55,11 @@ module.exports = async (req, res) => {
       (parVendeur[f.a.sellerId] = parVendeur[f.a.sellerId] || []).push(f);
       if (mails >= MAX_MAILS) continue;
       if (!(await premiereFois(sb, `baisse:${f.a.id}:${f.etape}`))) continue;
-      const refs = new Set((f.a.refs || []).map(norm)); const compat = new Set((f.a.compat || []).map(String));
       const dest = new Set();
       for (const al of alertes) {
         if (al.userId === f.a.sellerId || dest.has(al.userId)) continue;
-        const ok = (al.aid && al.aid === f.a.id) || (al.ref && refs.has(norm(al.ref))) || (al.vk && compat.has(String(al.vk)) && (!al.pk || !f.a.pk || al.pk === f.a.pk));
+        // Pièce suivie, ou alerte qui correspond selon la règle unique du registre (lib/registre).
+        const ok = (al.aid && al.aid === f.a.id) || (R.alerteBesoin(al) && R.match(al, f.a) !== 'aucun');
         if (ok) dest.add(al.userId);
         if (dest.size >= 30) break;
       }

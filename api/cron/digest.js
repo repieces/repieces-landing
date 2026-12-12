@@ -5,6 +5,7 @@
 //                                   recherches sans résultat, questions du bot WhatsApp.
 // Lecture seule : ne modifie aucune donnée. Une seule exécution par jour / semaine (verrou dans « vehicules »).
 const C = require('../../lib/common');
+const R = require('../../lib/registre');
 
 const TO = process.env.DIGEST_TO || process.env.NOTIFY_TO || 'contact@repieces.fr';
 const DAY = 864e5;
@@ -66,7 +67,7 @@ module.exports = async (req, res) => {
     const ventes = C2.filter((c) => (c.paidAt || c.createdAt || 0) > since && !['annulee', 'remboursee'].includes(c.status));
     const volume = ventes.reduce((s, c) => s + (+c.total || 0), 0), comm = ventes.reduce((s, c) => s + (+c.commission || 0) + (+c.fee || 0), 0);
     const annul = C2.filter((c) => (c.updatedAt || 0) > since && ['annulee', 'remboursee'].includes(c.status));
-    const ouvertes = D.filter((d) => d.status === 'ouverte');
+    const ouvertes = D.filter((d) => R.demandeOuverte(d, now));
     const nouvAnn = A.filter((a) => (a.createdAt || a._at) > since && a.status !== 'brouillon');
     const sinceDay = new Date(since).toISOString().slice(0, 10).replace(/-/g, '');
     const { data: ms } = await sb.from('vehicules').select('id,data').like('id', 'miss:%').limit(20000);
@@ -80,6 +81,12 @@ module.exports = async (req, res) => {
     html += kpi([[ventes.length, 'ventes'], [C.eur(volume), 'volume payé'], [C.eur(comm), 'commissions + frais'], [nouvAnn.length, 'nouvelles annonces']]);
     html += h('Ventes de la semaine', ventes.length) + table(ventes.slice(0, 30).map((c) => row([`${C.esc(c.titre)}<br><span style="color:#888;font-size:12px">${nom(c.sellerId)} · ${C.esc(c.status)}</span>`, `${C.eur(+c.total || 0)} · comm. ${C.eur((+c.commission || 0) + (+c.fee || 0))}`])), 'Aucune vente cette semaine.');
     if (annul.length) html += h('Annulations et remboursements', annul.length, '#FDE2E2') + table(annul.map((c) => row([C.esc(c.titre), C.esc(c.annulePar || c.status)])), '');
+    // Registre des demandes non satisfaites : besoins les plus demandés + satisfaction de la semaine.
+    const reg = await R.load(sb).catch(() => []);
+    const top = reg.filter((n) => n.statut === 'ouvert' || n.statut === 'offre_dispo').slice(0, 10);
+    const st = R.stats(D, since, now + 1);
+    html += h('Registre : besoins les plus demandés', top.length) + kpi([[st.creees, 'demandes créées'], [st.satisfaites, 'trouvées sur Repieces'], [st.taux == null ? '—' : Math.round(st.taux * 100) + ' %', 'taux de satisfaction'], [st.delaiMedianJours == null ? '—' : st.delaiMedianJours + ' j', 'délai médian']])
+      + table(top.map((n) => row([`${C.esc(n.label || (n.refs || [])[0] || n.key)}${(n.veh || [])[0] ? ` · <span style="color:#888">${C.esc(n.veh[0])}</span>` : ''}`, `${n.signaux || 0} signal${(n.signaux || 0) > 1 ? 'aux' : ''}${n.statut === 'offre_dispo' ? ' · offre en ligne' : ''}`])), 'Registre vide pour l’instant.');
     html += h('Demandes « Je cherche » non satisfaites', ouvertes.length) + table(ouvertes.slice(0, 20).map((d) => row([`${C.esc(d.label || '')}${d.veh ? ` · <span style="color:#888">${C.esc(d.veh)}</span>` : ''}`, `il y a ${ago(d.createdAt || d._at)}`])), 'Aucune demande ouverte.');
     html += h('Recherches sans résultat (7 j)', miss.length) + table(miss.map((x) => row([`${x.t === 'ref' ? '<code>' + C.esc(x.q) + '</code>' : C.esc(x.q)}`, x.n + ' fois'])), 'Aucune recherche restée sans résultat.');
     html += h('Questions posées au bot WhatsApp (7 j)', questions.length) + (questions.length ? `<ul style="margin:6px 0 14px;padding-left:18px;font-size:14px">${questions.slice(-25).map((q) => `<li style="margin:3px 0">${C.esc(q)}</li>`).join('')}</ul><p style="color:#6E6C82;font-size:13px">À relire : celles où le bot a mal répondu sont des réponses types à améliorer.</p>` : '<p style="color:#6E6C82">Aucune question cette semaine.</p>');

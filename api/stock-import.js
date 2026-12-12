@@ -3,11 +3,14 @@
 //   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, ean?, category?}], mode, defaults, last?, meta? }
 //               → bilan du lot ; au dernier lot (last:true), le rapport complet est archivé dans l'historique.
 //   'history' : 20 derniers imports du compte (bilan + erreurs).
-//   'recherchees' : références et pièces cherchées par les acheteurs (anonyme), pour la marketplace inversée.
+//   'recherchees' : registre des demandes non satisfaites rapproché du stock de la boutique (anonyme).
+//   'besoin-masquer' : { key, afficher? } « Pas pour moi » sur un besoin.
+//   'demandes' / 'prevenir' : acheteurs intéressés par mes annonces / les prévenir.
 // Réservé aux comptes professionnels (garage, magasin, distributeur, fournisseur) et à l'admin.
 const C = require('../lib/common');
 const B = require('../lib/baisse');
 const S = require('../lib/stock');
+const R = require('../lib/registre');
 
 module.exports = C.handler(async (req, res) => {
   const sb = C.admin();
@@ -26,40 +29,56 @@ module.exports = C.handler(async (req, res) => {
   }
   if (b.action === 'recherchees') {
     // Marketplace inversée : ce que les acheteurs cherchent sur REpieces (anonyme : jamais qui cherche).
-    // Sources : recherches par référence ou par texte restées sans résultat (30 j) + demandes « Je cherche » ouvertes (90 j).
-    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
-    const [{ data: ms }, { data: dms }] = await Promise.all([
-      sb.from('vehicules').select('id,data').like('id', 'miss:%').limit(20000),
-      sb.from('demandes').select('data').limit(3000)]);
-    const agg = new Map();
-    for (const r of ms || []) { const [, day, type, ...rest] = r.id.split(':'); if (day < since) continue; if (type !== 'ref' && type !== 'texte') continue; const k = type + ':' + rest.join(':'); const d = r.data || {};
-      const a = agg.get(k) || { type, q: d.q, n: 0, last: 0, veh: [] }; a.n += d.n || 0; if ((d.last || 0) > a.last) { a.last = d.last; a.q = d.q || a.q; }
-      for (const v of d.veh || []) if (!a.veh.includes(v) && a.veh.length < 3) a.veh.push(v); agg.set(k, a); }
-    const recherches = [...agg.values()].filter((x) => x.q && String(x.q).length >= 3).sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
-    const dg = new Map();
-    for (const r of dms || []) { const d = r.data || {}; if (d.status !== 'ouverte' || d.userId === sid) continue; if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
-      const k = (d.vk || '') + '|' + (d.pk || '') + '|' + String(d.label || '').toLowerCase().trim(); const g = dg.get(k) || { label: d.label, veh: d.veh || '', vk: d.vk || '', pk: d.pk || '', n: 0, last: 0 };
-      g.n++; g.last = Math.max(g.last, d.createdAt || 0); dg.set(k, g); }
-    const demandes = [...dg.values()].sort((x, y) => y.n - x.n || y.last - x.last).slice(0, 80);
-    return res.status(200).json({ recherches, demandes });
+    // Source : le registre des demandes non satisfaites (lib/registre), rapproché du stock de la boutique
+    // (en ligne, stock privé, brouillon, suspendue). Aucun objectif ni classement : une simple aide.
+    const [needs, { data: mine }] = await Promise.all([R.load(sb),
+      sb.from('annonces').select('id,data').eq('data->>sellerId', sid).in('data->>status', ['active', 'stock', 'brouillon', 'retiree']).limit(5000)]);
+    const stock = (mine || []).map((r) => ({ ...(r.data || {}), id: r.id }));
+    const masques = new Set(Array.isArray(seller.besoinsMasques) ? seller.besoinsMasques : []);
+    const ouverts = needs.filter((n) => n.statut === 'ouvert' || n.statut === 'offre_dispo');
+    const pourVous = [], autres = [];
+    for (const n of ouverts) {
+      if (masques.has(n.key)) continue;
+      const hits = [];
+      for (const a of stock) { const m = R.match(n, a); if (m !== 'aucun') hits.push({ aid: a.id, titre: a.titre, status: a.status, niveau: m }); if (hits.length >= 3) break; }
+      const v = { ...R.vuePro(n), offreEnLigne: n.statut === 'offre_dispo' };
+      if (hits.length) pourVous.push({ ...v, stock: hits.sort((x, y) => (x.niveau === 'confirme' ? 0 : 1) - (y.niveau === 'confirme' ? 0 : 1)) });
+      else if (autres.length < 150) autres.push(v);
+    }
+    // Ancien format (écran actuel) : recherches anonymes et demandes, conservés le temps de la nouvelle interface.
+    const recherches = ouverts.filter((n) => n.src && n.src.recherche + n.src.wa > 0 && !(n.src.demande + n.src.alerte)).slice(0, 80)
+      .map((n) => ({ type: String(n.key).startsWith('ref:') ? 'ref' : 'texte', q: n.label, n: n.signaux, last: n.last, veh: (n.veh || []).slice(0, 3) }));
+    const demandes = ouverts.filter((n) => n.src && n.src.demande > 0).slice(0, 80)
+      .map((n) => ({ label: n.label, veh: (n.veh || [])[0] || '', vk: n.vk || '', pk: n.pk || '', n: n.personnes || n.src.demande, last: n.last }));
+    return res.status(200).json({ pourVous: pourVous.slice(0, 100), autres, masques: masques.size, recherches, demandes });
+  }
+  if (b.action === 'besoin-masquer') {
+    // « Pas pour moi » : le besoin disparaît de la liste de la boutique (réversible avec afficher:true).
+    const key = String(b.key || '').slice(0, 120); if (!key) throw C.httpErr(400, 'Besoin manquant');
+    const set = new Set(Array.isArray(seller.besoinsMasques) ? seller.besoinsMasques : []);
+    if (b.afficher) set.delete(key); else set.add(key);
+    await C.patchDoc(sb, 'comptes', sid, { besoinsMasques: [...set].slice(-500) });
+    return res.status(200).json({ ok: true, masques: set.size });
   }
   if (b.action === 'demandes' || b.action === 'prevenir') {
     // Rapproche le stock du vendeur des recherches acheteurs (alertes + « Je cherche »), sans révéler qui cherche.
-    const norm = (r) => String(r || '').replace(/[\s.\-]/g, '').toUpperCase();
-    const mots = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3));
     let q = sb.from('annonces').select('id,data').eq('data->>sellerId', sid).in('data->>status', b.action === 'prevenir' ? ['active'] : ['active', 'stock', 'brouillon', 'retiree']).limit(5000);
     if (b.action === 'prevenir') q = q.eq('id', String(b.aid || ''));
     const { data: ann } = await q;
-    const [{ data: als }, { data: dms }] = await Promise.all([sb.from('alertes').select('data').limit(5000), sb.from('demandes').select('data').limit(3000)]);
-    const alertes = (als || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== sid && x.type !== 'suivi');
-    const demandes = (dms || []).map((r) => r.data || {}).filter((x) => x.userId && x.userId !== sid && x.status === 'ouverte');
+    const [{ data: als }, { data: dms }] = await Promise.all([sb.from('alertes').select('data').limit(10000), sb.from('demandes').select('data').limit(5000)]);
+    const now = Date.now();
+    const alertes = (als || []).map((r) => r.data || {}).filter((x) => R.alerteBesoin(x) && x.userId !== sid);
+    const demandes = (dms || []).map((r) => r.data || {}).filter((x) => R.demandeOuverte(x, now) && x.userId !== sid);
     const res2 = {};
+    // Règle de rapprochement unique (lib/registre) : « confirme » = fiable, « a_verifier » = à vérifier.
     for (const row of ann || []) {
-      const a = row.data || {}; const refs = new Set((a.refs || []).map(norm)); const compat = new Set((a.compat || []).map(String)); const mt = mots(a.titre);
+      const a = { ...(row.data || {}), id: row.id };
       const qui = new Set(); let fiable = false; const exemples = [];
-      for (const al of alertes) { const byRef = al.ref && refs.has(norm(al.ref)); if (byRef || (al.vk && compat.has(String(al.vk)) && (!al.pk || !a.pk || al.pk === a.pk))) { qui.add(al.userId); fiable = true; if (exemples.length < 3) exemples.push(al.label || al.ref || ''); } }
-      for (const d of demandes) { const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(norm).filter((x) => x.length >= 5); const byRef = toks.some((x) => refs.has(x)); const commun = [...mots(d.label)].filter((w) => mt.has(w)).length; const byVeh = d.vk && compat.has(String(d.vk)) && (d.pk ? d.pk === a.pk : commun >= 1);
-        if (byRef || byVeh || commun >= 2) { qui.add(d.userId); if (byRef || byVeh) fiable = true; if (exemples.length < 3) exemples.push([d.label, d.veh].filter(Boolean).join(' · ')); } }
+      for (const s2 of [...alertes, ...demandes]) {
+        const m = R.match(s2, a); if (m === 'aucun') continue;
+        qui.add(s2.userId); if (m === 'confirme') fiable = true;
+        if (exemples.length < 3) exemples.push([s2.label || s2.ref, s2.veh].filter(Boolean).join(' · '));
+      }
       if (qui.size) res2[row.id] = { n: qui.size, users: [...qui], fiable, exemples, status: a.status };
     }
     if (b.action === 'demandes') return res.status(200).json({ match: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, v.n])), detail: Object.fromEntries(Object.entries(res2).map(([k, v]) => [k, { n: v.n, fiable: v.fiable, exemples: v.exemples, status: v.status }])) });

@@ -3,6 +3,7 @@
 // puis écrit au bon destinataire. Rien n'est envoyé deux fois pour le même événement (sauf messages, regroupés).
 // Types : offre, offre_reponse, expedie, message, litige, retour, demande, annonce (alertes acheteurs).
 const C = require('../lib/common');
+const R = require('../lib/registre');
 
 const ADMIN = process.env.NOTIFY_TO || 'contact@repieces.fr';
 const btn = (label, hash) => C.mailBtn(label, `${C.APP_URL}/${hash || ''}`);
@@ -71,14 +72,17 @@ module.exports = C.handler(async (req, res) => {
     if (await once(sb, `demande:${id}`)) { await C.sendMail({ to: ADMIN, subject: `Je cherche : ${d.label || d.texte || 'pièce'}`, title: 'Nouvelle demande « Je cherche »', note: false, html: `<p>${C.esc(d.label || '')} ${d.texte ? '— ' + C.esc(String(d.texte).slice(0, 300)) : ''}</p>` }); sent++; }
     // Stock privé des pros : proposer au vendeur de compléter l'annonce quand une pièce correspond de façon fiable
     if (await once(sb, `demande-stock:${id}`)) {
-      const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
-      const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(N).filter((x) => x.length >= 5);
+      // Seulement les correspondances fiables (règle unique lib/registre : « confirme »), jamais sur le texte seul.
       const { data: st } = await sb.from('annonces').select('id,data').eq('data->>status', 'stock').limit(20000);
       const vendeurs = new Map();
-      for (const row of st || []) { const a = row.data || {}; if (!a.sellerId || a.sellerId === me) continue;
-        const refs = new Set((a.refs || []).map(N)); const byRef = toks.some((x) => refs.has(x)); const byVeh = d.vk && d.pk && (a.compat || []).map(String).includes(String(d.vk)) && a.pk === d.pk;
-        if (!byRef && !byVeh) continue; if (!vendeurs.has(a.sellerId)) vendeurs.set(a.sellerId, []); vendeurs.get(a.sellerId).push(a); }
+      for (const row of st || []) { const a = { ...(row.data || {}), id: row.id }; if (!a.sellerId || a.sellerId === me) continue;
+        if (R.match(d, a) !== 'confirme') continue;
+        if (!vendeurs.has(a.sellerId)) vendeurs.set(a.sellerId, []); vendeurs.get(a.sellerId).push(a); }
       for (const [sid, list] of [...vendeurs].slice(0, 30)) {
+        // Au plus 3 e-mails immédiats par jour et par boutique : le reste attend le récap facultatif du lundi.
+        const jour = new Date().toISOString().slice(0, 10); let place = false;
+        for (let i = 1; i <= 3 && !place; i++) place = await once(sb, `pro-jour:${sid}:${jour}:${i}`);
+        if (!place) continue;
         sent += +(await mailTo(sb, sid, { pref: 'alertes', subject: `Un acheteur cherche une pièce de votre stock : ${list[0].titre}`, title: 'Une recherche correspond à votre stock',
           html: `<p>Un acheteur cherche « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. Votre stock privé contient <b>${C.esc(list[0].titre)}</b>${list.length > 1 ? ` et ${list.length - 1} autre(s) pièce(s) correspondante(s)` : ''}.</p><p>Complétez l’annonce (photos, état, prix, disponibilité) pour la proposer. Votre stock reste confidentiel tant que vous ne publiez pas.</p>${btn('Compléter mon annonce', '#stock')}` }));
       }
@@ -87,19 +91,18 @@ module.exports = C.handler(async (req, res) => {
     const a = await C.getDoc(sb, 'annonces', id);
     if (!a || a.sellerId !== me || a.status !== 'active') throw C.httpErr(403, 'Accès refusé');
     if (await once(sb, `annonce:${id}`)) {
-      const { data } = await sb.from('alertes').select('data').limit(2000);
-      const compat = new Set((a.compat || []).map(String));
-      const refs = new Set((a.refs || []).map((r) => String(r).replace(/[\s.\-]/g, '').toUpperCase()));
+      const { data } = await sb.from('alertes').select('data').limit(10000);
       const seen = new Set();
+      // Règle de rapprochement unique (lib/registre). « confirme » seulement sur données de correspondance ; sinon « à vérifier ».
+      const compatTxt = (m) => m === 'confirme' ? 'Les références correspondent : vérifiez tout de même votre plaque sur la fiche.' : 'Compatibilité à vérifier avec votre plaque sur la fiche avant d’acheter.';
+      const etat = C.etatTxt(a) ? ` (${C.esc(C.etatTxt(a))})` : '';
       for (const row of data || []) {
         const al = row.data || {};
-        if (!al.userId || al.userId === me || seen.has(al.userId)) continue;
-        const byRef = al.ref && refs.has(String(al.ref).replace(/[\s.\-]/g, '').toUpperCase());
-        const byVeh = al.vk && compat.has(String(al.vk)) && (!al.pk || !a.pk || al.pk === a.pk);
-        if (!byRef && !byVeh) continue;
+        if (!R.alerteBesoin(al) || al.userId === me || seen.has(al.userId)) continue;
+        const m = R.match(al, a); if (m === 'aucun') continue;
         seen.add(al.userId);
         sent += +(await mailTo(sb, al.userId, { pref: 'alertes', subject: `La pièce que vous cherchez est en ligne : ${a.titre}`, title: 'La pièce que vous cherchez est en ligne',
-          html: `<p>La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${al.label ? ` (votre alerte : ${C.esc(al.label)})` : ''}. Les pièces de déstockage partent vite.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
+          html: `<p>La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${etat}${al.label ? `, pour votre alerte « ${C.esc(al.label)} »` : ''}.</p><p>${compatTxt(m)} Le paiement reste bloqué jusqu’à la réception.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 50) break;
       }
       // Abonnés de la boutique (« Suivre ce vendeur ») : prévenus des nouvelles pièces
@@ -112,25 +115,16 @@ module.exports = C.handler(async (req, res) => {
           html: `<p><b>${C.esc((vend && vend.nom) || 'Un vendeur')}</b> vient de publier « ${C.esc(a.titre)} » à <b>${C.eur(+a.prix)}</b>.</p>${btn('Voir la pièce', '#annonce-' + a.id)}<p class="rp-m" style="font-size:14px;color:#8E8E93">Vous suivez cette boutique. Arrêtez à tout moment depuis la boutique ou Compte → E-mails.</p>` }));
         if (seen.size >= 120) break;
       }
-      // Demandes « Je cherche » ouvertes : même véhicule + pièce, même réf / Eurocode, ou désignation qui correspond
-      const N = (s) => String(s || '').replace(/[\s.\-]/g, '').toUpperCase();
-      const W = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3);
-      if (a.eurocode) refs.add(N(a.eurocode));
-      const titre = new Set(W(`${a.titre} ${a.marque || ''}`));
-      const { data: dm } = await sb.from('demandes').select('data').limit(2000);
+      // Demandes « Je cherche » ouvertes (90 j, ou prolongées) : même règle de rapprochement.
+      const { data: dm } = await sb.from('demandes').select('data').limit(5000);
+      const now = Date.now();
       for (const row of dm || []) {
         const d = row.data || {};
-        if (!d.userId || d.userId === me || d.status !== 'ouverte' || seen.has(d.userId)) continue;
-        if (d.createdAt && Date.now() - d.createdAt > 90 * 864e5) continue;
-        const toks = String(`${d.label || ''} ${d.texte || ''}`).toUpperCase().split(/[^A-Z0-9.\-]+/).map(N).filter((x) => x.length >= 5);
-        const byRef = toks.some((x) => refs.has(x));
-        const byVeh = d.vk && compat.has(String(d.vk)) && (!d.pk || !a.pk || d.pk === a.pk);
-        const lw = W(d.label);
-        const byTxt = (d.vk ? compat.has(String(d.vk)) : true) && lw.length > 0 && lw.every((w) => titre.has(w));
-        if (!byRef && !byVeh && !byTxt) continue;
+        if (!R.demandeOuverte(d, now) || d.userId === me || seen.has(d.userId)) continue;
+        const m = R.match(d, a); if (m === 'aucun') continue;
         seen.add(d.userId);
         sent += +(await mailTo(sb, d.userId, { pref: 'alertes', subject: `Une pièce correspond à votre demande : ${a.titre}`, title: 'Une pièce correspond à votre demande',
-          html: `<p>Vous cherchiez « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>. Vérifiez la compatibilité avec votre plaque avant d’acheter.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
+          html: `<p>Vous cherchiez « ${C.esc(d.label || 'une pièce')} »${d.veh ? ` pour ${C.esc(d.veh)}` : ''}. La pièce « ${C.esc(a.titre)} » vient d’être publiée à <b>${C.eur(+a.prix)}</b>${etat}.</p><p>${compatTxt(m)} Vous l’avez trouvée ? Clôturez votre demande dans l’appli pour ne plus recevoir d’e-mails.</p>${btn('Voir la pièce', '#annonce-' + a.id)}` }));
         if (seen.size >= 80) break;
       }
     }
