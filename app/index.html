@@ -1626,6 +1626,7 @@ function render(){ if(typeof applyContenus==='function') applyContenus();
   $('#banner').innerHTML = (S.acting&&typeof actingBar==='function'?actingBar():'')+(cfg().banner?`<div class="banner">${esc(cfg().banner)}</div>`:'');
   $('#view').innerHTML = ({acheter:viewAcheter,vendre:viewVendre,commandes:viewCommandes,compte:viewCompte,annonces:viewAnnonces,admin:viewAdmin,connexion:viewConnexion,stock:viewStock,import:viewImport,pro:viewPro,legal:viewLegal,aide:viewAide,messages:viewMessages})[S.route]();
   if(S.route==='acheter'){ const pi=$('#plateIn'); if(pi) pi.value=S.plate; }
+  if(S.route==='annonces') fillPhotoCatMine();
   if(S.deepId&&S.loaded){ const id=S.deepId; S.deepId=null; if(S.annonces.find(a=>a.id===id)) setTimeout(()=>openAnnonce(id),100); }
   if(S.deepShop&&S.loaded){ const id=S.deepShop; S.deepShop=null; setTimeout(()=>openShop(id),100); }
   if(S.route==='compte'&&$('#qrBox')&&isLogged()) renderQr($('#qrBox'),SHARE_BASE+'#parrain-'+myRefCode());
@@ -1774,8 +1775,14 @@ function compatPill(s){ return s==='ok'?`<span class="compat ok"><i>✓</i>Compa
 
 /* ---------- Fiche annonce ---------- */
 /* Annonce publiée avant la photo catalogue : quand son vendeur l'ouvre, on va chercher l'image TecDoc une fois. */
-async function fillPhotoCat(a){ const ref=(a.refs||[])[0]; if(a.sellerId!==S.me||S.mode!=='db'||!ref||a._pcBusy) return; if(a.photoCat||(a.photoCat===''&&Date.now()-(a.photoCatAt||0)<10*60e3)) return; a._pcBusy=true;
-  try{ const r=await apiCall('/oem',{action:'piece',ref,marque:a.marque||''}); if(r&&'img' in r){ a.photoCat=r.img||''; a.photoCatAt=Date.now(); await dbUpdate('annonces',a.id,{photoCat:a.photoCat,photoCatAt:a.photoCatAt}); if(a.photoCat&&S.lastOpened===a.id) openAnnonce(a.id); } }catch(e){} finally{ a._pcBusy=false; } }
+/* Mes annonces : photo catalogue TecDoc posée d'office sur les pièces neuves qui n'en ont pas encore (brouillons d'étagère, dépôts en rafale),
+   sans attendre que le vendeur ouvre chaque annonce. 25 au plus par passage, au plus un passage toutes les 10 minutes ; /api/oem répond depuis son cache. */
+async function fillPhotoCatMine(){ if(S.mode!=='db'||!isLogged()||S._pcMine||Date.now()-(S._pcMineAt||0)<10*60e3) return; S._pcMine=true; S._pcMineAt=Date.now(); let n=0;
+  try{ const todo=S.annonces.filter(a=>a.sellerId===S.me&&(a.etat==='neuf-emballe'||a.etat==='neuf-sans-emballage')&&(a.refs||[]).length&&!a.photoCat&&!['vendue','retiree','refusee'].includes(a.status)&&!(a.photoCat===''&&Date.now()-(a.photoCatAt||0)<10*60e3)).slice(0,25);
+    for(const a of todo){ await fillPhotoCat(a,true).catch(()=>{}); if(a.photoCat) n++; } }
+  finally{ S._pcMine=false; } if(n&&S.route==='annonces'&&!$('#sheet.show')) render(); }
+async function fillPhotoCat(a,sansIa){ const ref=(a.refs||[])[0]; if(a.sellerId!==S.me||S.mode!=='db'||!ref||a._pcBusy) return; if(a.photoCat||(a.photoCat===''&&Date.now()-(a.photoCatAt||0)<10*60e3)) return; a._pcBusy=true;
+  try{ const r=await apiCall('/oem',{action:'piece',ref,marque:a.marque||'',...(sansIa?{sansIa:true}:{})}); if(r&&'img' in r){ a.photoCat=r.img||''; a.photoCatAt=Date.now(); await dbUpdate('annonces',a.id,{photoCat:a.photoCat,photoCatAt:a.photoCatAt}); if(a.photoCat&&S.lastOpened===a.id) openAnnonce(a.id); } }catch(e){} finally{ a._pcBusy=false; } }
 function openAnnonce(id){
   const a=S.annonces.find(x=>x.id===id); if(!a) return; S.lastOpened=id; countView(a); fillPhotoCat(a);
   const mine=a.sellerId===S.me; const pk=S.veh&&matchPart(S.veh,a); const v=a.vendeur||{}; const sc=compteOf(a.sellerId);
