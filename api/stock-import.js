@@ -1,6 +1,6 @@
 // POST /api/stock-import — import de stock professionnel (fichier Excel/CSV ou copier-coller), par lots de 500 lignes.
 // body.action :
-//   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, ean?, category?}], mode, defaults, last?, meta? }
+//   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, poids?, ean?, category?}], mode, defaults, last?, meta? }
 //               → bilan du lot ; au dernier lot (last:true), le rapport complet est archivé dans l'historique.
 //   'history' : 20 derniers imports du compte (bilan + erreurs).
 //   'recherchees' : références et pièces cherchées par les acheteurs (anonyme), pour la marketplace inversée.
@@ -73,7 +73,7 @@ module.exports = C.handler(async (req, res) => {
       if (!c || !c.email || (c.notifs && c.notifs.alertes === false)) continue;
       const d = a.data;
       await C.sendMail({ to: c.email, subject: `Une pièce correspond à votre recherche : ${d.titre}`, title: 'Ce que vous cherchez est disponible',
-        html: `<p><b>${C.esc(d.vendeur && d.vendeur.nom || 'Un vendeur')}</b> propose <b>${C.esc(d.titre)}</b> à <b>${C.eur(+d.prix)}</b>, pièce neuve jamais montée.</p><p>Vérifiez la compatibilité avec votre plaque avant d’acheter : le paiement reste bloqué jusqu’à la réception.</p>${C.mailBtn('Voir la pièce', `${C.APP_URL}/#annonce-${a.id}`)}` });
+        html: `<p><b>${C.esc(d.vendeur && d.vendeur.nom || 'Un vendeur')}</b> propose <b>${C.esc(d.titre)}</b> à <b>${C.eur(+d.prix)}</b>${C.etatTxt(d) ? ', ' + C.etatTxt(d) : ''}.</p><p>Vérifiez la compatibilité avec votre plaque avant d’acheter : le paiement reste bloqué jusqu’à la réception.</p>${C.mailBtn('Voir la pièce', `${C.APP_URL}/#annonce-${a.id}`)}` });
       envoyes++;
     }
     return res.status(200).json({ envoyes });

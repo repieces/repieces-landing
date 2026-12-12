@@ -14,6 +14,7 @@ const C = require('../lib/common');
 const STOCK = require('../lib/stock');
 
 const CATS = ['filtration', 'freinage', 'moteur', 'transmission', 'suspension', 'carrosserie', 'vitrage', 'eclairage', 'electrique', 'autre'];
+const TAILLE_CAT = { filtration: 'S', freinage: 'M', moteur: 'M', transmission: 'M', suspension: 'L', carrosserie: 'L', vitrage: 'XL', eclairage: 'L', electrique: 'L', autre: 'M' };
 const ETAT = { new_boxed: 'neuf-emballe', new_unboxed: 'neuf-sans-emballage', used: 'occasion', 'neuf-emballe': 'neuf-emballe', 'neuf-sans-emballage': 'neuf-sans-emballage', occasion: 'occasion' };
 const MAX_ITEMS = 500;
 
@@ -44,7 +45,7 @@ async function sellerFromKey(sb, req) {
 
 function publicListing(a) {
   return { listing_id: a.id, ref: (a.refs || [])[0] || '', refs: a.refs || [], designation: a.titre, brand: a.marque || '', category: a.cat, condition: a.etat,
-    qty: a.qte, price: a.prix, public_price: a.prixRef || null, pickup: !!a.retrait, pickup_only: C.pickupOnly(a), weight_kg: +a.poids > 0 ? +a.poids : null,
+    qty: a.qte, price: a.prix, public_price: a.prixRef || null, weight_kg: +a.poids > 0 ? +a.poids : null, pickup: !!a.retrait, pickup_only: C.pickupOnly(a),
     auto_markdown: a.baisse && a.baisse.on ? { min_price: a.baisse.plancher, pct: a.baisse.pct, days: a.baisse.jours, paused: !!a.baisse.suspendu } : null, status: a.status, external_id: a.externalId || null,
     seller: a.vendeur ? { name: a.vendeur.nom, city: a.vendeur.ville, postcode: a.vendeur.cp } : null,
     url: `${C.APP_URL}/#annonce-${a.id}`, updated_at: a.updatedAt || a.createdAt || null };
@@ -73,9 +74,9 @@ async function routeStockPost(sb, req, seller) {
   const source = str((req.json && req.json.source) || 'api', 30).toLowerCase() || 'api';
   // Même moteur que l'import de fichier : identité vendeur + marque + référence, lecture et écriture groupées.
   const rows = items.map((it, i) => ({ line: i, ref: it && it.ref, marque: it && it.brand, qty: it && it.qty, price: it && it.price, public_price: it && it.public_price,
-    designation: it && (it.designation || it.title), ean: it && it.ean, category: it && it.category, refs: it && it.refs, photos: it && it.photos, external_id: it && it.external_id,
+    poids: it && (it.weight_kg != null ? it.weight_kg : it.weight != null ? it.weight : it.poids), designation: it && (it.designation || it.title), ean: it && it.ean, category: it && it.category, refs: it && it.refs, photos: it && it.photos, external_id: it && it.external_id,
     etat: it && ETAT[it.condition], // état propre à chaque article (avant : celui du 1er article s'appliquait à tout le lot)
-    min_price: it && it.min_price, auto_markdown: it && it.auto_markdown, weight_kg: it && it.weight_kg }));
+    min_price: it && it.min_price, auto_markdown: it && it.auto_markdown }));
   let r;
   // Baisse automatique : auto_markdown:true + min_price (plancher obligatoire) → préréglage −10 % tous les 15 jours.
   try { r = await STOCK.upsertStock(sb, seller, rows, { mode: 'set', source, defaults: { allowNoBrand: true, keepEtat: true, etat: 'neuf-emballe' } }); }

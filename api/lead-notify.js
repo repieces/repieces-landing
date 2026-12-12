@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     ['Date', r.created_at ? new Date(r.created_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) : ''],
   ].filter(([, v]) => v);
 
-  const subject = `Repieces — nouvelle inscription ${r.profil === 'pro' ? 'PRO' : 'particulier'} : ${r.nom || r.email || ''}`;
+  const subject = `Repieces · nouvelle inscription ${r.profil === 'pro' ? 'PRO' : 'particulier'} : ${r.nom || r.email || ''}`;
   const text = rows.map(([k, v]) => `${k} : ${v}`).join('\n') + '\n\nVoir toutes les inscriptions : Supabase → Table Editor → leads';
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#17152A">
   <h2 style="margin:0 0 12px;color:#5B21B6">Nouvelle inscription sur repieces.fr</h2>

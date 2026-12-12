@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Repieces — La marketplace des pièces auto neuves à prix cassé</title>
-<meta name="description" content="Repieces arrive : pièces auto neuves inutilisées (erreurs de commande, pièces non retournables, stocks dormants) à prix cassé, compatibilité vérifiée par plaque, paiement protégé. Inscrivez-vous pour l'ouverture.">
+<title>Repieces — pièces auto et moto jamais montées, d’occasion et reconditionnées</title>
+<meta name="description" content="Achetez et revendez des pièces auto et moto jamais montées, d’occasion ou reconditionnées. Entrez votre plaque : on vous dit si la pièce va sur votre véhicule. Paiement bloqué jusqu’à réception.">
 <meta property="og:title" content="Repieces — REcyclez. REvendez. REpieces.">
-<meta property="og:description" content="La marketplace des pièces auto neuves inutilisées. Une plaque pour acheter, une photo pour vendre.">
+<meta property="og:description" content="La marketplace des pièces auto et moto jamais montées, d’occasion et reconditionnées. Une plaque pour acheter, une photo pour vendre.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://repieces.fr/">
 <meta property="og:locale" content="fr_FR">
@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B21B6'/%3E%3Cpath d='M20 46V18h13a9 9 0 0 1 3 17.5L43 46h-8l-6-9h-2v9z' fill='%23fff'/%3E%3Ccircle cx='46' cy='21' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Repieces","url":"https://repieces.fr/","email":"contact@repieces.fr","description":"Marketplace française des pièces auto neuves inutilisées, à prix cassé.","address":{"@type":"PostalAddress","addressLocality":"Nanterre","postalCode":"92000","addressCountry":"FR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Repieces","url":"https://repieces.fr/","email":"contact@repieces.fr","description":"Marketplace française des pièces auto et moto jamais montées, d’occasion et reconditionnées.","address":{"@type":"PostalAddress","addressLocality":"Nanterre","postalCode":"92000","addressCountry":"FR"}}</script>
 <style>
 :root{--violet:#5B21B6;--violet-soft:#F1ECFB;--blue:#1D4ED8;--blue-soft:#E8EFFF;--ink:#17152A;--muted:#6E6C82;--line:#E7E6EF;--bg:#F8F8FB;--card:#fff;--ok:#0E8A5F;--ok-soft:#E4F6EE;--bad:#B91C1C;--display:'Plus Jakarta Sans',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--r:16px;--sh:0 1px 2px rgba(23,21,42,.05),0 12px 32px -18px rgba(23,21,42,.22)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -85,39 +85,65 @@ label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bot
 footer{padding:26px 0 40px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line);margin-top:10px}
 footer p{margin:6px 0}
 footer .slogs{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-weight:600;color:var(--ink);margin-bottom:10px}
+.hdr-cta{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;font-family:var(--display);background:var(--violet);color:#fff;text-decoration:none}
+.search{display:flex;gap:8px;max-width:600px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--sh)}
+.search .input{border:0;padding:12px 10px;font-size:17px;min-width:0}
+.search .input:focus{outline:0}
+.search:focus-within{outline:2px solid var(--violet);outline-offset:1px}
+.search .btn{width:auto;flex:none;white-space:nowrap;padding:12px 18px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:13px;color:var(--muted);align-items:center}
+.ex a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;color:var(--ink);text-decoration:none;font-weight:600}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:600px;margin-top:14px}
+.alt a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:800;font-size:15px}
+.alt a span{font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--muted)}
+.since{font-size:13px;color:var(--muted);margin:12px 0 0}
+.since b{color:var(--ink)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cta-row .btn{width:auto;text-decoration:none;display:inline-flex}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--line)}
+h1.big{white-space:normal;font-size:clamp(28px,7.6vw,48px);line-height:1.05}
+.slogan{font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink);margin:0}
+.slogan b{color:var(--violet)}
+@media(max-width:420px){.search{flex-direction:column}.search .btn{width:100%}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5B21B6"/><path d="M20 46V18h13a9 9 0 0 1 3 17.5L43 46h-8l-6-9h-2v9z" fill="#fff"/><circle cx="46" cy="21" r="4" fill="#fff"/></svg><span class="word"><b>RE</b>pieces</span></a>
-  <span class="pill">Ouverture prochainement</span>
+  <a class="hdr-cta" href="https://app.repieces.fr/">Ouvrir l’app</a>
 </div></header>
 
 <main class="wrap">
   <div class="hero">
-    <span class="pill ok">Nouveau · pièces auto neuves à prix cassé</span>
-    <h1><b>RE</b>cyclez. <b>RE</b>vendez. <b>RE</b>pieces.</h1>
-    <p class="sub"><b>La marketplace des pièces auto neuves inutilisées.</b> Erreurs de commande, pièces non retournables, stocks qui dorment chez les garages et magasins : elles trouvent preneur ici, à prix cassé, avec compatibilité vérifiée par plaque et paiement protégé.</p>
-    <div class="cta">
-      <a class="bigbtn" href="#acheter"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>J’achète<small>moins cher, compatible garanti</small></a>
-      <a class="bigbtn blue" href="#vendre"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span style="white-space:nowrap">Je <span class="re" style="color:#fff">RE</span>vends</span><small>mon stock dormant devient du cash</small></a>
+    <p class="slogan"><b>RE</b>cyclez. <b>RE</b>vendez. <b>RE</b>pieces.</p>
+    <h1 class="big">La bonne pièce auto ou moto, moins chère, du premier coup.</h1>
+    <p class="sub"><b>Pièces jamais montées, d’occasion ou reconditionnées</b>, vendues par des garages, des magasins et des particuliers. Entrez votre plaque : on vous dit si la pièce va sur votre véhicule.</p>
+    <form class="search" action="https://app.repieces.fr/" method="get" role="search">
+      <label for="q" class="hp">Plaque, référence ou pièce</label>
+      <input class="input" id="q" name="q" placeholder="Plaque (AB-123-CD), référence ou pièce" autocomplete="off" autocapitalize="characters" maxlength="80" required>
+      <button class="btn" type="submit">Trouver mes pièces</button>
+    </form>
+    <p class="ex">Exemples : <a href="https://app.repieces.fr/?q=plaquettes%20de%20frein">plaquettes de frein</a><a href="https://app.repieces.fr/?q=r%C3%A9troviseur">rétroviseur</a><a href="https://app.repieces.fr/?q=batterie">batterie</a></p>
+    <div class="alt">
+      <a href="https://app.repieces.fr/#vendre">Vendre une pièce<span>Une photo de la boîte suffit</span></a>
+      <a href="https://app.repieces.fr/#import">Déstocker en pro<span>Fichier, scan ou logiciel de gestion</span></a>
     </div>
-    <p class="line">Une plaque pour acheter, une photo pour vendre.</p>
     <div class="trust">
       <span class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5h14l2 5v6H3z"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/></svg>Compatibilité vérifiée par plaque</span>
       <span class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Paiement bloqué jusqu’à réception</span>
-      <span class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>Étiquette d’envoi générée</span>
+      <span class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>Envoi en point relais ou retrait en magasin</span>
       <span class="tchip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vendeurs à identité vérifiée</span>
     </div>
+    <p class="since">Porté par <b>Espace Auto 92</b>, pièces auto à Nanterre depuis 2017.</p>
   </div>
 
   <section>
     <h2>Comment ça marche</h2>
     <p class="lead">Simple comme une petite annonce, sûr comme un magasin.</p>
     <div class="steps">
-      <div class="step"><div class="n">1</div><b>Votre plaque</b><span>On identifie votre véhicule et on ne vous montre que les pièces compatibles, références OEM et équivalences.</span></div>
-      <div class="step"><div class="n">2</div><b>Les offres à prix cassé</b><span>Pièces neuves de particuliers et de pros, prix magasin barré, vendeur vérifié, question au vendeur ou à l’assistant.</span></div>
-      <div class="step"><div class="n">3</div><b>Paiement protégé</b><span>L’argent est bloqué jusqu’à réception. Étiquette générée, le vendeur expédie sous 48 h — ou retrait en magasin avec code.</span></div>
+      <div class="step"><div class="n">1</div><b>Votre plaque</b><span>On identifie votre véhicule. Chaque annonce indique si la pièce est compatible, à vérifier ou non compatible.</span></div>
+      <div class="step"><div class="n">2</div><b>Les offres</b><span>Pièces jamais montées, d’occasion ou reconditionnées, de pros et de particuliers vérifiés. Un doute ? Posez la question avant d’acheter.</span></div>
+      <div class="step"><div class="n">3</div><b>Paiement protégé</b><span>L’argent est bloqué jusqu’à réception. Le vendeur expédie sous 48 h ouvrées avec l’étiquette fournie, ou vous retirez la pièce en magasin avec un code.</span></div>
     </div>
     <p class="slog"><span class="re">RE</span>donnez une chance à vos pièces.</p>
   </section>
@@ -129,9 +155,9 @@ footer .slogs{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;fo
         <p class="lead">Garages, magasins, distributeurs : chaque pièce qui dort sur une étagère est un acheteur qui attend.</p>
         <ul class="b">
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Mettez des centaines de références en ligne d’un coup : fichier Excel, PDF, dictée ou scan des boîtes.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Prix cassé proposé automatiquement à partir du prix public moyen.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vous fixez le prix. Baisse automatique en option, toujours avec un prix plancher.</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Aucun abonnement : 5 % de commission, uniquement quand c’est vendu.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Envoi avec étiquette générée ou remise en main propre au comptoir, virement sous 48 h.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Envoi avec l’étiquette fournie ou remise en main propre au comptoir. L’argent vous est versé après la réception par l’acheteur.</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Connexion à votre logiciel de gestion : le stock mort part en ligne tout seul.</li>
         </ul>
       </div>
@@ -143,47 +169,31 @@ footer .slogs{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;fo
           <div class="row"><div><label for="pEmail">E-mail</label><input class="input" id="pEmail" name="email" type="email" required placeholder="contact@garage.fr" autocomplete="email" inputmode="email"></div><div><label for="pTel">Téléphone</label><input class="input" id="pTel" name="tel" type="tel" placeholder="06 …" autocomplete="tel" inputmode="tel"></div></div>
           <div class="row"><div><label for="pVille">Ville</label><input class="input" id="pVille" name="ville" placeholder="Nanterre" autocomplete="address-level2"></div><div><label for="pStock">Stock dormant estimé</label><select class="input" id="pStock" name="message"><option value="">Je ne sais pas</option><option>moins de 50 références</option><option>50 à 200 références</option><option>200 à 1 000 références</option><option>plus de 1 000 références</option></select></div></div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
-          <button class="btn blue" type="submit">Réserver ma place vendeur · 0 € de frais d’entrée</button>
-          <p class="help">Les premiers pros inscrits sont mis en avant à l’ouverture et accompagnés pour l’import de leur stock.</p>
+          <button class="btn blue" type="submit">Être rappelé pour importer mon stock</button>
+          <p class="help">Gratuit et sans engagement : on vous aide à mettre votre stock en ligne. Ou faites-le vous-même tout de suite : <a href="https://app.repieces.fr/#import">importer mon stock</a>.</p>
           <p class="err"></p>
-          <div class="ok-msg">Merci ! Vous êtes sur la liste des vendeurs fondateurs. On vous recontacte avant l’ouverture.</div>
+          <div class="ok-msg">Merci ! On vous rappelle pour préparer l’import de votre stock.</div>
         </form>
       </div>
     </div>
   </section>
 
   <section id="acheter">
-    <div class="two">
-      <div>
-        <h2>Particuliers : la bonne pièce, moins chère, sans risque</h2>
-        <p class="lead">Pas besoin de connaître la référence : votre plaque suffit.</p>
-        <ul class="b">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Pièces neuves, souvent encore emballées, à 20 à 60 % sous le prix magasin.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Compatibilité vérifiée, un doute ? L’assistant répond avant d’acheter.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Argent bloqué jusqu’à réception, pièce non conforme = remboursée.</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vous aussi vous avez une pièce achetée par erreur ? Une photo de la boîte et elle est en vente.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <form data-lead="particulier" novalidate>
-          <input type="hidden" name="profil" value="particulier">
-          <div><label for="aEmail">E-mail</label><input class="input" id="aEmail" name="email" type="email" required placeholder="vous@exemple.fr" autocomplete="email" inputmode="email"></div>
-          <div class="row"><div><label for="aPlaque">Votre plaque (optionnel)</label><input class="input" id="aPlaque" name="plaque" placeholder="AB-123-CD" autocapitalize="characters" maxlength="10"></div><div><label for="aVille">Code postal</label><input class="input" id="aVille" name="ville" placeholder="92000" inputmode="numeric" maxlength="5"></div></div>
-          <div><label for="aMsg">La pièce que vous cherchez (optionnel)</label><input class="input" id="aMsg" name="message" placeholder="Rétroviseur gauche, plaquettes avant…"></div>
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
-          <button class="btn" type="submit">Me prévenir à l’ouverture</button>
-          <p class="help">Un seul e-mail à l’ouverture, puis uniquement si une pièce compatible avec votre véhicule est mise en vente. Désinscription en un clic.</p>
-          <p class="err"></p>
-          <div class="ok-msg">C’est noté ! Vous serez parmi les premiers prévenus.</div>
-        </form>
-      </div>
-    </div>
+    <h2>Particuliers : la bonne pièce, moins chère, sans risque</h2>
+    <p class="lead">Pas besoin de connaître la référence : votre plaque suffit.</p>
+    <ul class="b">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Des pièces jamais montées, souvent encore emballées, et des pièces d’occasion ou reconditionnées.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Compatibilité affichée sur chaque annonce. Un doute ? L’assistant répond avant d’acheter.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Argent bloqué jusqu’à réception. Un problème dans les 3 jours ? Ouvrez un litige, on arbitre.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vous avez une pièce achetée par erreur ? Une photo de la boîte et elle est en vente. 8 % de commission, seulement si elle se vend.</li>
+    </ul>
+    <div class="cta-row"><a class="btn" href="https://app.repieces.fr/">Chercher une pièce</a><a class="btn ghost" href="https://app.repieces.fr/#vendre">Vendre une pièce</a></div>
   </section>
 
   <section>
     <div class="band">
       <h2>Vous avez du stock à écouler dès maintenant ?</h2>
-      <p>Parlons-en directement : on vient voir votre stock, on vous dit ce qu’il vaut et on prépare son import pour le jour de l’ouverture.</p>
+      <p>Parlons-en directement : on vient voir votre stock, on vous dit ce qu’il vaut et on prépare son import avec vous.</p>
       <a class="wa" href="https://wa.me/33668784588?text=Bonjour%20Repieces%2C%20j%E2%80%99ai%20du%20stock%20dormant%20%C3%A0%20%C3%A9couler%20%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/></svg>Écrire sur WhatsApp</a>
     </div>
   </section>
@@ -191,8 +201,8 @@ footer .slogs{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;fo
 
 <footer><div class="wrap">
   <div class="slogs"><span>Rien ne se perd, tout se <span class="re">RE</span>vend.</span><span>La pièce qui <span class="re">RE</span>part.</span><span>Vos pièces méritent une <span class="re">RE</span>vanche.</span></div>
-  <p><b style="color:var(--ink)"><span class="re">RE</span>pieces</b> — la marketplace des pièces auto · Nanterre (92) · <a href="mailto:contact@repieces.fr">contact@repieces.fr</a></p>
-  <p>Projet porté par Espace Auto 92, pièces auto à Nanterre depuis 2017. Vos données servent uniquement à vous prévenir de l’ouverture (RGPD) : <a href="mailto:privacy@repieces.fr">privacy@repieces.fr</a> pour toute demande.</p>
+  <p><b style="color:var(--ink)"><span class="re">RE</span>pieces</b> — la marketplace des pièces auto et moto · Nanterre (92) · <a href="mailto:contact@repieces.fr">contact@repieces.fr</a></p>
+  <p>Projet porté par Espace Auto 92, pièces auto à Nanterre depuis 2017. Les coordonnées laissées sur cette page servent uniquement à vous recontacter (RGPD) : <a href="mailto:privacy@repieces.fr">privacy@repieces.fr</a> pour toute demande.</p>
 </div></footer>
 
 <script>
@@ -224,7 +234,6 @@ footer .slogs{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;fo
       }
     });
   });
-  document.querySelectorAll('[name=plaque]').forEach(i=>i.addEventListener('input',()=>{ const n=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); i.value=n.length===7?n.slice(0,2)+'-'+n.slice(2,5)+'-'+n.slice(5):n; }));
 })();
 </script>
 </body>

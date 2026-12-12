@@ -1,0 +1,17 @@
+{
+  "name": "Repieces — pièces auto et moto",
+  "short_name": "Repieces",
+  "description": "Achetez et revendez des pièces auto et moto jamais montées, d’occasion ou reconditionnées.",
+  "lang": "fr",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F8FB",
+  "theme_color": "#5B21B6",
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

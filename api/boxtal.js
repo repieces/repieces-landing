@@ -142,6 +142,7 @@ async function createShipment(sb, o) {
     o.relais = { ...rl, id: hit.id, cp: hit.cp, ville: hit.ville };
     await C.patchDoc(sb, 'commandes', o.id, { relais: o.relais });
   }
+  // o.poids = poids déclaré calculé au paiement (lib/poids.js : emballage compris, borné par la tranche confirmée).
   const kg = +o.poids > 0 ? Math.min(30, Math.max(0.1, +o.poids)) : null;
   const base = kg ? (kg <= 1 ? PARCEL.S : kg <= 5 ? PARCEL.M : PARCEL.L) : (PARCEL[o.taille] || PARCEL.M);
   const dims = { ...base, weight: kg || base.weight };
@@ -160,7 +161,10 @@ async function createShipment(sb, o) {
   };
   const j = await bx('POST', '/shipping/v3.1/shipping-order', body);
   const so = (j.content || j);
-  const boxtal = { orderId: so.id, status: so.status, offer: OFFERS[o.mode], priceHT: so.deliveryPriceExclTax && so.deliveryPriceExclTax.value, eta: so.estimatedDeliveryDate || null, createdAt: Date.now() };
+  // Poids retenu par Boxtal s'il est renvoyé (champ non documenté de notre côté : on le cherche dans les colis).
+  const pk = (so.shipment && so.shipment.packages) || so.packages || [];
+  const wBx = pk.reduce((s, p) => s + (+p.weight || 0), 0) || null;
+  const boxtal = { orderId: so.id, status: so.status, offer: OFFERS[o.mode], priceHT: so.deliveryPriceExclTax && so.deliveryPriceExclTax.value, eta: so.estimatedDeliveryDate || null, poidsDeclare: dims.weight, ...(wBx && wBx !== dims.weight ? { poidsBoxtal: wBx } : {}), createdAt: Date.now() };
   await C.patchDoc(sb, 'commandes', o.id, { boxtal, carrier: o.mode === 'relay' ? 'Mondial Relay' : 'Colissimo', updatedAt: Date.now() });
   return { boxtal };
 }
@@ -201,14 +205,14 @@ async function webhook(req, res) {
     await C.patchDoc(sb, 'commandes', o.id, { boxtal: { ...(o.boxtal || {}), documents: docs, labelUrl: lab && lab.url }, updatedAt: now });
     if (lab && lab.url) {
       const seller = await C.getDoc(sb, 'comptes', o.sellerId);
-      if (seller && seller.email) await C.sendMail({ to: seller.email, subject: `Étiquette prête — ${C.invoiceNo(o)}`, title: 'Votre étiquette d’envoi est prête',
-        html: `<p>Imprimez l’étiquette, collez-la sur le colis et déposez-le ${o.mode === 'relay' ? 'dans un point Mondial Relay' : 'à La Poste'}.</p><p><a href="${C.esc(lab.url)}" style="display:inline-block;background:#5B21B6;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700">Télécharger l’étiquette</a></p>` });
+      if (seller && seller.email) await C.sendMail({ to: seller.email, subject: `Votre étiquette d’envoi est prête : ${o.titre}`, title: 'Votre étiquette d’envoi est prête',
+        html: `<p>Imprimez l’étiquette, collez-la sur le colis et déposez-le ${o.mode === 'relay' ? 'dans un point Mondial Relay' : 'à La Poste'}.</p>${C.mailBtn('Télécharger l’étiquette', C.esc(lab.url))}<p class="rp-m" style="font-size:14px;color:#8E8E93">Expédiez sous 48 h ouvrées. Puis marquez la commande « expédiée » dans l’appli.</p>` });
     }
   } else if (ev.type === 'TRACKING_CHANGED') {
     const t = ((ev.payload && ev.payload.trackings) || [])[0] || {};
     const patch = { boxtal: { ...(o.boxtal || {}), tracking: { status: t.status, message: t.message, url: t.packageTrackingUrl, number: t.trackingNumber, at: t.trackingDateTime } }, tracking: t.trackingNumber || o.tracking || null, trackingUrl: t.packageTrackingUrl || o.trackingUrl || null, updatedAt: now };
     if (o.status === 'payee' && TRACK_STATUS[t.status]) { patch.status = 'expediee'; patch.expedieAt = now; }
-    if (t.status === 'DELIVERED' || t.status === 'REACHED_DELIVERY_PICKUP_POINT') patch.livreAt = now;
+    if (t.status === 'DELIVERED' || t.status === 'REACHED_DELIVERY_PICKUP_POINT') patch.livreAt = o.livreAt || now; // première livraison : point de départ des 3 jours avant libération des fonds
     await C.patchDoc(sb, 'commandes', o.id, patch);
   }
   return res.status(200).json({ ok: true });

@@ -1,15 +1,17 @@
 // POST /api/oem { action:'piece', ref, marque } → réfs d'origine (OEM) et véhicules compatibles (KType) d'une pièce.
 //
 // Source interchangeable, par ordre de fiabilité :
+//   0. AutoPrécision  — AUTOPRECISION_API_URL (données TecDoc sous licence e-shop) : voir lib/autoprecision.js ; donne aussi le poids
 //   1. Autodecision   — AUTODECISION_API_URL (+ AUTODECISION_API_KEY) : GET {url}/oem?ref=&marque= → { oem:[...], ktypes:[...] }
 //   2. TecDoc (Apify) — APIFY_TOKEN : acteur « making-data-meaningful/tecdoc » (à valider sur un vrai compte)
 //   3. Recherche IA   — ANTHROPIC_API_KEY : réfs OEM trouvées en ligne, marquées « à confirmer », jamais de KType
 //
 // Croisement : chaque réf OEM fiable mémorise les KType qu'elle couvre (ligne « oemk:<réf> » de la table vehicules).
 // Une pièce dont une réf OEM est déjà connue pour un véhicule hérite de ce véhicule : c'est le croisement Partslink.
-// Cache 30 jours par pièce (« oemp:<marque>:<réf> »). Réservé aux utilisateurs connectés.
+// Cache par pièce (« oemp:<marque>:<réf> ») : 30 jours, 1 jour si rien trouvé. Réservé aux utilisateurs connectés.
 const C = require('../lib/common');
 const { getRow, putRow } = require('../lib/plaque');
+const AP = require('../lib/autoprecision');
 
 const key = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const uniq = (a) => [...new Set(a.filter(Boolean))];
@@ -66,9 +68,11 @@ Réponds uniquement en JSON : {"oem":[{"ref":"...","constructeur":"..."}],"sourc
 async function piece(sb, ref, marque) {
   const k = 'oemp:' + key(marque) + ':' + key(ref);
   const cached = await getRow(sb, k);
-  if (cached && Date.now() - (cached.at || 0) < 30 * 864e5) return cached;
+  // Résultat trouvé : 30 jours. Rien trouvé (ou source en panne) : 1 jour seulement, pour réessayer vite.
+  if (cached && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
-  for (const f of [fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
+  const fromAutoprecision = (r, m) => AP.article(sb, r, m);
+  for (const f of [fromAutoprecision, fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
   res = res || { oem: [], ktypes: [], source: 'aucune', fiable: false };
   // Croisement OEM ↔ véhicules : on apprend des sources fiables et on enrichit avec ce qui est déjà connu.
   const learned = [];
