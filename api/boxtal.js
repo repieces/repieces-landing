@@ -6,6 +6,7 @@
 //             BOXTAL_LABELS ('on' pour autoriser la création d'envois facturés). Webhooks : action 'subscribe' (admin).
 const crypto = require('crypto');
 const C = require('../lib/common');
+const CX = require('../lib/ciblex');
 
 const BASE = process.env.BOXTAL_ENV === 'test' ? 'https://api.boxtal.build' : 'https://api.boxtal.com';
 const OFFERS = { relay: 'MONR-CpourToi', dom: 'POFR-ColissimoAccess' };
@@ -214,6 +215,31 @@ async function webhook(req, res) {
   return res.status(200).json({ ok: true });
 }
 
+// Ciblex (envois pros) : même contrôle d'accès que les étiquettes Boxtal. Désactivé tant que CIBLEX_LABELS ≠ on.
+async function ciblexAction(req, sb, action) {
+  const user = await C.requireUser(req, sb);
+  const me = await C.getDoc(sb, 'comptes', user.id);
+  const o = await C.getDoc(sb, 'commandes', String((req.json && req.json.orderId) || ''));
+  if (!o) throw C.httpErr(404, 'Commande introuvable');
+  const sid = await C.actingSeller(req, sb, user, 'commandes');
+  if (o.sellerId !== sid && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
+  if (action === 'ciblex-pdf') return CX.labelFile(sb, o);
+  try { const out = await CX.createLabel(sb, o); if (o.ciblexError) await C.patchDoc(sb, 'commandes', o.id, { ciblexError: null }); return out; }
+  catch (e) { try { await C.patchDoc(sb, 'commandes', o.id, { ciblexError: String(e && e.message || e).slice(0, 600) }); } catch (_) {} throw e; }
+}
+// Test de la clé, réservé à l'admin et à l'environnement de test (en production chaque appel annonce un vrai colis).
+async function ciblexPing(req, sb) {
+  const user = await C.requireUser(req, sb); const me = await C.getDoc(sb, 'comptes', user.id);
+  if (!C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé à l’administrateur');
+  const info = { env: CX.env(), configured: CX.configured(), labels: process.env.CIBLEX_LABELS === 'on' };
+  if (!info.configured || info.env !== 'test') return { ...info, test: info.configured ? 'non lancé (production)' : 'clés absentes' };
+  try {
+    const r = await CX.call({ label_type: 'STD', exp_code: process.env.CIBLEX_EXP_CODE, contrat: process.env.CIBLEX_CONTRAT, exp_nom: 'REPIECES TEST', exp_adr1: '1 RUE DE TEST', exp_cp: '92000', exp_ville: 'NANTERRE',
+      dest_nom: 'DESTINATAIRE TEST', dest_adr1: '1 RUE DE TEST', dest_cp: '75001', dest_ville: 'PARIS', poids: '2.00', ref1: 'PING', output: 'ZPL' });
+    return { ...info, test: 'ok', tracking: r.tracking };
+  } catch (e) { return { ...info, test: e.message }; }
+}
+
 const main = C.handler(async (req, res) => {
   const action = (req.json && req.json.action) || '';
   const sb = action === 'relais' ? null : C.admin();
@@ -222,6 +248,8 @@ const main = C.handler(async (req, res) => {
   if (action === 'label') return res.status(200).json(await label(req, sb));
   if (action === 'pdf') return res.status(200).json(await labelPdf(req, sb));
   if (action === 'subscribe') return res.status(200).json(await subscribe(req, sb));
+  if (action === 'ciblex-label' || action === 'ciblex-pdf') return res.status(200).json(await ciblexAction(req, sb, action));
+  if (action === 'ciblex-ping') return res.status(200).json(await ciblexPing(req, sb));
   throw C.httpErr(400, 'Action inconnue');
 });
 
