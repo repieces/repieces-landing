@@ -46,7 +46,8 @@ GitHub → `index.html` → crayon « Edit » → « Commit changes ». Vercel r
 ## Application (app.repieces.fr)
 
 - `app/index.html` : l'application complète (une seule page). Servie sur https://app.repieces.fr (routage dans `vercel.json`) et https://repieces.fr/app/.
-- Sources de l'appli : dossier `app-src/` côté Claude (assemblage par `build-app.sh`) — modifier `app/index.html` directement sur GitHub fonctionne aussi.
+- **`app/index.html` est la seule source de l'appli** : on le modifie directement (il n'y a plus de dossier `app-src/` ni de `build-app.sh`, perdus avec une ancienne session Claude ; décision du 12/12/2026). Garder les changements petits et ciblés, plusieurs chantiers touchent ce fichier.
+- Schéma de la base : il n'y a pas de fichiers `supabase/*.sql` dans le dépôt ; la référence est la base `repieces-prod` elle-même.
 - Base : Supabase projet `repieces-prod` (tables `comptes`, `annonces`, `commandes`… en JSON, RLS activée). Comptes admin : contact@repieces.fr et espaceauto92000@gmail.com.
 - E-mails d'authentification (code à chiffres) : `api/auth-email.js` (hook Supabase « Send Email »).
 
