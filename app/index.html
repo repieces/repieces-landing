@@ -5207,7 +5207,16 @@ function multiTiles(w,h){ const L=Math.max(w,h); let cols=1,rows=1; if(L>=1700){
   const ov=0.3, tw=cols>1?w/(cols-(cols-1)*ov):w, th=rows>1?h/(rows-(rows-1)*ov):h, out=[];
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=Math.round(c*tw*(1-ov)), y=Math.round(r*th*(1-ov)); out.push({x,y,w:Math.min(w-x,Math.round(tw)),h:Math.min(h-y,Math.round(th))}); }
   return out; }
-function mbTileBlob(img,t){ return new Promise(res=>{ const sc=Math.min(1,1400/Math.max(t.w,t.h)); const cv=document.createElement('canvas'); cv.width=Math.round(t.w*sc); cv.height=Math.round(t.h*sc); cv.getContext('2d').drawImage(img,t.x,t.y,t.w,t.h,0,0,cv.width,cv.height); cv.toBlob(b=>res(b),'image/jpeg',0.86); }); }
+function mbTileCanvas(img,t){ const sc=Math.min(1,1400/Math.max(t.w,t.h)); const cv=document.createElement('canvas'); cv.width=Math.round(t.w*sc); cv.height=Math.round(t.h*sc); cv.getContext('2d').drawImage(img,t.x,t.y,t.w,t.h,0,0,cv.width,cv.height); return cv; }
+function mbTileBlob(img,t){ return new Promise(res=>mbTileCanvas(img,t).toBlob(b=>res(b),'image/jpeg',0.86)); }
+/* Lecture d'un morceau : sur app.repieces.fr, action serveur « multi-boites » (quota à part, filtre lib/multiboites.js) ; sinon IA de l'appli Claude. */
+async function mbRead(img,t){
+  if(S.mode==='db'){ let q=0.86, d=mbTileCanvas(img,t).toDataURL('image/jpeg',q); while(d.length>1900000&&q>0.5){ q-=0.1; d=mbTileCanvas(img,t).toDataURL('image/jpeg',q); }
+    try{ return await apiCall('/ai',{action:'multi-boites',image:d}); }catch(e){ const m=(e&&e.message)||''; throw {code:/limite/i.test(m)?'rate_limited':'err',message:m}; } }
+  return S.sample.json(MULTI_PROMPT,{images:[await mbTileBlob(img,t)],modelTier:'default'}); }
+/* Déjà chez ce vendeur (photo voisine qui recoupe la précédente, ou boîte déjà déposée) */
+function mbDeja(ref){ const k=refKey(ref); if(!k) return null; if(S.multiFaits&&S.multiFaits.has(k)) return 'créée tout à l’heure';
+  const a=S.annonces.find(x=>x.sellerId===S.me&&!['vendue','retiree','refusee'].includes(x.status)&&(x.refs||[]).some(r=>refKey(r)===k)); return a?(a.status==='brouillon'?'déjà en brouillon':'déjà en ligne'):null; }
 /* Référence plausible : au moins 4 caractères utiles, pas un simple numéro de 1 à 4 chiffres (numéro de stock au feutre), pas une homologation. */
 function multiRefOk(r){ const k=refKey(r); return k.length>=4&&!/^\d{1,4}$/.test(k)&&!/^(90R|E\d{1,2}90R)/.test(k)&&!/^\d{13}$/.test(k); }
 /* Cadre d'un morceau (% du morceau) → cadre de la photo entière (%) */
@@ -5233,6 +5242,7 @@ const mbTd=it=>!!(it.td&&it.td.fiable);
 async function multiCheck(it){ it.tdBusy=true; it.td=null; const tok=it.ref+'|'+it.marque; it.tdTok=tok;
   try{ if(S.mode==='db'&&multiRefOk(it.ref)){ const r=await apiCall('/oem',{action:'piece',ref:it.ref,marque:it.marque||'',sansIa:true}); if(it.tdTok!==tok) return; it.td=r; if(r&&r.fiable&&!it.marque&&r.fabricant) it.marque=r.fabricant; } }catch{}
   if(it.tdTok===tok){ it.tdBusy=false; it.on=it.on!==false&&!!it.ref; } }
+const mbLimHtml=M=>M.limite?`<div class="note warn" style="margin-bottom:8px">${ico('info')}<div><b>${esc(M.limite)}</b>${M.items.length?'<br>Les boîtes déjà lues ci-dessous sont gardées : créez leurs brouillons.':''}</div></div>`:'';
 async function multiRun(file){
   if(!isLogged()){ go('compte'); toast('Connectez-vous pour déposer vos pièces'); return; }
   if(!(S.sample&&S.sampleImg)){ toast('La lecture des étiquettes par IA n’est pas disponible ici.'); return; }
@@ -5244,15 +5254,16 @@ async function multiRun(file){
   const W=img.naturalWidth, H=img.naturalHeight, tiles=multiTiles(W,H); M.total=tiles.length; multiRefresh();
   const dets=[];
   await mbPool(tiles,3,async t=>{ if(S.multi!==M) return;
-    try{ const blob=await mbTileBlob(img,t); const r=await S.sample.json(MULTI_PROMPT,{images:[blob],modelTier:'default'});
+    if(M.limite){ M.done++; return; }
+    try{ const r=await mbRead(img,t);
       const list=Array.isArray(r)?r:Array.isArray(r&&r.boites)?r.boites:[]; M.illisibles+=Math.max(0,parseInt(r&&r.illisibles)||0);
       for(const b of list){ const ref=String(b&&b.reference||'').trim().slice(0,40); if(!multiRefOk(ref)) continue;
         dets.push({ref,marque:String(b.marque||'').trim().slice(0,40),titre:String(b.designation||'').trim().slice(0,80),cat:CATS[b.categorie]?b.categorie:'',cadre:mbGlobal(b.cadre,t,W,H)}); } }
-    catch(e){ M.err++; if(e&&e.code==='rate_limited') M.limite=true; }
+    catch(e){ M.err++; if(e&&e.code==='rate_limited') M.limite=(e.message||'Limite d’utilisation de l’IA atteinte pour aujourd’hui.'); }
     M.done++; multiRefresh(); });
   if(S.multi!==M){ URL.revokeObjectURL(url); return; }
   M.items=multiMerge(dets).slice(0,60);
-  for(const it of M.items){ it.photo=mbCrop(img,it.cadre)||M.photo; it.on=true; } URL.revokeObjectURL(url);
+  for(const it of M.items){ it.photo=mbCrop(img,it.cadre)||M.photo; it.deja=mbDeja(it.ref); it.on=!it.deja; } URL.revokeObjectURL(url);
   M.phase=M.items.length?'catalogue':'vide'; M.done=0; multiRefresh();
   await mbPool(M.items,4,async it=>{ await multiCheck(it); M.done++; if(S.multi===M) multiRefresh(); });
   if(S.multi!==M) return;
@@ -5261,14 +5272,15 @@ function multiBody(){ const M=S.multi; if(!M) return '';
   const prev=M.photo?`<div class="mb-prev"><img src="${M.photo}" alt=""></div>`:'';
   if(M.phase==='lecture') return `${prev}<div class="note blue">${ico('scan')}<div><span class="spin" style="width:14px;height:14px;vertical-align:-2px"></span> Lecture des étiquettes${M.total>1?` : morceau ${Math.min(M.done+1,M.total)} sur ${M.total}`:''}…<br><span class="xs muted">On lit la référence imprimée par le fabricant, jamais votre numéro de stock au feutre.</span></div></div>`;
   if(M.phase==='catalogue') return `${prev}<div class="note blue">${ico('search')}<div><span class="spin" style="width:14px;height:14px;vertical-align:-2px"></span> ${M.items.length} boîte${M.items.length>1?'s':''} lue${M.items.length>1?'s':''}. Vérification au catalogue TecDoc : ${M.done}/${M.items.length}…</div></div>`;
-  if(M.phase==='vide') return `${prev}<div class="note warn">${ico('info')}<div><b>Aucune étiquette lisible sur cette photo.</b><br>${M.limite?'Limite d’utilisation de l’IA atteinte pour aujourd’hui.':M.err&&M.err>=M.total?'Lecture IA indisponible, réessayez dans un instant.':'Rapprochez-vous : une ou deux rangées de boîtes par photo, étiquettes face à vous, sans reflet.'}</div></div><button class="btn primary block" data-act="multi-pick">${ico('camera')} Reprendre une photo</button>`;
+  if(M.phase==='vide') return `${prev}<div class="note warn">${ico('info')}<div><b>Aucune étiquette lisible sur cette photo.</b><br>${M.limite?esc(M.limite):M.err&&M.err>=M.total?'Lecture IA indisponible, réessayez dans un instant.':'Rapprochez-vous : une ou deux rangées de boîtes par photo, étiquettes face à vous, sans reflet.'}</div></div><button class="btn primary block" data-act="multi-pick">${ico('camera')} Reprendre une photo</button>`;
   const its=M.items, n=its.filter(x=>x.on).length, ok=its.filter(mbTd).length;
   const row=(it,i)=>`<label class="mb-it${it.on?'':' off'}"><input type="checkbox" data-mb-on="${i}" ${it.on?'checked':''}><div class="raf-ph">${it.photo?`<img src="${it.photo}" alt="">`:''}<span class="raf-n">${i+1}</span></div>
     <div class="grow" style="min-width:0"><div class="row g6" style="align-items:center"><input class="input mb-ref mono" data-mb-ref="${i}" value="${esc(it.ref)}" aria-label="Référence de la boîte ${i+1}">${it.qte>1?`<span class="pill" title="Même référence vue ${it.qte} fois">×${it.qte}</span>`:''}</div>
       <span class="xs ellip" style="display:block">${esc([it.marque||'Marque ?',it.titre].filter(Boolean).join(' · '))}</span>
-      ${it.tdBusy?`<span class="xs muted"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> Catalogue…</span>`:mbTd(it)?`<span class="pill ok" style="font-size:11px">${ico('check')} Catalogue TecDoc${(it.td.ktypes||[]).length?' · '+it.td.ktypes.length+' véhicules':''}</span>`:`<span class="pill warn" style="font-size:11px">Réf. à vérifier</span>`}</div></label>`;
-  return `<p class="small" style="margin:0 0 8px"><b>${its.length} boîte${its.length>1?'s':''} lue${its.length>1?'s':''}</b>${ok?`, dont ${ok} trouvée${ok>1?'s':''} au catalogue TecDoc`:''}.${M.illisibles?` <span class="muted">Les boîtes dont la référence est cachée ou coupée ont été ignorées : reprenez-les de plus près si besoin.</span>`:''}</p>
-    <div class="note grey" style="margin-bottom:8px">${ico('info')}<div class="xs">Vérifiez chaque référence avec la boîte : vous pouvez la corriger ici. Les numéros au feutre sont ignorés. Compatibilité « à vérifier » tant que le catalogue ne l’a pas confirmée ; poids estimé, à confirmer avant de publier.</div></div>
+      ${it.deja?`<span class="pill" style="font-size:11px">${esc(it.deja[0].toUpperCase()+it.deja.slice(1))}</span> `:''}${it.tdBusy?`<span class="xs muted"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> Catalogue…</span>`:mbTd(it)?`<span class="pill ok" style="font-size:11px">${ico('check')} Catalogue TecDoc${(it.td.ktypes||[]).length?' · '+it.td.ktypes.length+' véhicules':''}</span>`:`<span class="pill warn" style="font-size:11px">Réf. à vérifier</span>`}</div></label>`;
+  if(M.phase==='fait') return `<div class="note ok" style="margin-bottom:10px">${ico('check')}<div><b>${M.fait} brouillon${M.fait>1?'s':''} créé${M.fait>1?'s':''}${(S.multiTotal||0)>M.fait?` (${S.multiTotal} depuis le début)`:''}.</b><br>Photographiez la suite de l’étagère : les boîtes déjà déposées seront repérées et décochées.</div></div>${mbLimHtml(M)}<div class="row g8"><button class="btn primary grow" data-act="multi-pick">${ico('camera')} Photo suivante</button><button class="btn ghost grow" data-act="multi-voir">Mes brouillons</button></div>`;
+  return `${mbLimHtml(M)}<p class="small" style="margin:0 0 8px"><b>${its.length} boîte${its.length>1?'s':''} lue${its.length>1?'s':''}</b>${ok?`, dont ${ok} trouvée${ok>1?'s':''} au catalogue TecDoc`:''}.${M.illisibles?` <span class="muted">Les boîtes dont la référence est cachée ou coupée ont été ignorées : reprenez-les de plus près si besoin.</span>`:''}</p>
+    <div class="note grey" style="margin-bottom:8px">${ico('info')}<div class="xs">Vérifiez chaque référence avec la boîte : vous pouvez la corriger ici. Les numéros au feutre sont ignorés, les boîtes déjà dans vos annonces sont décochées. Compatibilité « à vérifier » tant que le catalogue ne l’a pas confirmée ; poids estimé, à confirmer avant de publier.</div></div>
     <div class="raf-head"><button class="btn ghost sm" data-act="multi-all">${n===its.length?'Tout décocher':'Tout cocher'}</button><span class="xs muted">${n} sélectionnée${n>1?'s':''}</span></div>
     <div class="raf-list">${its.map(row).join('')}</div>
     <button class="btn blue block" data-act="multi-save" ${n&&!M.busy?'':'disabled'}>${M.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${M.saved||0}/${n}…`:`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
@@ -5290,10 +5302,11 @@ async function multiSave(){ const M=S.multi, c=myCompte(); if(!M||M.busy) return
       desc:'Pièce neuve, jamais montée, dans son emballage d’origine.',photos:it.photo?[it.photo]:[],retrait:c.type!=='particulier',vendeurType:c.type==='particulier'?'particulier':'pro',status:'brouillon',sellerId:S.me,
       vendeur:{nom:c.nom,type:c.type,ville:c.ville||'',cp:c.cp||'',ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!(td&&(td.ktypes||[]).length),boost:false,source:'photo-multi',createdAt:Date.now()};
     if(pw.taille==='XL') a.retrait=true;
-    try{ await dbSet('annonces',id,a); ok++; it.on=false; it.fait=true; }catch{ fail++; }
+    try{ await dbSet('annonces',id,a); ok++; it.on=false; it.fait=true; (S.multiFaits||(S.multiFaits=new Set())).add(refKey(it.ref)); }catch{ fail++; }
     M.saved=ok+fail; multiRefresh(); }
   M.busy=false; M.items=M.items.filter(x=>!x.fait);
-  if(!fail){ S.multi=null; closeSheet(); go('annonces'); render(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''} : vérifiez la référence, ajoutez le prix et publiez`); }
+  S.multiTotal=(S.multiTotal||0)+ok;
+  if(!fail){ M.phase='fait'; M.fait=ok; multiRefresh(); }
   else { multiRefresh(); toast(`${ok} créé${ok>1?'s':''}, ${fail} en échec : réessayez`); } }
 Object.assign(ACT,{
   'multi-pick':()=>pickFile('image/*',fs=>multiRun(fs[0]),false),
@@ -5302,6 +5315,7 @@ Object.assign(ACT,{
   'multi-from-raf':el=>{ const R=S.rafale; if(!R) return; const it=R.items[+el.dataset.i]; if(!it||!it.multiFile) return; const f=it.multiFile; R.items.splice(+el.dataset.i,1); multiRun(f); },
   'multi-all':()=>{ const M=S.multi; if(!M) return; const all=M.items.every(x=>x.on); for(const it of M.items) it.on=!all&&!!it.ref; multiRefresh(); },
   'multi-save':()=>multiSave(),
+  'multi-voir':()=>{ S.multi=null; closeSheet(); go('annonces'); render(); },
 });
 /* ============ Messagerie : onglet « Messages » + conversation plein écran ============ */
 function msgThreads(){ if(!isLogged()) return []; const by={};
