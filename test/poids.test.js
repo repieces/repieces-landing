@@ -46,12 +46,12 @@ test('import : colonne poids lue et validée', () => {
 test('prix du port : palier de poids + marge Repieces', () => {
   const C = require('../lib/common');
   const cfg = { ...C.CFG_DEFAULT, labelMargin: 0.5 };
-  assert.strictEqual(C.shipPrice(cfg, 0.4, 'relay'), 4.65);   // ≤ 0,5 kg : 4,15 + 0,50
-  assert.strictEqual(C.shipPrice(cfg, 7.3, 'relay'), 16.49);  // ≤ 10 kg : 15,99 + 0,50
-  assert.strictEqual(C.shipPrice(cfg, 7.3, 'dom'), 25.49);
+  assert.strictEqual(C.shipPrice(cfg, 0.4, 'relay'), 4.27);   // ≤ 0,5 kg : 3,77 + 0,50
+  assert.strictEqual(C.shipPrice(cfg, 7.3, 'relay'), 12.93);  // ≤ 10 kg : 12,43 + 0,50
+  assert.strictEqual(C.shipPrice(cfg, 7.3, 'dom'), 22.34);
   assert.strictEqual(C.shipPrice(cfg, 7.3, 'retrait'), 0);
   assert.strictEqual(C.shipPrice(cfg, 25, 'relay'), 0);       // au-delà de 20 kg : pas d'envoi
-  assert.strictEqual(C.portCout(cfg, 7.3, 'relay'), 15.99);
+  assert.strictEqual(C.portCout(cfg, 7.3, 'relay'), 12.43);
   const g = { ...cfg, portGrille: [{ max: 1, relay: 3.2, dom: 5 }, { max: 20, relay: 9, dom: 12 }] };
   assert.strictEqual(C.shipPrice(g, 1, 'relay'), 3.7);
   assert.strictEqual(C.shipPrice(g, 1.1, 'relay'), 9.5);
