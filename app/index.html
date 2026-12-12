@@ -366,7 +366,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .steps .st i{width:100%;height:5px;border-radius:3px;background:var(--line)}
 .steps .st.done i{background:var(--ok)} .steps .st.cur i{background:var(--violet)} .steps .st.bad i{background:var(--bad)}
 .steps .st.done,.steps .st.cur{color:var(--ink);font-weight:600}
-.sticky-cta{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:-4px}
+.sticky-cta{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:-4px;box-shadow:0 60px 0 0 var(--card)}
 .sticky-cta::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(to bottom,transparent,var(--card))}
 .card-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card-form .full{grid-column:1/-1}
@@ -1720,8 +1720,8 @@ function compatPill(s){ return s==='ok'?`<span class="compat ok"><i>✓</i>Compa
 
 /* ---------- Fiche annonce ---------- */
 /* Annonce publiée avant la photo catalogue : quand son vendeur l'ouvre, on va chercher l'image TecDoc une fois. */
-async function fillPhotoCat(a){ const ref=(a.refs||[])[0]; if(a.sellerId!==S.me||S.mode!=='db'||a.photoCat!==undefined||!ref||a._pcBusy) return; a._pcBusy=true;
-  try{ const r=await apiCall('/oem',{action:'piece',ref,marque:a.marque||''}); if(r&&'img' in r){ a.photoCat=r.img||''; await dbUpdate('annonces',a.id,{photoCat:a.photoCat}); if(a.photoCat&&S.lastOpened===a.id) openAnnonce(a.id); } }catch(e){} finally{ a._pcBusy=false; } }
+async function fillPhotoCat(a){ const ref=(a.refs||[])[0]; if(a.sellerId!==S.me||S.mode!=='db'||!ref||a._pcBusy) return; if(a.photoCat||(a.photoCat===''&&Date.now()-(a.photoCatAt||0)<10*60e3)) return; a._pcBusy=true;
+  try{ const r=await apiCall('/oem',{action:'piece',ref,marque:a.marque||''}); if(r&&'img' in r){ a.photoCat=r.img||''; a.photoCatAt=Date.now(); await dbUpdate('annonces',a.id,{photoCat:a.photoCat,photoCatAt:a.photoCatAt}); if(a.photoCat&&S.lastOpened===a.id) openAnnonce(a.id); } }catch(e){} finally{ a._pcBusy=false; } }
 function openAnnonce(id){
   const a=S.annonces.find(x=>x.id===id); if(!a) return; S.lastOpened=id; countView(a); fillPhotoCat(a);
   const mine=a.sellerId===S.me; const pk=S.veh&&matchPart(S.veh,a); const v=a.vendeur||{}; const sc=compteOf(a.sellerId);
@@ -2637,6 +2637,7 @@ function adminReglages(){
     <label class="row small g8"><input type="checkbox" id="cfPaiements" ${c.paiementsActifs?'checked':''}><span><b>Paiements ouverts</b> (Stripe : les acheteurs peuvent payer)</span></label>
     <label class="row small g8"><input type="checkbox" id="cfTecdoc" ${c.tecdocPublic!==false?'checked':''}><span><b>Afficher les données TecDoc (AutoPrécision)</b> : références d’origine et compatibilité sur les annonces. Décochez pour les couper sans toucher au code.</span></label>
     <label class="row small g8"><input type="checkbox" id="cfPhotoCat" ${c.photoCatalogue!==false?'checked':''}><span><b>Photo catalogue TecDoc en couverture</b> des pièces neuves (mention « Photo catalogue », vraies photos ensuite).</span></label>
+    <button class="btn ghost sm" data-act="ap-diag">${ico('search')} Tester la photo TecDoc (QDK103)</button>
     <label class="row small g8"><input type="checkbox" id="cfEco" ${c.ecoPatch!==false?'checked':''}><span><b>Pastille « −X % vs neuf »</b> sur les photos, seulement quand un prix neuf réel de la même référence a été relevé il y a moins de 30 jours.</span></label>
     <label class="row small g8"><input type="checkbox" id="cfEcoNoms" ${c.ecoNoms===true?'checked':''}><span><b>Nommer les sites</b> dans le détail du prix neuf (sinon : « grands sites en ligne »).</span></label>
     <label class="row small g8"><input type="checkbox" id="cfInscr" ${c.inscriptions?'checked':''}> Inscriptions ouvertes</label>
@@ -3655,6 +3656,8 @@ const ACT = {
   'annonce-boost':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,isBoosted(a)?{boost:false,boostUntil:null}:{boost:true,boostUntil:null,boostBy:'admin'}); toast(isBoosted(a)?'Mise en avant retirée':'Annonce mise en avant (offerte)'); }catch(e){ toast(writeErr(e)); } },
   'annonce-mask':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,{status:a.status==='masquee'?'active':'masquee'}); toast(a.status==='masquee'?'Annonce réactivée':'Annonce masquée'); }catch(e){ toast(writeErr(e)); } },
   'demande-sell':el=>{ const v=VEHICLES[el.dataset.vk]; const p=v&&v.parts[el.dataset.pk]; S.sell=newSell(); if(p){ S.sell.ref=p.oem[0]||p.eq[0]||''; S.sell.lk=lookupRef(S.sell.ref); S.sell.checked=true; S.sell.cat=p.cat; S.sell.titre=p.l+' — '+v.modele; } else { S.sell.titre=el.dataset.label||''; } closeSheet(); go('vendre'); },
+  'ap-diag':async()=>{ toast('Test TecDoc en cours…'); try{ const r=await apiCall('/oem',{action:'ap-test',ref:'QDK103',marque:'Quinton Hazell'}); const v={retenu:r.retenu&&{artNr:r.retenu.artNr,marque:r.retenu.marque,artId:r.retenu.artId,docs:r.retenu.docs},artpic:r.artpic,chemins:r.cheminsImages,essais:r.essaisImages,imgBase:r.imgBase,statut:r.statut};
+    setSheet(`<div class="stack g10"><h2>Test photo TecDoc</h2><p class="small muted">Faites une capture de cet écran et envoyez-la : elle indique où se trouvent les images. Aucune clé n’y figure.</p><pre class="xs" style="white-space:pre-wrap;word-break:break-all;background:var(--bg);padding:10px;border-radius:10px">${esc(JSON.stringify(v,null,1))}</pre><button class="btn ghost block" data-act="close">Fermer</button></div>`); }catch(e){ toast('Test impossible : '+(e.message||'')); } },
   'cfg-save':async()=>{ const num=id=>parseFloat(String($('#'+id)?.value||'0').replace(',','.'))||0; const portG=portGrille().map((g,i)=>({max:g.max,relay:num('cfP_'+i+'_relay'),dom:num('cfP_'+i+'_dom')})); try{ await cfgSave({portGrille:portG,feeRate:num('cfFeeRate')/100,feeFix:num('cfFeeFix'),labelMargin:num('cfMargin'),commPart:num('cfCommPart')/100,commPro:num('cfCommPro')/100,lancement:false,boostPrix:num('cfBoostPrix'),boostJours:Math.max(1,Math.round(num('cfBoostJours')))||7,banner:($('#cfBanner')?.value||'').trim(),whatsapp:($('#cfWhatsapp')?.value||'').replace(/\D/g,''),inscriptions:!!$('#cfInscr')?.checked,kycObligatoire:!!$('#cfKyc')?.checked,paiementsActifs:!!$('#cfPaiements')?.checked,tecdocPublic:!!$('#cfTecdoc')?.checked,ecoPatch:!!$('#cfEco')?.checked,photoCatalogue:!!$('#cfPhotoCat')?.checked,ecoNoms:!!$('#cfEcoNoms')?.checked}); toast('Réglages enregistrés, appliqués à tous'); }catch(e){ toast(writeErr(e)); } },
   'reset-demo':()=>{ try{ for(const k of ['annonces','commandes','alertes','comptes','litiges','cfg']) localStorage.removeItem('rp2_'+k); }catch{} loadLocal(); toast('Données de démo réinitialisées'); render(); }
 };

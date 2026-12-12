@@ -72,7 +72,7 @@ async function piece(sb, ref, marque) {
   // Les « rien trouvé » d'avant le branchement réel d'AutoPrécision (12/12/2026) sont ignorés.
   const vieuxVide = cached && cached.source === 'aucune' && (cached.at || 0) < Date.parse('2026-12-12T08:30:00Z');
   // Résultats AutoPrécision d'avant les photos catalogue (pas de champ img) : relus une fois.
-  const sansPhoto = cached && cached.source === 'autoprecision' && cached.img === undefined;
+  const sansPhoto = cached && cached.source === 'autoprecision' && (cached.img === undefined || (cached.img === '' && cached.imgSig !== AP.imgSig()));
   if (cached && !vieuxVide && !sansPhoto && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
   const fromAutoprecision = (r, m) => AP.article(sb, r, m);
