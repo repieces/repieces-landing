@@ -61,3 +61,32 @@ test('réponse /searchCatalog en tableau (format réel de l’API)', async () =>
 test('module éteint sans URL ni clé', async () => {
   assert.equal(await AP.article(fakeSb(), '0986494024', 'Bosch'), null);
 });
+
+test('photo catalogue : chemins des docs (plus grande taille) et adresses essayées', () => {
+  assert.deepEqual(AP.readDocs([{ '80': 'a=80x80.png', orig: 'a=orig.jpg' }, { docs: { '200': 'b200.jpg', '400': 'b400.jpg' } }]), ['a=orig.jpg', 'b400.jpg']);
+  assert.deepEqual(AP.readDocs(null), []);
+  process.env.AUTOPRECISION_API_URL = 'https://api.example.test/';
+  process.env.AUTOPRECISION_IMG_BASE = 'https://cdn.example.test';
+  assert.deepEqual(AP.imgCandidates('/x/y.png'), ['https://cdn.example.test/x/y.png', 'https://api.example.test/x/y.png', 'https://api.example.test/img/x/y.png', 'https://api.example.test/images/x/y.png']);
+  assert.deepEqual(AP.imgCandidates('https://autre.test/z.jpg'), ['https://autre.test/z.jpg']);
+  delete process.env.AUTOPRECISION_IMG_BASE; delete process.env.AUTOPRECISION_API_URL;
+});
+
+test('photo catalogue : copiée dans le stockage, jeton envoyé seulement à l’hôte de l’API', async () => {
+  process.env.AUTOPRECISION_API_URL = 'https://api.example.test'; process.env.AUTOPRECISION_API_KEY = 'k';
+  const vus = []; const up = [];
+  const old = global.fetch;
+  global.fetch = async (u, o) => { vus.push([u, !!(o.headers && o.headers['X-Auth-Token'])]);
+    if (u === 'https://api.example.test/img/p/q.jpg') return new Response(Buffer.alloc(2000, 1), { status: 200, headers: { 'content-type': 'image/jpeg' } });
+    return new Response('nope', { status: 404, headers: { 'content-type': 'text/plain' } }); };
+  const sb = fakeSb(); sb.storage = { from: () => ({ upload: async (path) => { up.push(path); return { error: null }; }, getPublicUrl: (path) => ({ data: { publicUrl: 'https://supa.test/' + path } }) }) };
+  try {
+    const url = await AP.catalogPhoto(sb, { id: 'a1', docs: [{ orig: 'p/q.jpg' }] }, 'QH-QDK103');
+    assert.equal(url, 'https://supa.test/catalogue/QH-QDK103.jpg');
+    assert.deepEqual(up, ['catalogue/QH-QDK103.jpg']);
+    assert.ok(vus.every(([, tok]) => tok)); // tout est sur l'hôte de l'API
+    vus.length = 0;
+    assert.equal(await AP.catalogPhoto(sb, { id: 'a1', docs: [{ orig: 'https://autre.test/z.jpg' }] }, 'x'), '');
+    assert.deepEqual(vus, [['https://autre.test/z.jpg', false]]); // jamais le jeton vers un autre hôte
+  } finally { global.fetch = old; delete process.env.AUTOPRECISION_API_URL; delete process.env.AUTOPRECISION_API_KEY; }
+});
