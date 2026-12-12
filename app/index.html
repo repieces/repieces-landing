@@ -3506,6 +3506,7 @@ const IMP_FIELDS=[
   {k:'min_price',l:'Prix minimum (plancher de baisse)',syn:['prix minimum','prix mini','prix min','prix plancher','plancher','prix limite','min']},
   {k:'auto_markdown',l:'Baisse automatique (oui/non)',syn:['baisse','baisse auto','baisse automatique','demarque','demarque auto','auto baisse']},
   {k:'public_price',l:'Prix neuf / public (indicatif)',syn:['prix public','ppc','pvc','prix catalogue','prix conseille','pvp','prix public ttc','tarif public']},
+  {k:'poids',l:'Poids de la pièce (kg)',syn:['poids','poids kg','poids net','poids brut','weight','masse','kg']},
   {k:'ean',l:'EAN / code-barres',syn:['ean','ean13','gtin','code barre','code barres','codebarre','upc']},
   {k:'achat',l:'Prix d’achat (privé, contrôle de marge)',syn:['prix achat','prix d achat','pa','pa ht','cout','cump','prix revient']}
 ];
@@ -3559,7 +3560,7 @@ function impHeaderRow(rows){
 }
 function impGuessMap(headers,sample){
   const hs=headers.map(normH), map={}, used=new Set();
-  const order=['public_price','achat','ean','designation','marque','qty','ref','price'];
+  const order=['public_price','achat','poids','ean','designation','marque','qty','ref','price'];
   for(const k of order){ const f=IMP_FIELDS.find(x=>x.k===k);
     let j=hs.findIndex((h,i)=>!used.has(i)&&h&&f.syn.includes(h)); if(j<0) j=hs.findIndex((h,i)=>!used.has(i)&&h&&f.syn.some(x=>h.startsWith(x+' ')||h.endsWith(' '+x)||(x.length>3&&h.includes(x))));
     if(j>=0){ map[k]=j; used.add(j); } }
@@ -3593,7 +3594,7 @@ function impBuild(){
   for(const a of S.annonces) if(a.sellerId===S.me) mine.set(impBrandKey(a.marque)+'|'+impRefKey((a.refs||[])[0]),a);
   const seen=new Map(); const lines=[];
   im.body.forEach((r,i)=>{ const e=im.edits[i]||{}; const g=k=>e[k]!=null?e[k]:(m[k]!=null?String(r[m[k]]??'').trim():'');
-    const L={i,line:i+1,marque:g('marque'),ref:g('ref'),qty:g('qty'),price:g('price'),designation:g('designation'),public_price:g('public_price'),ean:g('ean'),achat:g('achat'),min_price:g('min_price'),auto_markdown:g('auto_markdown'),err:'',warn:[]};
+    const L={i,line:i+1,marque:g('marque'),ref:g('ref'),qty:g('qty'),price:g('price'),designation:g('designation'),public_price:g('public_price'),poids:g('poids'),ean:g('ean'),achat:g('achat'),min_price:g('min_price'),auto_markdown:g('auto_markdown'),err:'',warn:[]};
     if(!L.ref&&!L.marque&&!L.qty&&!L.price) return; // ligne vide
     if(!L.marque&&e.marque==null){ const gb=impGuessBrand(L.ref,L.designation); if(gb){ L.marque=gb.marque; if(gb.ref) L.ref=gb.ref; L.guessed=true; } else if(d.marque) L.marque=d.marque; }
     if(!L.qty&&e.qty==null&&d.qty1) L.qty='1';
@@ -3604,6 +3605,7 @@ function impBuild(){
     else if(q>0&&!(p>0)&&!d.prive) L.err='Prix manquant ou invalide';
     else if(p>100000) L.err='Prix incohérent';
     else if(impNum(L.min_price)>0&&impNum(L.min_price)>p) L.err='Prix minimum supérieur au prix de vente';
+    else if(String(L.poids||'').trim()&&!(kgNum(L.poids)>0)) L.err='Poids illisible (ex. 1,2 ou 850 g)';
     if(!L.err){ if(!impBrandKey(L.marque)) L.warn.push('marque à compléter'); else if(L.guessed) L.warn.push('marque déduite de la référence'); if(!(p>0)&&d.prive) L.warn.push('prix à fixer plus tard'); if(pub>0&&p>pub) L.warn.push('prix supérieur au prix public'); if(pa>0&&p<pa) L.warn.push('vendu sous le prix d’achat'); if(q>1000) L.warn.push('quantité élevée'); if(!L.designation) L.warn.push('désignation générée automatiquement'); if(/^\d+$/.test(L.ref)&&L.ref.length<4) L.warn.push('référence très courte');
       const key=impBrandKey(L.marque)+'|'+impRefKey(L.ref); if(seen.has(key)){ L.dup=seen.get(key); } else seen.set(key,L.line);
       const ex=mine.get(key); L.exists=!!ex; L.status=!ex?'creer':(im.mode==='create'?'ignorer':(q===0?'retirer':'maj')); if(!ex&&q===0) L.status='rien'; }
@@ -3707,7 +3709,7 @@ async function impPublish(){
   // fusion des doublons sur le fichier entier (avant découpage en lots)
   const byKey=new Map();
   for(const l of im.lines){ if(l.err||(im.mode==='create'&&l.exists)) continue; const k=impBrandKey(l.marque)+'|'+impRefKey(l.ref);
-    const row={line:l.line,marque:l.marque,ref:l.ref,qty:impNum(l.qty),price:l.price,designation:l.designation,public_price:l.public_price,ean:l.ean,min_price:l.min_price,auto_markdown:l.auto_markdown};
+    const row={line:l.line,marque:l.marque,ref:l.ref,qty:impNum(l.qty),price:l.price,designation:l.designation,public_price:l.public_price,poids:l.poids,ean:l.ean,min_price:l.min_price,auto_markdown:l.auto_markdown};
     const p=byKey.get(k); if(p){ p.qty+=row.qty; if(row.price) p.price=row.price; } else byKey.set(k,row); }
   const rows=[...byKey.values()]; const importId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   im.step='publish'; im.progress={done:0,total:rows.length}; render();
