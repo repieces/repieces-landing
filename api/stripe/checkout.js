@@ -68,7 +68,7 @@ module.exports = C.handler(async (req, res) => {
   if (mode === 'dom' && !(adr.nom && adr.rue && adr.cp && adr.ville)) throw C.httpErr(400, 'Adresse de livraison incomplète.');
   if (mode === 'relay' && !(b.relais && b.relais.nom)) throw C.httpErr(400, 'Choisissez un point relais.');
 
-  const ship = C.shipPrice(cfg, taille, mode);
+  const ship = C.shipPrice(cfg, poids, mode); // palier de poids (comme Boxtal) + marge Repieces sur l'envoi
   const f = C.fee(cfg, sub);
   let promo = null, remise = 0;
   if (b.promoCode) {
@@ -91,7 +91,7 @@ module.exports = C.handler(async (req, res) => {
   const doc = {
     id, test: false, aid: a0.id, items: lines, offreId: offer ? offer.id : null,
     titre: lines.length > 1 ? `${lines.length} pièces · ${a0.titre}` : a0.titre, cat: a0.cat, photo: (a0.photos && a0.photos[0]) || '',
-    prix: sub, commission: comm, net, ship, fee: f, remise, promo: promo ? promo.code : null, promoId: promo ? promo.id : null, total, mode,
+    prix: sub, commission: comm, net, ship, shipCout: mode === 'retrait' ? 0 : C.portCout(cfg, poids, mode), fee: f, remise, promo: promo ? promo.code : null, promoId: promo ? promo.id : null, total, mode,
     relais: mode === 'relay' ? { id: sl(b.relais.id, 20), nom: sl(b.relais.nom, 80), adr: sl(b.relais.adr, 160), cp: sl(b.relais.cp, 5), ville: sl(b.relais.ville, 60), reseau: sl(b.relais.reseau, 10) } : null,
     adresse: mode === 'dom' ? { nom: sl(adr.nom, 80), rue: sl(adr.rue, 160), cp: sl(adr.cp, 10), ville: sl(adr.ville, 80) } : null,
     pose: !!b.pose, prixRef: a0.prixRef || null,
