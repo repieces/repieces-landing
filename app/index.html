@@ -427,6 +427,17 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .notif-rate .rate-hint{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:0}
 .notif-rate .linkbtn{padding:4px 0;font-size:13px}
 .notif-rate .dot{margin-top:6px}
+.oc-done{display:flex;gap:8px;align-items:flex-start;color:var(--ok);font-size:14px;line-height:1.4;padding:10px 12px;background:var(--ok-soft);border-radius:12px}
+.oc-done svg{width:18px;height:18px;flex:none;margin-top:1px}
+.oc-done span{color:var(--ink,#111)}.oc-done b{color:var(--ok)}
+.rate.mini{padding:8px 12px;text-align:left;border-radius:12px}
+.rate.mini .rate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rate.mini .rate-stars{margin:0;gap:0}
+.rate.mini .rate-st{padding:2px}
+.rate.mini .rate-st svg{width:24px;height:24px}
+.rate.mini .rate-com{margin-top:6px;font-size:13px}
+.rate.mini .linkbtn{padding:4px 0 0;font-size:13px}
+.oc-acts{gap:8px}.oc-acts .btn{min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
 @keyframes starpop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .rate-st.pop svg{animation:starpop .38s ease-out both}
 @media(prefers-reduced-motion:reduce){.rate-st.pop svg{animation:none}.rate-st svg{transition:none}}
@@ -1916,7 +1927,7 @@ function orderCard(c,adminView){
     else if(seller) actions+=nextBox('wait','En route vers l’acheteur',`Vos <b>${eur(c.net!=null?c.net:c.prix)}</b> sont libérés dès qu’il confirme la réception (ou automatiquement 3 jours après la livraison, sans réclamation).`,trkHtml);
   } else if(c.status==='terminee'){
     const net=c.net!=null?c.net:c.prix; const payout = seller && !buyer ? (S.mode==='db'&&c.payoutPending?`<b>${eur(net)}</b> en attente : ${esc(c.payoutError||'activez vos virements')} — <a href="#compte">mon compte</a>.`:kycOk(sc)||(S.mode==='db'&&c.payout)?`<b>${eur(net)}</b> versés au vendeur${c.commission?` (commission ${eur(c.commission)})`:' (0 % de commission)'}.`:`<b>${eur(net)}</b> en attente : le vendeur doit <a href="#compte">vérifier son identité</a> pour recevoir le virement.`):'Merci pour votre achat.';
-    actions+=`<div class="note ok">${ico('check')}<div>Transaction terminée. ${payout}</div></div>`;
+    actions+=`<div class="oc-done">${ico('check')}<span><b>Terminée${c.termineeAt?' le '+dateFr(c.termineeAt):''}</b> · ${buyer&&!seller?'Merci pour votre achat.':payout}</span></div>`;
   } else if(c.status==='litige'){
     const l=S.litiges.find(x=>x.orderId===c.id);
     actions+=`<div class="note bad">${ico('info')}<div><b>Litige en cours</b> · fonds bloqués${l?`<br><span style="font-weight:400">« ${esc(l.motif)} »</span>`:''}<br>Repieces arbitre sous 48 h.</div></div>`;
@@ -1931,20 +1942,21 @@ function orderCard(c,adminView){
   }
   if(c.status==='payee'&&(buyer||seller)) actions+=`<button class="btn ghost block sm" data-act="cancel-order" data-id="${c.id}" data-by="${buyer?'acheteur':'vendeur'}">${buyer?'Annuler ma commande':'Annuler (pièce indisponible)'}</button>`;
   if(c.status==='terminee'&&buyer) actions+=rateBlock(c);
-  if(canReturn(c)) actions+=`<button class="btn ghost block sm" data-act="retour-open" data-id="${c.id}">Retourner la pièce (rétractation 14 j)</button>`;
+  const fini=c.status==='terminee'&&buyer;
+  if(canReturn(c)&&!fini) actions+=`<button class="btn ghost block sm" data-act="retour-open" data-id="${c.id}">Retourner la pièce (rétractation 14 j)</button>`;
   if(c.status==='terminee'&&seller&&!buyer&&!S.avis.some(x=>x.orderId===c.id&&x.type==='acheteur')) actions+=`<button class="btn soft block sm" data-act="avis-open" data-id="${c.id}" data-type="acheteur">${ico('star')} Noter l’acheteur</button>`;
   if(seller&&!buyer){ const br=buyerRating(c.buyerId); if(br.n) actions+=`<p class="xs muted">Acheteur ${starsHtml(br.avg,br.n)}</p>`; }
   if(c.items&&c.items.length>1) actions=`<div class="kv" style="font-size:13px">${c.items.map(x=>`<div><span>${esc(x.titre)}${x.qte>1?' × '+x.qte:''}</span><span class="num">${eur(x.prix*x.qte)}</span></div>`).join('')}</div>`+actions;
   const tk='o:'+c.id, un=unreadIn(tk), myAvis=S.avis.find(x=>x.orderId===c.id&&x.type!=='acheteur');
-  if(buyer||seller){ actions+=`<div class="row"><button class="btn ghost grow sm" data-act="msg-open" data-thread="${tk}" data-aid="${c.aid}" data-order="${c.id}" data-other="${buyer?esc(c.sellerId):esc(c.buyerId)}">${ico('chat')} Messages${S.messages.filter(m=>m.thread===tk).length?` (${S.messages.filter(m=>m.thread===tk).length})`:''}${un?` <span class="pill bad" style="padding:0 6px">${un}</span>`:''}</button></div>`; }
+  if(buyer||seller){ actions+=`<div class="row${fini?' oc-acts':''}"><button class="btn ghost grow sm" data-act="msg-open" data-thread="${tk}" data-aid="${c.aid}" data-order="${c.id}" data-other="${buyer?esc(c.sellerId):esc(c.buyerId)}">${ico('chat')} Messages${S.messages.filter(m=>m.thread===tk).length?` (${S.messages.filter(m=>m.thread===tk).length})`:''}${un?` <span class="pill bad" style="padding:0 6px">${un}</span>`:''}</button>${fini?ocMini(c):''}</div>`; }
   if(myAvis&&!buyer&&seller) actions+=`<div class="row small g8"><span class="muted">Note de l’acheteur</span>${starsHtml(myAvis.note,null)}${myAvis.texte?`<span class="muted">${esc(myAvis.texte)}</span>`:''}</div>`;
   if(c.pose&&seller&&!buyer) actions+=`<p class="xs muted">${ico('store')} L’acheteur a demandé une pose via Cars d’Heure.</p>`;
   if(seller&&!buyer&&['terminee','expediee','payee','retour','remboursee'].includes(c.status)) actions+=`<div class="row"><button class="btn ghost grow sm" data-act="invoice" data-id="${c.id}" data-kind="commission">${ico('print')} Relevé de vente</button>${(c.commission||0)>0&&c.status!=='remboursee'?`<button class="btn ghost grow sm" data-act="fee-open" data-kind="frais" data-id="${c.id}">${ico('print')} Facture de frais</button>`:''}</div>`;
-  if(buyer&&['payee','expediee','litige','terminee','remboursee'].includes(c.status)){ const wa=waHuman(`Bonjour Repieces, au sujet de ma commande ${c.id.slice(1,9).toUpperCase()} (${c.titre}${c.tracking?', suivi '+c.tracking:''}) : `); if(wa) actions+=`<a class="btn okb block sm" href="${wa}" target="_blank" rel="noopener">${ico('chat')} Parler à un conseiller Repieces (WhatsApp)</a>`; }
+  if(buyer&&!fini&&['payee','expediee','litige','terminee','remboursee'].includes(c.status)){ const wa=waHuman(`Bonjour Repieces, au sujet de ma commande ${c.id.slice(1,9).toUpperCase()} (${c.titre}${c.tracking?', suivi '+c.tracking:''}) : `); if(wa) actions+=`<a class="btn okb block sm" href="${wa}" target="_blank" rel="noopener">${ico('chat')} Parler à un conseiller Repieces (WhatsApp)</a>`; }
   if(c.client&&buyer) actions+=`<div class="note grey" style="padding:8px 12px">${ico('user')}<div><b>Client :</b> ${esc(c.client.nom||'—')}${c.client.plaque?' · '+esc(c.client.plaque):''}${c.client.devis?' · devis '+esc(c.client.devis):''}${c.prixRef>c.prix?` · <span style="color:var(--ok)">marge ${eur(c.prixRef-c.prix)} au prix magasin</span>`:''}</div></div>`;
   return `<article class="card pad stack oc g12">
     <div class="row" style="align-items:flex-start"><div class="li" style="padding:0;border:0;width:auto"><div class="ph">${c.photo?`<img src="${c.photo}" alt="">`:art(c.cat)}</div></div><div class="grow"><div class="row between" style="align-items:flex-start"><b style="line-height:1.3">${esc(c.titre)}</b><span class="pill ${c.status==='terminee'?'ok':c.status==='expediee'||c.status==='retour'?'blue':['litige','remboursee','annulee'].includes(c.status)?'bad':'warn'}" style="flex:none">${STATUS_L[c.status]||c.status}</span></div><div class="xs muted">N° ${esc(c.id.slice(1,9).toUpperCase())} · ${new Date(c.createdAt).toLocaleDateString('fr-FR')} · ${seller&&!buyer?'Acheteur : '+esc(c.acheteurNom||'client'):'Vendeur : '+esc(c.vendeur?.nom||'')}</div><div class="oc-money">${seller&&!buyer?`<span>Vous recevez</span><b class="num">${eur(c.net!=null?c.net:c.prix)}</b><span class="xs muted">prix ${eur(c.prix)}${c.commission?' − commission '+eur(c.commission):''}</span>`:`<span>Total payé</span><b class="num">${eur(c.total)}</b><span class="xs muted">${eur(c.prix)} + ${c.ship?eur(c.ship)+' livraison':'retrait'} + ${eur(c.fee)} protection</span>${c.status!=='annulee'?`<button class="oc-fac" data-act="invoice" data-id="${c.id}" data-kind="achat">${ico('print')} Ma facture</button>`:''}`}</div></div></div>
-    ${stepper(c)}${actions}${dossierHtml(c)}</article>`;
+    ${c.status==='terminee'?'':stepper(c)}${actions}${dossierHtml(c)}</article>`;
 }
 function viewCommandes(){
   if(!isLogged()) return `<div class="stack"><h1>Commandes</h1>${loginCard('Connectez-vous pour voir vos achats et vos ventes.')}</div>`;
@@ -2020,9 +2032,13 @@ const STAR_P='<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.
 /* Un seul avis acheteur → vendeur par commande (une nouvelle note remplace la précédente) */
 function avisVendeurOf(orderId){ return S.avis.find(x=>x.orderId===orderId&&x.type!=='acheteur'); }
 function rateStarsHtml(orderId,note,ctx){ return `<div class="rate-stars" role="radiogroup" aria-label="Note sur 5">${[1,2,3,4,5].map(i=>`<button type="button" class="rate-st ${i<=note?'on':''}" role="radio" aria-checked="${i===note}" aria-label="${i} étoile${i>1?'s':''} : ${RATE_L[i]}" data-act="rate-star" data-id="${esc(orderId)}" data-v="${i}"${ctx?` data-ctx="${ctx}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${STAR_P}</svg></button>`).join('')}</div>`; }
+/* Commande terminée (acheteur) : Conseiller et Retour sur la même ligne que Messages */
+function ocWa(c){ return waHuman(`Bonjour Repieces, au sujet de ma commande ${c.id.slice(1,9).toUpperCase()} (${c.titre}${c.tracking?', suivi '+c.tracking:''}) : `); }
+function ocMini(c){ const wa=ocWa(c); return `${wa?`<a class="btn okb grow sm" href="${wa}" target="_blank" rel="noopener" aria-label="Parler à un conseiller Repieces (WhatsApp)">${ico('chat')} Conseiller</a>`:''}${canReturn(c)?`<button class="btn ghost grow sm" data-act="retour-open" data-id="${c.id}" aria-label="Retourner la pièce (rétractation 14 jours)">Retour 14 j</button>`:''}`; }
 function rateBlock(c){
   const av=avisVendeurOf(c.id), nom=esc(c.vendeur?.nom||'le vendeur');
   if(!av) return `<div class="rate" data-oid="${esc(c.id)}"><h4>Notez ce vendeur</h4><div class="xs muted rate-sub">${nom}</div>${rateStarsHtml(c.id,0)}<div class="xs muted rate-hint">Touchez une étoile pour noter</div></div>`;
+  return `<div class="rate done mini" data-oid="${esc(c.id)}"><div class="rate-row"><span class="small muted">Votre note</span>${rateStarsHtml(c.id,av.note)}<b class="small">${RATE_L[av.note]||''}</b></div>${av.texte?`<div class="rate-com">« ${esc(av.texte)} »</div>`:''}<button type="button" class="linkbtn" data-act="avis-open" data-id="${esc(c.id)}" data-type="vendeur">${av.texte?'Modifier mon commentaire':'Ajouter un commentaire'}</button></div>`;
   return `<div class="rate done" data-oid="${esc(c.id)}"><h4>Votre note pour ${nom}</h4>${rateStarsHtml(c.id,av.note)}<div class="small rate-hint"><b>${RATE_L[av.note]||''}</b> · <span class="muted">Merci, votre note est publiée.</span></div>${av.texte?`<div class="rate-com">« ${esc(av.texte)} »</div><button type="button" class="linkbtn" data-act="avis-open" data-id="${esc(c.id)}" data-type="vendeur">Modifier mon commentaire</button>`:`<button type="button" class="linkbtn" data-act="avis-open" data-id="${esc(c.id)}" data-type="vendeur">${ico('chat')} Ajouter un commentaire (facultatif)</button>`}</div>`;
 }
 /* Ligne « Notez … » de l'Activité (page Compte) : les 5 étoiles se touchent sans rien ouvrir */
