@@ -911,6 +911,11 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 @media(max-width:559px){.row.pf-2{flex-direction:column;align-items:stretch;gap:14px}}
 /* ===== Fiche annonce ===== */
 .fx-hero{position:relative;margin:0 -16px}
+.eco{position:absolute;left:8px;bottom:8px;z-index:2;display:inline-flex;align-items:baseline;gap:3px;background:var(--violet,#5B21B6);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;line-height:1;padding:5px 8px;border-radius:9px;box-shadow:0 2px 8px rgba(91,33,182,.35);pointer-events:none}
+.eco small{font-family:var(--body);font-weight:600;font-size:10px;opacity:.9}
+.fx-hero .eco{left:28px;bottom:14px;font-size:17px;padding:8px 11px;border-radius:12px;pointer-events:auto;cursor:pointer;border:0}
+.fx-hero .eco small{font-size:11.5px}
+.cmp.flash{animation:cmpflash 1.2s ease}@keyframes cmpflash{0%,60%{box-shadow:0 0 0 3px var(--violet,#5B21B6)}100%{box-shadow:none}}
 .fx-hero .gallery{margin:0;padding:0 16px;gap:10px}
 .fx-hero .gallery .g{width:100%;height:auto;aspect-ratio:4/3;max-height:340px;border-radius:18px;background:#F4F3F8}
 .fx-hero .gallery.multi .g{width:88%}
@@ -1590,7 +1595,7 @@ function etatPill(a,extra=''){ return `<span class="pill ${a.etat==='occasion'?'
 function skelGrid(n){ return `<div class="grid" aria-busy="true" aria-label="Chargement des annonces">${Array.from({length:n},()=>`<div class="lc sk-card"><div class="ph skb"></div><div class="body"><div class="skb" style="width:45%;height:18px"></div><div class="skb" style="width:90%"></div><div class="skb" style="width:60%"></div></div></div>`).join('')}</div>`; }
 function cardItem(a){
   const cv=S.veh?compatState(S.veh,a):null; const gv=!S.veh&&garageMatch(a); const fav=S.fav.has(a.id);
-  return `<article class="lc"><button class="ph" data-act="open" data-id="${a.id}" aria-label="${esc(a.titre)}">${photoOrArt(a)}</button>
+  return `<article class="lc"><button class="ph" data-act="open" data-id="${a.id}" aria-label="${esc(a.titre)}">${photoOrArt(a)}${ecoBadge(a)}</button>
     <span class="badge">${isBoosted(a)?`<span class="pill">★ Boosté</span>`:etatPill(a)}</span>
     <button class="fav ${fav?'on':''}" data-act="fav" data-id="${a.id}" aria-label="Favori">${ico('heart')}</button>
     <button class="body" data-act="open" data-id="${a.id}" style="text-align:left"><div class="p-row">${prixHtml(a)}</div><div class="t">${esc(a.titre)}</div>${(a.refs||[])[0]||a.marque?`<div class="s ellip">${esc(a.marque||'')}${a.marque&&(a.refs||[])[0]?' · ':''}${esc((a.refs||[])[0]||'')}</div>`:''}${erreurCmd(a)?`<div class="why-sale">${ico('check')} Erreur de commande</div>`:''}<div class="s ellip lc-loc">${ico('pin')}${esc(a.vendeur?.ville||'')}${distTxt(a)?` · <span class="dist">${distTxt(a)}</span>`:''}${a.qte>1?` · ${a.qte} dispo`:''}</div>${cv?compatPill(cv):gv?`<span class="pill compat-you fit">${ico('car')} Compatible · votre ${esc(gv.nom||gv.modele)}</span>`:''}</button></article>`;
@@ -1714,14 +1719,14 @@ function openAnnonce(id){
   const sold=a.status!=='active'; const refs=(a.refs||[]); const lk=refs.map(r=>lookupRef(r)).find(Boolean);
   const nbSeller=activeAnnonces().filter(x=>x.sellerId===a.sellerId).length;
   setSheet(`
-    <div class="fx-hero"><div class="gallery ${(a.photos||[]).length>1?'multi':''}">${(a.photos&&a.photos.length?a.photos.map((p,i)=>`<div class="g"><img src="${p}" alt="${i?'':esc(a.titre)}" decoding="async"></div>`):[`<div class="g">${art(a.cat)}</div>`]).join('')}</div>${(a.photos||[]).length>1?`<span class="fx-n">${a.photos.length} photos</span>`:''}<button class="close fx-close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+    <div class="fx-hero"><div class="gallery ${(a.photos||[]).length>1?'multi':''}">${(a.photos&&a.photos.length?a.photos.map((p,i)=>`<div class="g"><img src="${p}" alt="${i?'':esc(a.titre)}" decoding="async"></div>`):[`<div class="g">${art(a.cat)}</div>`]).join('')}</div>${(a.photos||[]).length>1?`<span class="fx-n">${a.photos.length} photos</span>`:''}${ecoBadge(a,true)}<button class="close fx-close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="fx-head"><div class="row wrap g6">${etatPill(a)}${isBoosted(a)?`<span class="pill">★ Boosté${a.boostUntil?' jusqu’au '+new Date(a.boostUntil).toLocaleDateString('fr-FR'):''}</span>`:''}${a.verifie===false?`<span class="pill warn">Compatibilité à vérifier</span>`:''}</div>
       <h2 class="fx-t">${esc(a.titre)}</h2>${a.marque||(a.refs||[])[0]?`<p class="fx-ref num">${esc(a.marque||'')}${a.marque&&(a.refs||[])[0]?' · ':''}${(a.refs||[])[0]?'Réf. '+esc(a.refs[0]):''}</p>`:''}
       <div class="row between" style="margin-top:4px"><span class="row" style="gap:8px;flex-wrap:wrap">${prixHtml(a,true)}${bEtat(a)==='on'?`<span class="pill blue">${ico('trend')} Prix en baisse</span>`:''}</span>${a.qte>1?`<span class="pill grey">${a.qte} disponibles</span>`:''}</div>
       <div class="fx-meta xs"><span>${ico('truck')} ${livraisonTxt(a)}</span>${a.qte>1?'':'<span>Dernière disponible</span>'}<span>${ico('shield')} Payé seulement à la réception</span></div></div>
     ${proCondHtml(a)}
     ${!mine&&!sold?`<button class="fx-doute" data-act="doute" data-id="${a.id}">${ico('car')}<span><b>Va-t-elle sur ma voiture ?</b><span>Vérifiez avec votre plaque avant d’acheter</span></span>${ico('chev','chev')}</button>`:''}
-    ${a.marche&&a.marche.prix>a.prix?compareHtml(a):a.prixRef>a.prix?`<p class="small muted m0">Prix neuf constaté par le vendeur : ${eur(a.prixRef)} (indicatif)</p>`:''}
+    ${compareHtml(a)?compareHtml(a):a.prixRef>a.prix?`<p class="small muted m0">Prix neuf constaté par le vendeur : ${eur(a.prixRef)} (indicatif)</p>`:''}
     ${!mine&&!sold?`<div class="row"><button class="btn ghost grow sm" data-act="cart-add" data-id="${a.id}">${ico('bag')} Ajouter au panier</button>${(isProViewer()&&(nbSeller>1||a.qte>1))?`<button class="btn ghost grow sm" data-act="lot-open" data-sid="${esc(a.sellerId)}" data-id="${a.id}">${ico('store')} Prix pour un lot</button>`:`<button class="btn ghost grow sm" data-act="fav" data-id="${a.id}">${ico('heart')} ${S.fav.has(a.id)?'Suivie':'Suivre le prix'}</button>`}</div>`:''}
     ${mine?annPerfHtml(a):''}
     ${erreurCmd(a)?`<div class="note ok">${ico('check')}<div><b>Pièce neuve, jamais montée</b> : elle a simplement été commandée par erreur${a.exclu&&a.exclu.label?` pour une <b>${esc(a.exclu.label)}</b>, sur laquelle elle ne montait pas`:''}. Vérifiez la référence ou votre plaque : on vous dit si elle va sur votre voiture.</div></div>`:''}
@@ -2013,10 +2018,17 @@ async function payBoost(id){
 function retraitCodeOf(c){ if(c.codeRetrait) return c.codeRetrait; S.rcodes=S.rcodes||{}; if(S.rcodes[c.id]) return S.rcodes[c.id]; if(S.mode==='db'&&!S.rcodes['_'+c.id]){ S.rcodes['_'+c.id]=1; apiCall('/stripe/release',{orderId:c.id,action:'code'}).then(r=>{ if(r&&r.code){ S.rcodes[c.id]=r.code; const el=document.getElementById('rc-'+c.id); if(el) el.textContent=r.code; } }).catch(()=>{ delete S.rcodes['_'+c.id]; }); } return '····'; }
 
 /* Comparateur : prix neuf constaté en ligne au moment de la mise en vente */
-function compareHtml(a){ const m=a.marche; const all=[{site:m.site,url:m.url,prix:m.prix},...(m.autres||[])].filter(o=>o.prix>0).sort((x,y)=>x.prix-y.prix); const eco=r2(all[0].prix-a.prix); if(eco<=0) return ''; const pct=Math.round(eco/all[0].prix*100); const nm=x=>String(x||'Site').split(/\s*[(\[]/)[0].trim()||'Site'; const lien=(s,u,p)=>`<li><span class="ellip">${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(nm(s))}</a>`:esc(nm(s))}</span><b class="num">${eur(p)}</b></li>`;
-  return `<div class="cmp"><div class="cmp-h"><span class="xs muted">Prix neuf ailleurs</span><b>${eur(eco)} de moins qu’ailleurs</b></div>
-  <ul class="cmp-l">${all.map(o=>lien(o.site,o.url,o.prix)).join('')}<li class="me"><span><b>Ici, sur Repieces</b></span><b class="num">${eur(a.prix)}</b></li></ul>
-  <p class="help m0">Prix neuf livré constaté le ${new Date(m.at).toLocaleDateString('fr-FR')}. Indicatif.</p></div>`; }
+/* Prix neuf ailleurs : seules comptent les offres de la référence exacte (le lien de la page contient la référence ou la marque :
+   une page « kit courroie Peugeot 208 » ou une autre marque est écartée), relevées il y a moins de 30 jours. Jamais de % sans prix réel. */
+const slugTxt=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function offresExactes(a){ const m=a&&a.marche; if(!m||!m.at||Date.now()-m.at>30*864e5) return []; const r=slugTxt((a.refs||[])[0]), b=slugTxt(a.marque);
+  return [{site:m.site,url:m.url,prix:m.prix},...(m.autres||[])].filter(o=>o&&o.prix>0&&o.url&&((r.length>=4&&slugTxt(o.url).includes(r))||(b.length>=3&&slugTxt(o.url).includes(b)))).sort((x,y)=>x.prix-y.prix); }
+function ecoMarche(a){ if(!a||cfg().ecoPatch===false) return null; const all=offresExactes(a); if(!all.length||!(a.prix>0)) return null; const pct=Math.round((1-a.prix/all[0].prix)*100); return pct>=5?{pct,best:all[0],all}:null; }
+const ecoBadge=(a,big)=>{ const e=ecoMarche(a); return e?(big?`<button class="eco" data-act="eco-go" aria-label="${e.pct} % de moins que le prix neuf constaté en ligne">−${e.pct} %<small>vs prix neuf</small></button>`:`<span class="eco" title="${e.pct} % de moins que le prix neuf constaté en ligne">−${e.pct} %<small>vs neuf</small></span>`):''; };
+function compareHtml(a){ const m=a.marche; const all=offresExactes(a); if(!all.length) return ''; const eco=r2(all[0].prix-a.prix); if(eco<=0) return ''; const noms=cfg().ecoNoms!==false; const pct=Math.round(eco/all[0].prix*100); const nm=x=>String(x||'Site').split(/\s*[(\[]/)[0].trim()||'Site'; const lien=(s,u,p)=>`<li><span class="ellip">${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(nm(s))}</a>`:esc(nm(s))}</span><b class="num">${eur(p)}</b></li>`;
+  return `<div class="cmp" id="cmpEco"><div class="cmp-h"><span class="xs muted">${noms?'Prix neuf ailleurs':'Prix neuf en ligne'}</span><b>${eur(eco)} de moins (−${pct} %)</b></div>
+  <ul class="cmp-l">${noms?all.map(o=>lien(o.site,o.url,o.prix)).join(''):`<li><span>Prix neuf le plus bas constaté sur les grands sites en ligne</span><b class="num">${eur(all[0].prix)}</b></li>`}<li class="me"><span><b>Ici, sur Repieces</b></span><b class="num">${eur(a.prix)}</b></li></ul>
+  <p class="help m0">Même référence, neuve, relevée le ${new Date(m.at).toLocaleDateString('fr-FR')}, hors frais de port. Indicatif.</p></div>`; }
 
 function compatNote(a,pk){ if(!S.veh) return '';
   const s=compatState(S.veh,a), v=esc(vehLabel(S.veh));
@@ -2614,6 +2626,8 @@ function adminReglages(){
     <div class="field"><label for="cfBanner">Bandeau d’annonce (vide = aucun)</label><input class="input" id="cfBanner" value="${esc(c.banner||'')}" placeholder="Livraison offerte ce week-end sur les filtres…"></div>
     <label class="row small g8"><input type="checkbox" id="cfPaiements" ${c.paiementsActifs?'checked':''}><span><b>Paiements ouverts</b> (Stripe : les acheteurs peuvent payer)</span></label>
     <label class="row small g8"><input type="checkbox" id="cfTecdoc" ${c.tecdocPublic!==false?'checked':''}><span><b>Afficher les données TecDoc (AutoPrécision)</b> : références d’origine et compatibilité sur les annonces. Décochez pour les couper sans toucher au code.</span></label>
+    <label class="row small g8"><input type="checkbox" id="cfEco" ${c.ecoPatch!==false?'checked':''}><span><b>Pastille « −X % vs neuf »</b> sur les photos, seulement quand un prix neuf réel de la même référence a été relevé il y a moins de 30 jours.</span></label>
+    <label class="row small g8"><input type="checkbox" id="cfEcoNoms" ${c.ecoNoms!==false?'checked':''}><span><b>Nommer les sites</b> dans le détail du prix neuf (sinon : « grands sites en ligne »).</span></label>
     <label class="row small g8"><input type="checkbox" id="cfInscr" ${c.inscriptions?'checked':''}> Inscriptions ouvertes</label>
     <label class="row small g8"><input type="checkbox" id="cfKyc" ${c.kycObligatoire?'checked':''}> Vérification d’identité obligatoire avant versement</label></section>
   <button class="btn primary block" data-act="cfg-save">Enregistrer les réglages</button>
@@ -3491,6 +3505,7 @@ const ACT = {
   'chat-send':()=>chatSend(),
   'chat-chip':el=>chatSend(el.dataset.q),
   'doute':el=>openDoute(el.dataset.id),
+  'eco-go':()=>{ const c=$('#cmpEco'); if(!c) return; c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); },
   'doute-ask':()=>askDoute(),
   'scan':el=>scanBox(el.dataset.target),
   'scan-use':el=>scanUse(el.dataset.target),
@@ -3629,7 +3644,7 @@ const ACT = {
   'annonce-boost':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,isBoosted(a)?{boost:false,boostUntil:null}:{boost:true,boostUntil:null,boostBy:'admin'}); toast(isBoosted(a)?'Mise en avant retirée':'Annonce mise en avant (offerte)'); }catch(e){ toast(writeErr(e)); } },
   'annonce-mask':async el=>{ const a=S.annonces.find(x=>x.id===el.dataset.id); if(!a) return; try{ await dbUpdate('annonces',a.id,{status:a.status==='masquee'?'active':'masquee'}); toast(a.status==='masquee'?'Annonce réactivée':'Annonce masquée'); }catch(e){ toast(writeErr(e)); } },
   'demande-sell':el=>{ const v=VEHICLES[el.dataset.vk]; const p=v&&v.parts[el.dataset.pk]; S.sell=newSell(); if(p){ S.sell.ref=p.oem[0]||p.eq[0]||''; S.sell.lk=lookupRef(S.sell.ref); S.sell.checked=true; S.sell.cat=p.cat; S.sell.titre=p.l+' — '+v.modele; } else { S.sell.titre=el.dataset.label||''; } closeSheet(); go('vendre'); },
-  'cfg-save':async()=>{ const num=id=>parseFloat(String($('#'+id)?.value||'0').replace(',','.'))||0; const portG=portGrille().map((g,i)=>({max:g.max,relay:num('cfP_'+i+'_relay'),dom:num('cfP_'+i+'_dom')})); try{ await cfgSave({portGrille:portG,feeRate:num('cfFeeRate')/100,feeFix:num('cfFeeFix'),labelMargin:num('cfMargin'),commPart:num('cfCommPart')/100,commPro:num('cfCommPro')/100,lancement:false,boostPrix:num('cfBoostPrix'),boostJours:Math.max(1,Math.round(num('cfBoostJours')))||7,banner:($('#cfBanner')?.value||'').trim(),whatsapp:($('#cfWhatsapp')?.value||'').replace(/\D/g,''),inscriptions:!!$('#cfInscr')?.checked,kycObligatoire:!!$('#cfKyc')?.checked,paiementsActifs:!!$('#cfPaiements')?.checked,tecdocPublic:!!$('#cfTecdoc')?.checked}); toast('Réglages enregistrés, appliqués à tous'); }catch(e){ toast(writeErr(e)); } },
+  'cfg-save':async()=>{ const num=id=>parseFloat(String($('#'+id)?.value||'0').replace(',','.'))||0; const portG=portGrille().map((g,i)=>({max:g.max,relay:num('cfP_'+i+'_relay'),dom:num('cfP_'+i+'_dom')})); try{ await cfgSave({portGrille:portG,feeRate:num('cfFeeRate')/100,feeFix:num('cfFeeFix'),labelMargin:num('cfMargin'),commPart:num('cfCommPart')/100,commPro:num('cfCommPro')/100,lancement:false,boostPrix:num('cfBoostPrix'),boostJours:Math.max(1,Math.round(num('cfBoostJours')))||7,banner:($('#cfBanner')?.value||'').trim(),whatsapp:($('#cfWhatsapp')?.value||'').replace(/\D/g,''),inscriptions:!!$('#cfInscr')?.checked,kycObligatoire:!!$('#cfKyc')?.checked,paiementsActifs:!!$('#cfPaiements')?.checked,tecdocPublic:!!$('#cfTecdoc')?.checked,ecoPatch:!!$('#cfEco')?.checked,ecoNoms:!!$('#cfEcoNoms')?.checked}); toast('Réglages enregistrés, appliqués à tous'); }catch(e){ toast(writeErr(e)); } },
   'reset-demo':()=>{ try{ for(const k of ['annonces','commandes','alertes','comptes','litiges','cfg']) localStorage.removeItem('rp2_'+k); }catch{} loadLocal(); toast('Données de démo réinitialisées'); render(); }
 };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; const fn=ACT[el.dataset.act]; if(!fn) return; if(!(el.tagName==='A'&&el.getAttribute('href')&&el.dataset.act!=='focus-search')) e.preventDefault(); fn(el,e); });
