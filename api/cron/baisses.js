@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
         const c = await C.getDoc(sb, 'comptes', u);
         if (!c || !c.email || (c.notifs && c.notifs.alertes === false)) continue;
         await C.sendMail({ to: c.email, subject: `Prix en baisse : ${f.a.titre} à ${C.eur(f.a2)}`, title: 'Le prix vient de baisser',
-          html: `<p><b>${C.esc(f.a.titre)}</b> passe de <s>${C.eur(f.de)}</s> à <b>${C.eur(f.a2)}</b>.</p><p>Pièce neuve, jamais montée${f.a.qte > 1 ? ` · ${f.a.qte} disponibles` : ' · dernière disponible'}.</p>${C.mailBtn('Voir la pièce', `${C.APP_URL}/#annonce-${f.a.id}`)}` });
+          html: `<p><b>${C.esc(f.a.titre)}</b> passe de <s>${C.eur(f.de)}</s> à <b>${C.eur(f.a2)}</b>.</p><p>${[C.etatTxt(f.a), f.a.qte > 1 ? `${f.a.qte} disponibles` : 'dernière disponible'].filter(Boolean).join(' · ').replace(/^./, (x) => x.toUpperCase())}.</p>${C.mailBtn('Voir la pièce', `${C.APP_URL}/#annonce-${f.a.id}`)}` });
         mails++;
       }
     }
@@ -78,9 +78,9 @@ module.exports = async (req, res) => {
       if (!(await premiereFois(sb, `baisses-vendeur:${sid}:${jour}`))) continue;
       const c = await C.getDoc(sb, 'comptes', sid);
       if (!c || !c.email || (c.notifs && c.notifs.baisses === false)) continue;
-      const lignes = list.slice(0, 20).map((f) => `<tr><td style="padding:6px 0">${C.esc(f.a.titre)}</td><td style="padding:6px 0;text-align:right;white-space:nowrap"><s style="color:#6E6C82">${C.eur(f.de)}</s> → <b>${C.eur(f.a2)}</b></td></tr>`).join('');
+      const lignes = list.slice(0, 20).map((f) => `<tr><td style="padding:8px 0;border-top:1px solid #E5E5EA" class="rp-line">${C.esc(f.a.titre)}</td><td class="rp-line" style="padding:8px 0 8px 10px;border-top:1px solid #E5E5EA;text-align:right;white-space:nowrap"><s class="rp-m" style="color:#8E8E93">${C.eur(f.de)}</s> → <b>${C.eur(f.a2)}</b></td></tr>`).join('');
       await C.sendMail({ to: c.email, subject: `${list.length} prix baissé${list.length > 1 ? 's' : ''} automatiquement aujourd’hui`, title: 'Vos baisses automatiques du jour',
-        html: `<p>Comme prévu, ${list.length > 1 ? 'ces annonces ont' : 'cette annonce a'} baissé pour se vendre plus vite. Jamais sous votre prix plancher.</p><table role="presentation" width="100%" style="border-collapse:collapse">${lignes}</table>${list.length > 20 ? `<p>… et ${list.length - 20} autres.</p>` : ''}<p style="color:#55536A">Vous pouvez suspendre ou modifier une baisse à tout moment dans Mon stock.</p>${C.mailBtn('Voir mon stock', `${C.APP_URL}/#stock`)}` });
+        html: `<p>Comme prévu, ${list.length > 1 ? 'ces annonces ont' : 'cette annonce a'} baissé pour se vendre plus vite. Jamais sous votre prix plancher.</p><table role="presentation" width="100%" style="border-collapse:collapse">${lignes}</table>${list.length > 20 ? `<p>… et ${list.length - 20} autres.</p>` : ''}<p class="rp-m" style="color:#6C6C70">Vous pouvez suspendre ou modifier une baisse à tout moment dans Mon stock.</p>${C.mailBtn('Voir mon stock', `${C.APP_URL}/#stock`)}` });
       mails++;
     }
   }

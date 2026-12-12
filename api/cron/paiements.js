@@ -58,7 +58,7 @@ async function run(req, res) {
 
   if (fait.liberees.length || fait.enAttente.length || fait.annulees.length || fait.erreurs.length) {
     const li = (t, l) => (l.length ? `<p><b>${t}</b></p><ul>${l.map((x) => `<li>${C.esc(x)}</li>`).join('')}</ul>` : '');
-    await C.sendMail({ to: P.ADMIN_TO(), subject: `Séquestre du jour : ${fait.liberees.length} libérée(s), ${fait.annulees.length} annulée(s)`, title: 'Règles de séquestre appliquées',
+    await C.sendMail({ to: P.ADMIN_TO(), note: false, subject: `Séquestre du jour : ${fait.liberees.length} libérée(s), ${fait.annulees.length} annulée(s)`, title: 'Règles de séquestre appliquées',
       html: li('Fonds libérés (3 jours après livraison)', fait.liberees) + li('Clôturées, virement en attente', fait.enAttente) + li('Annulées et remboursées (non expédiées sous 5 jours)', fait.annulees) + li('Erreurs', fait.erreurs) + `<p>${fait.rappels} rappel(s) d’expédition envoyé(s).</p>` });
   }
   return res.status(200).json({ ok: true, ...fait });

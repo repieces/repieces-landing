@@ -85,6 +85,6 @@ module.exports = async (req, res) => {
     html += h('Questions posées au bot WhatsApp (7 j)', questions.length) + (questions.length ? `<ul style="margin:6px 0 14px;padding-left:18px;font-size:14px">${questions.slice(-25).map((q) => `<li style="margin:3px 0">${C.esc(q)}</li>`).join('')}</ul><p style="color:#6E6C82;font-size:13px">À relire : celles où le bot a mal répondu sont des réponses types à améliorer.</p>` : '<p style="color:#6E6C82">Aucune question cette semaine.</p>');
   }
   html += `<p style="margin-top:18px">${C.mailBtn('Ouvrir l’administration', `${C.APP_URL}/#admin`)}</p><p style="font-size:12px;color:#888">Rapport automatique ${type === 'jour' ? 'quotidien' : 'hebdomadaire'} de Repieces, lecture seule.</p>`;
-  const ok = await C.sendMail({ to: TO, subject, title: type === 'jour' ? 'Votre point du matin' : 'Votre récap de la semaine', html });
+  const ok = await C.sendMail({ to: TO, subject, note: false, title: type === 'jour' ? 'Votre point du matin' : 'Votre récap de la semaine', html });
   return res.status(200).json({ ok, type, to: TO });
 };

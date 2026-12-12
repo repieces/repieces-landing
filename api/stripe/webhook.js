@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
           // Remboursement partiel (fait depuis Stripe) : on le note sans changer le statut de la commande.
           await C.patchDoc(sb, 'commandes', o.id, { refundPartiel: { amount: montant, at: Date.now() }, updatedAt: Date.now() });
           if (await P.premiereFois(sb, `refund-partiel:${o.id}:${ch.amount_refunded}`)) {
-            await C.sendMail({ to: P.ADMIN_TO(), subject: `Remboursement partiel ${C.invoiceNo(o)} — ${C.eur(montant)}`, title: 'Remboursement partiel enregistré',
+            await C.sendMail({ to: P.ADMIN_TO(), note: false, subject: `Remboursement partiel ${C.invoiceNo(o)} — ${C.eur(montant)}`, title: 'Remboursement partiel enregistré',
               html: `<p>${C.eur(montant)} remboursés sur ${C.eur(o.total)} pour « ${C.esc(o.titre)} ». La commande reste au statut « ${C.esc(o.status)} ».</p><p>${o.payout && o.payout.transferId && !o.payout.reversed ? '<b>Le vendeur a déjà été payé</b> : décidez s’il faut lui reprendre une partie (annulation partielle du virement dans Stripe).' : `Pensez à ajuster le net vendeur (${C.eur(o.net)}) avant de libérer les fonds si le vendeur doit supporter ce remboursement.`}</p>` });
           }
         }
@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
         await C.patchDoc(sb, 'commandes', o.id, { dispute: { id: d.id, amount: (d.amount || 0) / 100, reason: d.reason || '', status: d.status, dueBy: due, at: (o.dispute && o.dispute.at) || Date.now(), majAt: Date.now() }, updatedAt: Date.now() });
         if (ev.type !== 'charge.dispute.updated' && await P.premiereFois(sb, `dispute:${d.id}:${ev.type}`)) {
           const no = C.invoiceNo(o); const paye = o.payout && o.payout.transferId && !o.payout.reversed;
-          await C.sendMail({ to: P.ADMIN_TO(),
+          await C.sendMail({ to: P.ADMIN_TO(), note: false,
             subject: ev.type === 'charge.dispute.created' ? `Urgent : contestation bancaire ${no} — ${C.eur((d.amount || 0) / 100)}` : `Contestation ${no} close : ${d.status}`,
             title: ev.type === 'charge.dispute.created' ? 'L’acheteur conteste le paiement auprès de sa banque' : 'Contestation bancaire close',
             html: ev.type === 'charge.dispute.created'
@@ -142,11 +142,10 @@ async function onPaid(sb, stripe, s) {
 async function orderMails(sb, o, seller, buyerEmail) {
   const no = C.invoiceNo(o); const link = `${C.APP_URL}/#commandes`;
   const btn = (t) => C.mailBtn(t, link);
-  const row = (k, v, bold) => `<tr><td style="padding:3px 14px 3px 0;color:${bold ? '#17152A' : '#6E6C82'}">${bold ? '<b>' + k + '</b>' : k}</td><td style="padding:3px 0;text-align:right">${bold ? '<b>' + v + '</b>' : v}</td></tr>`;
-  const recap = `<table role="presentation" width="100%" style="border-collapse:collapse;margin:12px 0;background:#F8F8FB;border-radius:12px">${(o.items || []).map((x) => row(C.esc(x.titre) + (x.qte > 1 ? ' × ' + x.qte : ''), C.eur(x.prix * x.qte))).join('')}${o.ship ? row('Livraison', C.eur(o.ship)) : ''}${row('Protection Repieces', C.eur(o.fee))}${o.remise ? row('Code ' + C.esc(o.promo), '− ' + C.eur(o.remise)) : ''}${row('Total payé', C.eur(o.total), true)}</table>`;
+  const recap = C.mailInfo([...(o.items || []).map((x) => [C.esc(x.titre) + (x.qte > 1 ? ' × ' + x.qte : ''), C.eur(x.prix * x.qte)]), o.ship && ['Livraison', C.eur(o.ship)], ['Protection acheteur', C.eur(o.fee)], o.remise && ['Code ' + C.esc(o.promo), '− ' + C.eur(o.remise)], ['Total payé', C.eur(o.total)]], true);
   const codeR = o.mode === 'retrait' ? await C.getRetraitCode(sb, o) : null;
   const modeTxt = o.mode === 'retrait'
-    ? `Retrait en magasin chez <b>${C.esc(o.vendeur.nom)}</b>${seller && seller.adresseMag ? ` — ${C.esc(seller.adresseMag)}, ${C.esc(seller.cp || '')} ${C.esc(seller.ville || '')}` : ''}.<br>Votre code de retrait : <b style="font-size:22px;letter-spacing:.15em">${C.esc(codeR)}</b><br><span style="color:#6E6C82;font-size:13px">Ne le donnez au vendeur qu'au moment où il vous remet la pièce : c'est ce code qui libère son paiement.</span>`
+    ? `Retrait en magasin chez <b>${C.esc(o.vendeur.nom)}</b>${seller && seller.adresseMag ? ` — ${C.esc(seller.adresseMag)}, ${C.esc(seller.cp || '')} ${C.esc(seller.ville || '')}` : ''}.</p><p style="margin-bottom:0">Votre code de retrait :</p>${C.mailCode(codeR)}<p class="rp-m" style="font-size:14px;color:#6C6C70">Ne le donnez au vendeur qu’au moment où il vous remet la pièce : c’est ce code qui libère son paiement.`
     : o.mode === 'dom' ? `Livraison Colissimo à domicile : ${C.esc(o.adresse.nom)}, ${C.esc(o.adresse.rue)}, ${C.esc(o.adresse.cp)} ${C.esc(o.adresse.ville)}.`
     : `Livraison en point relais : ${C.esc(o.relais.nom)}, ${C.esc(o.relais.adr)}.`;
 
