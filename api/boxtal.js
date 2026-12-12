@@ -142,6 +142,7 @@ async function createShipment(sb, o) {
     o.relais = { ...rl, id: hit.id, cp: hit.cp, ville: hit.ville };
     await C.patchDoc(sb, 'commandes', o.id, { relais: o.relais });
   }
+  // o.poids = poids déclaré calculé au paiement (lib/poids.js : emballage compris, borné par la tranche confirmée).
   const kg = +o.poids > 0 ? Math.min(30, Math.max(0.1, +o.poids)) : null;
   const base = kg ? (kg <= 1 ? PARCEL.S : kg <= 5 ? PARCEL.M : PARCEL.L) : (PARCEL[o.taille] || PARCEL.M);
   const dims = { ...base, weight: kg || base.weight };
@@ -160,7 +161,10 @@ async function createShipment(sb, o) {
   };
   const j = await bx('POST', '/shipping/v3.1/shipping-order', body);
   const so = (j.content || j);
-  const boxtal = { orderId: so.id, status: so.status, offer: OFFERS[o.mode], priceHT: so.deliveryPriceExclTax && so.deliveryPriceExclTax.value, eta: so.estimatedDeliveryDate || null, createdAt: Date.now() };
+  // Poids retenu par Boxtal s'il est renvoyé (champ non documenté de notre côté : on le cherche dans les colis).
+  const pk = (so.shipment && so.shipment.packages) || so.packages || [];
+  const wBx = pk.reduce((s, p) => s + (+p.weight || 0), 0) || null;
+  const boxtal = { orderId: so.id, status: so.status, offer: OFFERS[o.mode], priceHT: so.deliveryPriceExclTax && so.deliveryPriceExclTax.value, eta: so.estimatedDeliveryDate || null, poidsDeclare: dims.weight, ...(wBx && wBx !== dims.weight ? { poidsBoxtal: wBx } : {}), createdAt: Date.now() };
   await C.patchDoc(sb, 'commandes', o.id, { boxtal, carrier: o.mode === 'relay' ? 'Mondial Relay' : 'Colissimo', updatedAt: Date.now() });
   return { boxtal };
 }

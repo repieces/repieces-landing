@@ -43,7 +43,7 @@ async function sellerFromKey(sb, req) {
 
 function publicListing(a) {
   return { listing_id: a.id, ref: (a.refs || [])[0] || '', refs: a.refs || [], designation: a.titre, brand: a.marque || '', category: a.cat, condition: a.etat,
-    qty: a.qte, price: a.prix, public_price: a.prixRef || null, pickup: !!a.retrait, status: a.status, external_id: a.externalId || null,
+    qty: a.qte, price: a.prix, public_price: a.prixRef || null, weight_kg: +a.poids > 0 ? +a.poids : null, pickup: !!a.retrait, status: a.status, external_id: a.externalId || null,
     seller: a.vendeur ? { name: a.vendeur.nom, city: a.vendeur.ville, postcode: a.vendeur.cp } : null,
     url: `${C.APP_URL}/#annonce-${a.id}`, updated_at: a.updatedAt || a.createdAt || null };
 }
@@ -71,7 +71,7 @@ async function routeStockPost(sb, req, seller) {
   const source = str((req.json && req.json.source) || 'api', 30).toLowerCase() || 'api';
   // Même moteur que l'import de fichier : identité vendeur + marque + référence, lecture et écriture groupées.
   const rows = items.map((it, i) => ({ line: i, ref: it && it.ref, marque: it && it.brand, qty: it && it.qty, price: it && it.price, public_price: it && it.public_price,
-    designation: it && (it.designation || it.title), ean: it && it.ean, category: it && it.category, refs: it && it.refs, photos: it && it.photos, external_id: it && it.external_id }));
+    poids: it && (it.weight_kg != null ? it.weight_kg : it.weight != null ? it.weight : it.poids), designation: it && (it.designation || it.title), ean: it && it.ean, category: it && it.category, refs: it && it.refs, photos: it && it.photos, external_id: it && it.external_id }));
   const cond = items.find((it) => it && it.condition) ;
   let r;
   try { r = await STOCK.upsertStock(sb, seller, rows, { mode: 'set', source, defaults: { allowNoBrand: true, keepEtat: true, etat: ETAT[cond && cond.condition] || 'neuf-emballe' } }); }

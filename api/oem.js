@@ -1,6 +1,7 @@
 // POST /api/oem { action:'piece', ref, marque } → réfs d'origine (OEM) et véhicules compatibles (KType) d'une pièce.
 //
 // Source interchangeable, par ordre de fiabilité :
+//   0. AutoPrécision  — AUTOPRECISION_API_URL (données TecDoc sous licence e-shop) : voir lib/autoprecision.js ; donne aussi le poids
 //   1. Autodecision   — AUTODECISION_API_URL (+ AUTODECISION_API_KEY) : GET {url}/oem?ref=&marque= → { oem:[...], ktypes:[...] }
 //   2. TecDoc (Apify) — APIFY_TOKEN : acteur « making-data-meaningful/tecdoc » (à valider sur un vrai compte)
 //   3. Recherche IA   — ANTHROPIC_API_KEY : réfs OEM trouvées en ligne, marquées « à confirmer », jamais de KType
@@ -10,6 +11,7 @@
 // Cache par pièce (« oemp:<marque>:<réf> ») : 30 jours, 1 jour si rien trouvé. Réservé aux utilisateurs connectés.
 const C = require('../lib/common');
 const { getRow, putRow } = require('../lib/plaque');
+const AP = require('../lib/autoprecision');
 
 const key = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const uniq = (a) => [...new Set(a.filter(Boolean))];
@@ -69,7 +71,8 @@ async function piece(sb, ref, marque) {
   // Résultat trouvé : 30 jours. Rien trouvé (ou source en panne) : 1 jour seulement, pour réessayer vite.
   if (cached && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
-  for (const f of [fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
+  const fromAutoprecision = (r, m) => AP.article(sb, r, m);
+  for (const f of [fromAutoprecision, fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
   res = res || { oem: [], ktypes: [], source: 'aucune', fiable: false };
   // Croisement OEM ↔ véhicules : on apprend des sources fiables et on enrichit avec ce qui est déjà connu.
   const learned = [];
