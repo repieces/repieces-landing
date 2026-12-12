@@ -683,6 +683,7 @@ h2{font-size:20px;letter-spacing:-.02em}
 .btn.primary{background:linear-gradient(135deg,#6D28D9 0%,#5B21B6 55%,#4C1D95 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 22px -10px rgba(91,33,182,.65)}
 .btn.ghost{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(20,18,38,.04)}
 .btn.ghost:hover{border-color:#D9D3F0;background:#FBFAFF}
+.adm-bulk .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);box-shadow:none}.adm-bulk .btn.ghost:hover{background:rgba(255,255,255,.2)}
 .input{border-radius:14px;border-color:var(--line);transition:border-color .15s,box-shadow .15s}
 .input:focus{outline:0;border-color:#A78BFA;box-shadow:0 0 0 4px rgba(124,58,237,.12)}
 .pill{font-weight:700}
@@ -4653,7 +4654,7 @@ function admParams(){
   const st=a.status||{}; const ok=(v,l,sub)=>`<div class="adm-int"><span class="dot ${v?'ok':'bad'}"></span><div><b>${l}</b><span>${sub||''}</span></div></div>`;
   const admins=S.comptes.filter(c=>c.role==='admin');
   if(S.mode==='db'&&!a.log&&!a.logBusy) admLoadLog(0);
-  return `<div class="adm-grid2">
+  return `${admCan('owner')?`<section class="card pad row between wrap g8" style="border-color:var(--violet);margin-bottom:14px"><div><h3 class="m0">Photo catalogue TecDoc</h3><p class="small muted m0">Vérifie où AutoPrécision sert les images (réf. QDK103).</p></div><button class="btn primary sm" data-act="ap-diag">${ico('search')} Tester la photo TecDoc</button></section>`:''}<div class="adm-grid2">
    <section class="card pad stack g10"><h3>${ico('key')} Double authentification</h3>
      ${a.mfa?`<div class="note ok">${ico('check')}<div><b>Active.</b> Les droits d’administration n’existent que dans une session validée par votre code.</div></div>`:`<p class="small">Protège l’administration si votre e-mail ou votre session sont compromis. Il vous faut une application d’authentification (Google Authenticator, 1Password, Authy).</p>${a.mfaQr?`${a.mfaUri?`<a class="btn primary block" href="${esc(a.mfaUri)}">${ico('key')} Ajouter à mon appli d’authentification</a><p class="xs muted">Sur ce téléphone : ce bouton ouvre votre appli (Mots de passe de l’iPhone, Google Authenticator…). Sur ordinateur : scannez le QR code avec votre téléphone.</p>`:''}<div class="adm-qr">${a.mfaQr}</div>${a.mfaSecret?`<p class="xs muted">Ou saisissez la clé à la main dans l’appli :</p><div class="row g6"><code class="grow" style="word-break:break-all;font-size:.8rem">${esc(a.mfaSecret)}</code><button class="btn ghost sm" data-act="adm-mfa-copy">${ico('copy')} Copier</button></div>`:''}<p class="xs muted">Puis saisissez ici le code à 6 chiffres affiché par l’appli.</p><input class="input num" id="admMfaNew" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code"><button class="btn primary block" data-act="adm-mfa-confirm">Activer la double authentification</button>`:`<button class="btn primary block" data-act="adm-mfa-enroll" ${S.mode!=='db'?'disabled':''}>Activer</button>`}`}</section>
    <section class="card pad stack g10"><h3>${ico('users')} Équipe et droits</h3>
