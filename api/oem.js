@@ -65,7 +65,8 @@ Réponds uniquement en JSON : {"oem":[{"ref":"...","constructeur":"..."}],"sourc
   return { oem: uniq(list.map((x) => x.ref)), constructeurs: list, ktypes: [], sources: (o.sources || []).slice(0, 4), source: 'ia', fiable: false };
 }
 
-async function piece(sb, ref, marque) {
+// sansIa : pas de recherche web par l'IA quand le catalogue ne trouve rien (lecture de plusieurs boîtes d'une photo : trop d'appels) ; ce « rien trouvé » n'est pas mis en cache.
+async function piece(sb, ref, marque, sansIa) {
   const k = 'oemp:' + key(marque) + ':' + key(ref);
   const cached = await getRow(sb, k);
   // Résultat trouvé : 30 jours. Rien trouvé (ou source en panne) : 1 jour seulement, pour réessayer vite.
@@ -76,7 +77,8 @@ async function piece(sb, ref, marque) {
   if (cached && !vieuxVide && !sansPhoto && Date.now() - (cached.at || 0) < (cached.source === 'aucune' ? 1 : 30) * 864e5) return cached;
   let res = null;
   const fromAutoprecision = (r, m) => AP.article(sb, r, m);
-  for (const f of [fromAutoprecision, fromAutodecision, fromTecdoc, fromIa]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
+  for (const f of [fromAutoprecision, fromAutodecision, fromTecdoc, ...(sansIa ? [] : [fromIa])]) { try { res = await f(ref, marque); } catch (e) { console.error('oem', f.name, e.message); } if (res) break; }
+  if (!res && sansIa) return { oem: [], ktypes: [], source: 'aucune', fiable: false, ref, marque };
   res = res || { oem: [], ktypes: [], source: 'aucune', fiable: false };
   // Croisement OEM ↔ véhicules : on apprend des sources fiables et on enrichit avec ce qui est déjà connu.
   const learned = [];
@@ -100,7 +102,7 @@ module.exports = C.handler(async (req, res) => {
   }
   if (b.action === 'piece') {
     const ref = String(b.ref || '').trim().slice(0, 40); if (key(ref).length < 4) throw C.httpErr(400, 'Référence trop courte');
-    return res.status(200).json(await piece(sb, ref, String(b.marque || '').trim().slice(0, 40)));
+    return res.status(200).json(await piece(sb, ref, String(b.marque || '').trim().slice(0, 40), !!b.sansIa));
   }
   throw C.httpErr(400, 'Action inconnue');
 });

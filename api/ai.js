@@ -1,9 +1,10 @@
 // POST /api/ai — IA de l'application (lecture des boîtes en photo, prix cassé, « Un doute ? », import de stock).
-// action photo-fiche : voir photoFiche() plus bas.
+// action photo-fiche : voir photoFiche() plus bas. Action multi-boites : un morceau de photo d'étagère (voir multiBoites()).
 // body : { messages?: [{role, content}], prompt?: string, images?: [dataURL jpeg/png/webp], json?: bool, tier?: 'quick'|'default' }
 // Réservé aux comptes connectés. Limite : 300 appels / jour / compte (admin illimité). Variable : ANTHROPIC_API_KEY.
 const C = require('../lib/common');
 const PF = require('../lib/photofiche');
+const MB = require('../lib/multiboites');
 const AP = require('../lib/autoprecision');
 
 const MODELS = { quick: process.env.AI_MODEL_QUICK || 'claude-haiku-5-5', default: process.env.AI_MODEL || 'claude-sonnet-5-5' };
@@ -15,6 +16,18 @@ async function bump(sb, user, me) {
   const { data } = await sb.from('vehicules').select('data').eq('id', id).maybeSingle();
   const n = (data && data.data && data.data.n) || 0;
   if (n >= 300) throw C.httpErr(429, 'Limite d’utilisation de l’IA atteinte pour aujourd’hui.');
+  await sb.from('vehicules').upsert({ id, data: { n: n + 1 } });
+}
+
+// Photos d'étagère : chaque photo est lue en 6 à 12 morceaux. Compteur à part (en morceaux) pour ne pas vider
+// les 300 lectures du jour d'un pro qui enchaîne ses étagères. AI_MULTI_MAX (défaut 1200 morceaux ≈ 170 photos / jour / compte, 7 morceaux par photo).
+const MULTI_MAX = () => Number(process.env.AI_MULTI_MAX) || 1200;
+async function bumpMulti(sb, user, me) {
+  if (C.isAdminUser(user, me)) return;
+  const id = `aimb:${new Date().toISOString().slice(0, 10)}:${user.id}`;
+  const { data } = await sb.from('vehicules').select('data').eq('id', id).maybeSingle();
+  const n = (data && data.data && data.data.n) || 0;
+  if (n >= MULTI_MAX()) throw C.httpErr(429, `Limite du jour atteinte pour les photos d’étagère (environ ${Math.round(MULTI_MAX() / 7)} photos). Elle repart à zéro demain matin.`);
   await sb.from('vehicules').upsert({ id, data: { n: n + 1 } });
 }
 
@@ -53,6 +66,13 @@ async function photoFiche(sb, key, b) {
   return PF.decide(fiche, lu, { ap, barcode });
 }
 
+// action 'multi-boites' : un morceau de photo d'étagère → { boites: [{ reference, marque, designation, categorie, cadre }], illisibles }
+async function multiBoites(key, b) {
+  const img = imageBlock(b.image);
+  const text = await claude(key, MODELS.default, [{ role: 'user', content: [img, { type: 'text', text: MB.PROMPT + '\n\nRéponds uniquement avec le JSON demandé, sans texte autour ni bloc de code.' }] }], 3000);
+  return MB.parse(text);
+}
+
 module.exports = C.handler(async (req, res) => {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw C.httpErr(503, 'IA pas encore activée');
@@ -60,6 +80,7 @@ module.exports = C.handler(async (req, res) => {
   const user = await C.requireUser(req, sb);
   const me = await C.getDoc(sb, 'comptes', user.id);
   const b = req.json || {};
+  if (b.action === 'multi-boites') { await bumpMulti(sb, user, me); return res.status(200).json(await multiBoites(key, b)); }
   if (b.action === 'photo-fiche') { await bump(sb, user, me); return res.status(200).json(await photoFiche(sb, key, b)); }
   const imgs = (Array.isArray(b.images) ? b.images : []).slice(0, 4).map(imageBlock);
   let msgs = Array.isArray(b.messages) && b.messages.length

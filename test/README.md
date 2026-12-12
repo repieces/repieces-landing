@@ -13,6 +13,7 @@ Rien ne touche la production. Lancés aussi par GitHub Actions sur chaque pull r
 | `poids.test.js` | poids déclaré, paliers du port, bornes, marge, colis de plusieurs pièces |
 | `registre.test.js` | registre des demandes non satisfaites (rapprochement, anonymat, satisfaction à la commande) |
 | `autoprecision.test.js` | lecture AutoPrécision / TecDoc |
+| `multiboites.test.js` | photo d'étagère : numéros au feutre, homologations et EAN écartés, réponse IA illisible |
 
 ## Non couvert (dépend de la base, hors dépôt)
 
