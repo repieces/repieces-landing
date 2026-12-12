@@ -1,6 +1,6 @@
 // POST /api/stock-import — import de stock professionnel (fichier Excel/CSV ou copier-coller), par lots de 500 lignes.
 // body.action :
-//   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, ean?, category?}], mode, defaults, last?, meta? }
+//   'batch'   : { importId, rows:[{line, marque, ref, qty, price, designation?, public_price?, poids?, ean?, category?}], mode, defaults, last?, meta? }
 //               → bilan du lot ; au dernier lot (last:true), le rapport complet est archivé dans l'historique.
 //   'history' : 20 derniers imports du compte (bilan + erreurs).
 //   'recherchees' : références et pièces cherchées par les acheteurs (anonyme), pour la marketplace inversée.

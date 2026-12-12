@@ -1,6 +1,7 @@
 // POST /api/stripe/checkout — crée la commande (en attente de paiement) et la session Stripe Checkout.
 // Tous les prix sont recalculés côté serveur à partir des annonces et de la config.
 const C = require('../../lib/common');
+const P = require('../../lib/poids');
 
 module.exports = C.handler(async (req, res) => {
   const sb = C.admin(); const stripe = C.stripeClient();
@@ -56,13 +57,12 @@ module.exports = C.handler(async (req, res) => {
   const lines = ann.map((x) => ({ aid: x.aid, titre: x.a.titre, prix: (offer && x.aid === offer.aid) ? offerPrice : C.unitPrice(x.a, x.qte), qte: x.qte }));
   const sub = C.r2(lines.reduce((s, x) => s + x.prix * x.qte, 0));
   if (!(sub > 0)) throw C.httpErr(400, 'Montant invalide.');
-  const order = ['S', 'M', 'L', 'XL'];
-  const taille = ann.reduce((t, x) => (order.indexOf(x.a.taille || 'M') > order.indexOf(t) ? (x.a.taille || 'M') : t), 'S');
-  const PDEF = { S: 1, M: 4, L: 10 };
-  const poids = Math.round(ann.reduce((p, x) => p + (+x.a.poids > 0 ? +x.a.poids : (PDEF[x.a.taille || 'M'] || 4)) * (x.qte || 1), 0) * 10) / 10;
+  // Poids déclaré (emballage compris) et tranche de prix du port : même calcul que l'étiquette Boxtal (lib/poids.js).
+  const { poids, taille } = P.colis(ann.map((x) => ({ a: x.a, qte: x.qte })));
 
   const onlyPickup = ann.some((x) => C.pickupOnly(x.a));
   if (onlyPickup && mode !== 'retrait') throw C.httpErr(400, 'Pièce encombrante ou vitrage : remise en main propre uniquement.');
+  if (mode !== 'retrait' && poids > P.MAX_ENVOI) throw C.httpErr(400, `Colis estimé à ${String(poids).replace('.', ',')} kg : au-delà de ${P.MAX_ENVOI} kg, l’envoi n’est pas possible. Commandez en plusieurs fois${sType === 'particulier' ? '' : ' ou choisissez le retrait en magasin'}.`);
   if (mode === 'retrait' && !onlyPickup && (sType === 'particulier' || !ann.every((x) => x.a.retrait))) throw C.httpErr(400, 'Retrait en magasin indisponible pour cette pièce.');
   const adr = b.adresse || {};
   if (mode === 'dom' && !(adr.nom && adr.rue && adr.cp && adr.ville)) throw C.httpErr(400, 'Adresse de livraison incomplète.');
