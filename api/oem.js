@@ -54,7 +54,7 @@ async function fromIa(ref, marque) {
 Cherche sur le web les références d'origine constructeur (OEM / OE) auxquelles cette pièce correspond (catalogues fabricant, sites de pièces qui listent les « références OE », tables de correspondance).
 Réponds uniquement en JSON : {"oem":[{"ref":"...","constructeur":"..."}],"sources":["url"]}. N'invente rien : liste vide si tu ne trouves pas de source.`;
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-4-5', max_tokens: 1200, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }], messages: [{ role: 'user', content: prompt }] }) });
+    body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-5-5', max_tokens: 1200, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }], messages: [{ role: 'user', content: prompt }] }) });
   const j = await r.json().catch(() => null);
   if (!r.ok || !j) { console.error('oem ia', r.status, j && j.error); return null; }
   const txt = (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
@@ -90,6 +90,10 @@ module.exports = C.handler(async (req, res) => {
   const b = req.json || {};
   const sb = C.admin();
   await C.requireUser(req, sb);
+  if (b.action === 'ap-test') { // diagnostic AutoPrécision (compte connecté, compte dans le quota du jour, jeton jamais renvoyé)
+    if (!(await AP.takeQuota(sb))) throw C.httpErr(429, 'Quota AutoPrécision du jour atteint');
+    return res.status(200).json(await AP.diag(String(b.ref || '').trim().slice(0, 40), String(b.marque || '').trim().slice(0, 40)));
+  }
   if (b.action === 'piece') {
     const ref = String(b.ref || '').trim().slice(0, 40); if (key(ref).length < 4) throw C.httpErr(400, 'Référence trop courte');
     return res.status(200).json(await piece(sb, ref, String(b.marque || '').trim().slice(0, 40)));
