@@ -119,7 +119,7 @@ async function label(req, sb) {
   const sid = await C.actingSeller(req, sb, user, 'commandes');
   if (o.sellerId !== sid && !C.isAdminUser(user, me)) throw C.httpErr(403, 'Réservé au vendeur');
   try { const out = await createShipment(sb, o); if (o.boxtalError) await C.patchDoc(sb, 'commandes', o.id, { boxtalError: null }); return out; }
-  catch (e) { try { await C.patchDoc(sb, 'commandes', o.id, { boxtalError: String(e && e.message || e).slice(0, 600) }); } catch (_) {} throw e; }
+  catch (e) { if (e && e.status !== 409) { try { await C.patchDoc(sb, 'commandes', o.id, { boxtalError: String(e && e.message || e).slice(0, 600) }); } catch (_) {} } throw e; }
 }
 
 // Crée l'envoi Boxtal d'une commande payée (appelé par le vendeur, l'admin, ou automatiquement au paiement).
@@ -159,13 +159,32 @@ async function createShipment(sb, o) {
       ...(o.mode === 'relay' && o.relais && o.relais.id ? { pickupPointCode: String(o.relais.id) } : {}),
     },
   };
-  const j = await bx('POST', '/shipping/v3.1/shipping-order', body);
+  // Verrou : un double clic, ou le clic du vendeur pendant la création automatique au paiement, ne doit pas
+  // créer (et faire facturer) deux envois Boxtal. Verrou périmé après 2 min (fonction interrompue).
+  const lockId = 'lock:boxtal:' + o.id;
+  const prendre = () => sb.from('vehicules').insert({ id: lockId, data: { at: Date.now() } }).then((r) => !r.error);
+  if (!(await prendre())) {
+    const { data: lk } = await sb.from('vehicules').select('data').eq('id', lockId).maybeSingle();
+    const cur = await C.getDoc(sb, 'commandes', o.id);
+    if (cur && cur.boxtal && cur.boxtal.orderId) return { already: true, boxtal: cur.boxtal };
+    const vieux = !lk || !lk.data || Date.now() - (+lk.data.at || 0) > 120e3;
+    if (!vieux) throw C.httpErr(409, 'Étiquette en cours de création : patientez quelques secondes puis rechargez.');
+    await sb.from('vehicules').delete().eq('id', lockId);
+    if (!(await prendre())) throw C.httpErr(409, 'Étiquette en cours de création : patientez quelques secondes puis rechargez.');
+  }
+  let j;
+  try {
+    const cur = await C.getDoc(sb, 'commandes', o.id); // relue sous verrou : un autre appel a pu finir juste avant
+    if (cur && cur.boxtal && cur.boxtal.orderId) { await sb.from('vehicules').delete().eq('id', lockId); return { already: true, boxtal: cur.boxtal }; }
+    j = await bx('POST', '/shipping/v3.1/shipping-order', body);
+  } catch (e) { await sb.from('vehicules').delete().eq('id', lockId); throw e; }
   const so = (j.content || j);
   // Poids retenu par Boxtal s'il est renvoyé (champ non documenté de notre côté : on le cherche dans les colis).
   const pk = (so.shipment && so.shipment.packages) || so.packages || [];
   const wBx = pk.reduce((s, p) => s + (+p.weight || 0), 0) || null;
   const boxtal = { orderId: so.id, status: so.status, offer: OFFERS[o.mode], priceHT: so.deliveryPriceExclTax && so.deliveryPriceExclTax.value, eta: so.estimatedDeliveryDate || null, poidsDeclare: dims.weight, ...(wBx && wBx !== dims.weight ? { poidsBoxtal: wBx } : {}), createdAt: Date.now() };
   await C.patchDoc(sb, 'commandes', o.id, { boxtal, carrier: o.mode === 'relay' ? 'Mondial Relay' : 'Colissimo', updatedAt: Date.now() });
+  await sb.from('vehicules').delete().eq('id', lockId);
   return { boxtal };
 }
 

@@ -1,0 +1,21 @@
+# Tests automatiques des cas critiques (npm test) à chaque pull request et à chaque envoi sur main.
+# Aucun secret utilisé : base Supabase, Stripe, Boxtal et e-mails sont simulés (test/fakes.js).
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

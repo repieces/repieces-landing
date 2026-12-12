@@ -31,6 +31,7 @@ class Query {
   neq(p, v) { this.filters.push((r) => String(readPath(r, p)) !== String(v)); return this; }
   is(p, v) { this.filters.push((r) => (readPath(r, p) == null) === (v === null)); return this; }
   like(p, v) { const re = new RegExp('^' + v.replace(/%/g, '.*') + '$'); this.filters.push((r) => re.test(String(readPath(r, p)))); return this; }
+  in(p, vals) { const set = vals.map(String); this.filters.push((r) => set.includes(String(readPath(r, p)))); return this; }
   contains(p, v) { this.filters.push((r) => containsJson(readPath(r, p), v)); return this; }
   order() { return this; }
   limit(n) { this.n = n; return this; }
@@ -70,6 +71,8 @@ function fakeStripe() {
   };
   s.refunds = { create: async (p, o = {}) => { await tick(); return idem(o.idempotencyKey, () => { const r = { id: 're_' + (s.calls.refunds.length + 1), amount: 1000, ...p }; s.calls.refunds.push(r); return r; }); } };
   s.coupons = { create: async () => ({ id: 'co_1' }) };
+  s.calls.sessions = [];
+  s.checkout = { sessions: { create: async (p) => { await tick(); const x = { id: 'cs_' + (s.calls.sessions.length + 1), url: 'https://checkout.stripe.test/' + (s.calls.sessions.length + 1), ...p }; s.calls.sessions.push(x); return x; } } };
   return s;
 }
 
@@ -94,7 +97,10 @@ function fakeRes() {
   res.setHeader = (k, v) => { res.headers[k] = v; };
   return res;
 }
-function jsonReq(body, headers = {}) { return { method: 'POST', headers, body, query: {} }; }
+function jsonReq(body, headers = {}) { return { method: 'POST', headers: { authorization: 'Bearer test', ...headers }, body, query: {} }; }
 function rawReq(obj) { const r = Readable.from([Buffer.from(JSON.stringify(obj))]); r.method = 'POST'; r.headers = { 'stripe-signature': 't=1,v1=x' }; r.query = {}; return r; }
 
-module.exports = { install, fakeRes, jsonReq, rawReq };
+// Requête JSON lue en flux (fonctions avec bodyParser: false, ex. api/boxtal.js).
+function streamReq(body, headers = {}) { const r = Readable.from([Buffer.from(JSON.stringify(body))]); r.method = 'POST'; r.headers = { authorization: 'Bearer test', ...headers }; r.query = {}; return r; }
+
+module.exports = { install, fakeRes, jsonReq, rawReq, streamReq };

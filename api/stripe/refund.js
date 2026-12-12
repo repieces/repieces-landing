@@ -26,7 +26,10 @@ module.exports = C.handler(async (req, res) => {
   } else {
     refund = { id: null, amount: o.total, at: now, reason: String(reason || '').slice(0, 200), test: true };
   }
-  const upd = await C.patchDoc(sb, 'commandes', o.id, { status: 'remboursee', refund, payout, payoutPending: false, updatedAt: now });
+  // Écriture atomique (statut inchangé depuis la lecture) : un double clic ne rembourse, ne remet en stock et n'écrit qu'une fois
+  // (les appels Stripe ci-dessus sont déjà protégés par leurs clés d'idempotence).
+  const upd = await C.patchDocIf(sb, 'commandes', o.id, o.status, { status: 'remboursee', refund, payout, payoutPending: false, updatedAt: now });
+  if (!upd) throw C.httpErr(409, 'Cette commande vient d’être traitée : rechargez la page.');
   if (restock) {
     for (const it of (o.items || [])) {
       try { const a = await C.getDoc(sb, 'annonces', it.aid); if (a) await C.patchDoc(sb, 'annonces', a.id, { qte: (a.qte || 0) + it.qte, status: 'active' }); } catch (_) {}
