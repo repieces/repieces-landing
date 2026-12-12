@@ -406,8 +406,25 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .bub time{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;opacity:.75;margin-top:3px}.bub:not(.me) time{justify-content:flex-start}.bub .tk{display:inline-flex;color:rgba(255,255,255,.75)}.bub .tk.lu{color:#53bdeb;filter:drop-shadow(0 0 .5px #fff)}.bub.me time{opacity:1;color:rgba(255,255,255,.8)}
 .stars{display:inline-flex;gap:2px;color:#F59E0B;vertical-align:middle}
 .stars svg{width:15px;height:15px;fill:currentColor;stroke:none}
-.stars svg.off{color:var(--line)}
+.stars svg.off{color:var(--line);background:none;padding:0;border-radius:0}
 .stars.pick svg{width:34px;height:34px;cursor:pointer}
+/* Notation du vendeur (carte de commande, à la App Store) */
+.rate{border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px;text-align:center;background:#fff}
+.rate h4{margin:0;font-size:16px;line-height:1.3}
+.rate .rate-sub{margin-top:2px}
+.rate-stars{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+.rate-st{appearance:none;border:0;background:none;padding:4px;margin:0;cursor:pointer;color:var(--line);line-height:0;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rate-st svg{width:38px;height:38px;fill:currentColor;stroke:none;display:block;transition:transform .15s}
+.rate-st.on{color:#F59E0B}
+.rate-st:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+@media(hover:hover){.rate-stars:hover .rate-st{color:#F59E0B}.rate-stars .rate-st:hover~.rate-st{color:var(--line)}.rate-st:hover svg{transform:scale(1.12)}}
+.rate-hint{min-height:18px}
+.rate .rate-com{margin-top:8px;font-size:14px;color:var(--ink,inherit);background:var(--violet-tint,#F3F0FF);border-radius:12px;padding:8px 12px;text-align:left}
+.rate .linkbtn{appearance:none;text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--violet);font:inherit;font-weight:700;font-size:14px;padding:8px 6px;cursor:pointer}
+@keyframes starpop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.rate-st.pop svg{animation:starpop .38s ease-out both}
+@media(prefers-reduced-motion:reduce){.rate-st.pop svg{animation:none}.rate-st svg{transition:none}}
+html.mo .rate-st.pop svg{animation:none}
 .notif{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--line);text-align:left;width:100%}
 .notif:first-child{border-top:0}
 .notif .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--violet-soft);color:var(--violet)}
@@ -1580,13 +1597,14 @@ function render(){ if(typeof applyContenus==='function') applyContenus();
   if(S.msgThread&&$('#thread')){ const t=$('#thread'); t.innerHTML=threadHtml(S.msgThread); t.scrollTop=t.scrollHeight; }
 }
 /* ---- avis & notifications ---- */
-function sellerRating(sid){ const l=S.avis.filter(a=>a.sellerId===sid&&a.type!=='acheteur'); if(!l.length) return {n:0,avg:0}; return {n:l.length,avg:Math.round(l.reduce((s,a)=>s+a.note,0)/l.length*10)/10}; }
-function starsHtml(avg,n,pick){ const full=Math.round(avg); return `<span class="stars ${pick?'pick':''}">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=full?'':'off'}" ${pick?`data-act="avis-star" data-v="${i}"`:''}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>`).join('')}</span>${n!=null&&!pick?`<span class="xs muted"> ${avg} (${n})</span>`:''}`; }
+function sellerAvis(sid){ const m=new Map(); for(const a of S.avis){ if(a.sellerId!==sid||a.type==='acheteur'||!(a.note>=1)) continue; const k=a.orderId||a.id, o=m.get(k); if(!o||(a.createdAt||0)>(o.createdAt||0)) m.set(k,a); } return [...m.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); }
+function sellerRating(sid){ const l=sellerAvis(sid); if(!l.length) return {n:0,avg:0}; return {n:l.length,avg:Math.round(l.reduce((s,a)=>s+a.note,0)/l.length*10)/10}; }
+function starsHtml(avg,n,pick){ const full=Math.round(avg); return `<span class="stars ${pick?'pick':''}">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=full?'':'off'}" ${pick?`data-act="avis-star" data-v="${i}"`:''}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>`).join('')}</span>${n!=null&&!pick?`<span class="xs muted"> ${String(avg).replace('.',',')} (${n})</span>`:''}`; }
 function threadKey(c){ return c.orderId?'o:'+c.orderId:'q:'+c.aid+':'+c.buyerId; }
 function seenKey(k){ return (S.me||'')+'|'+k; }
 function unreadIn(key){ const last=S.seen[seenKey(key)]||0; return S.messages.filter(m=>m.thread===key&&m.to===S.me&&m.createdAt>last).length; }
 function notifs(){ if(!isLogged()) return []; const out=[]; const threads={}; for(const m of S.messages){ if(m.to!==S.me) continue; if(m.createdAt>(S.seen[seenKey(m.thread)]||0)){ (threads[m.thread]=threads[m.thread]||{m,n:0}).n++; } } for(const k in threads){ const {m,n}=threads[k]; out.push({icon:'chat',title:`${n} message${n>1?'s':''} de ${m.fromNom||'un membre'}`,sub:m.titre||'',act:'msg-open',data:{thread:k,aid:m.aid,orderId:m.orderId||'',other:m.from}}); }
-  for(const c of S.commandes){ if(c.sellerId===S.me&&c.status==='payee') out.push({icon:'truck',title:'À expédier : '+c.titre,sub:c.mode==='retrait'?'Retrait : remise en main propre':'Étiquette prête, dépôt sous 48 h',act:'go',data:{r:'commandes'}}); if(c.buyerId===S.me&&c.status==='expediee') out.push({icon:'box',title:'Colis expédié : '+c.titre,sub:'Confirmez la réception pour libérer les fonds',act:'go',data:{r:'commandes'}}); if(c.buyerId===S.me&&c.status==='terminee'&&!S.avis.some(a=>a.orderId===c.id)) out.push({icon:'star',title:'Notez '+(c.vendeur?.nom||'le vendeur'),sub:c.titre,act:'avis-open',data:{id:c.id}}); }
+  for(const c of S.commandes){ if(c.sellerId===S.me&&c.status==='payee') out.push({icon:'truck',title:'À expédier : '+c.titre,sub:c.mode==='retrait'?'Retrait : remise en main propre':'Étiquette prête, dépôt sous 48 h',act:'go',data:{r:'commandes'}}); if(c.buyerId===S.me&&c.status==='expediee') out.push({icon:'box',title:'Colis expédié : '+c.titre,sub:'Confirmez la réception pour libérer les fonds',act:'go',data:{r:'commandes'}}); if(c.buyerId===S.me&&c.status==='terminee'&&!S.avis.some(a=>a.orderId===c.id&&a.type!=='acheteur')) out.push({icon:'star',title:'Notez '+(c.vendeur?.nom||'le vendeur'),sub:c.titre,act:'avis-open',data:{id:c.id}}); }
   for(const o of S.offres){ if(o.sellerId===S.me&&o.status==='en_attente'&&o.expireAt>Date.now()) out.push({icon:'tag',title:`Offre ${eur(o.prix)} de ${o.buyerNom||'un acheteur'}`,sub:o.titre,act:'offer-seller',data:{id:o.id}}); if(o.buyerId===S.me&&o.status==='acceptee'&&!o.used) out.push({icon:'check',title:`Offre acceptée : ${eur(o.prix)}`,sub:o.titre+' · achetez au prix convenu',act:'offer-buy',data:{id:o.id}}); if(o.buyerId===S.me&&o.status==='contre'&&!o.used) out.push({icon:'tag',title:`Contre-proposition : ${eur(o.contre)}`,sub:o.titre,act:'offer-buyer',data:{id:o.id}}); }
   const tc=S.annonces.filter(a=>a.sellerId===S.me&&a.status==='active'&&(toConfirm(a)||isExpired(a))); if(tc.length) out.push({icon:'bell',title:`${tc.length} annonce${tc.length>1?'s':''} à confirmer`,sub:'Toujours disponible ? Confirmez ou retirez',act:'go',data:{r:'annonces'}});
   for(const d of S.demandes){ if(d.status!=='ouverte'||d.userId!==S.me) continue; const v=VEHICLES[d.vk]; if(v&&d.pk){ const hit=activeAnnonces().find(a=>matchPart({key:d.vk,...v},a)===d.pk); if(hit) out.push({icon:'check',title:'Votre demande a une réponse : '+d.label,sub:`dès ${eur(hit.prix)}`,act:'open',data:{id:hit.id}}); } }
@@ -1757,15 +1775,15 @@ function openAnnonce(id){
 }
 function openShop(sid){
   const items=activeAnnonces().filter(a=>a.sellerId===sid).sort(sorter()); const c=compteOf(sid); const v=(items[0]&&items[0].vendeur)||(c?{nom:c.nom,type:c.type,ville:c.ville}:{nom:'Vendeur'});
-  const sales=S.commandes.filter(x=>x.sellerId===sid&&x.status==='terminee').length; const rt=sellerRating(sid); const avisL=S.avis.filter(x=>x.sellerId===sid).sort((a,b)=>b.createdAt-a.createdAt);
+  const sales=S.commandes.filter(x=>x.sellerId===sid&&x.status==='terminee').length; const rt=sellerRating(sid); const avisL=sellerAvis(sid);
   setSheet(`<div class="sheet-title"><div class="row"><div class="avatar">${esc(initials(v.nom))}</div><div><h2>${esc(v.nom)}</h2><div class="small muted">${TYPES[v.type]||''} · ${esc(v.ville||'')} · ${sales} vente${sales>1?'s':''} finalisée${sales>1?'s':''}</div></div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
     <div class="row wrap g6">${kycOk(c)?`<span class="pill ${v.type==='particulier'?'ok':'blue'}">${ico('shield')} ${v.type==='particulier'?'Identité vérifiée':'Pro vérifié'}</span>`:`<span class="pill grey">Identité non vérifiée</span>`}${c&&c.siret?`<span class="pill grey">SIRET ${esc(c.siret)}</span>`:''}${c&&c.createdAt&&!isNaN(new Date(c.createdAt))?`<span class="pill grey">Membre depuis ${dateFr(c.createdAt)}</span>`:''}</div><div>${typeof followBtn==='function'?followBtn(sid):''}</div>
-    ${rt.n?`<div class="row">${starsHtml(rt.avg,rt.n)}</div>`:''}
+    ${rt.n?`<div class="row g8">${starsHtml(rt.avg,null)}<b>${String(rt.avg).replace('.',',')} / 5</b><span class="small muted">${rt.n} avis</span></div>`:`<p class="small muted">Pas encore d’avis</p>`}
     ${c&&c.vacances?`<div class="note warn">${ico('info')}<div>Boutique en pause : ce vendeur est absent quelques jours, ses annonces reviendront bientôt.</div></div>`:''}${c&&c.type!=='particulier'&&(c.adresseMag||c.horaires)?`<div class="note grey">${ico('pin')}<div>${c.adresseMag?esc(c.adresseMag)+', ':''}${esc(c.ville||'')}${c.horaires?'<br>'+esc(c.horaires):''}</div></div>`:''}
     <p class="small">${slog('perd','quiet')}</p>
     <h3>${items.length} annonce${items.length>1?'s':''} en ligne</h3>
     ${items.length?`<div class="card">${items.map(a=>listItem(a,true)).join('')}</div>`:`<p class="muted small">Aucune annonce active.</p>`}
-    ${avisL.length?`<h3>Avis (${avisL.length})</h3><div class="card">${avisL.slice(0,5).map(x=>`<div class="li" style="flex-direction:column;gap:4px"><div class="row between" style="width:100%">${starsHtml(x.note,null)}<span class="xs muted">${dateFr(x.createdAt)}</span></div><p class="small">${esc(x.texte)}</p></div>`).join('')}</div>`:''}`);
+    ${avisL.length?`<h3>Avis (${avisL.length})</h3><div class="card">${avisL.slice(0,5).map(x=>`<div class="li" style="flex-direction:column;gap:4px;align-items:stretch"><div class="row between" style="width:100%">${starsHtml(x.note,null)}<span class="xs muted">${dateFr(x.createdAt)}</span></div>${x.texte?`<p class="small">${esc(x.texte)}</p>`:''}</div>`).join('')}</div>`:''}`);
 }
 
 /* ---------- Tunnel d'achat ---------- */
@@ -1906,13 +1924,14 @@ function orderCard(c,adminView){
     if(seller&&!buyer) actions+=`<button class="btn primary block" data-act="retour-recu" data-id="${c.id}">${ico('check')} Pièce reçue en retour, rembourser l’acheteur</button>`;
   }
   if(c.status==='payee'&&(buyer||seller)) actions+=`<button class="btn ghost block sm" data-act="cancel-order" data-id="${c.id}" data-by="${buyer?'acheteur':'vendeur'}">${buyer?'Annuler ma commande':'Annuler (pièce indisponible)'}</button>`;
+  if(c.status==='terminee'&&buyer) actions+=rateBlock(c);
   if(canReturn(c)) actions+=`<button class="btn ghost block sm" data-act="retour-open" data-id="${c.id}">Retourner la pièce (rétractation 14 j)</button>`;
   if(c.status==='terminee'&&seller&&!buyer&&!S.avis.some(x=>x.orderId===c.id&&x.type==='acheteur')) actions+=`<button class="btn soft block sm" data-act="avis-open" data-id="${c.id}" data-type="acheteur">${ico('star')} Noter l’acheteur</button>`;
   if(seller&&!buyer){ const br=buyerRating(c.buyerId); if(br.n) actions+=`<p class="xs muted">Acheteur ${starsHtml(br.avg,br.n)}</p>`; }
   if(c.items&&c.items.length>1) actions=`<div class="kv" style="font-size:13px">${c.items.map(x=>`<div><span>${esc(x.titre)}${x.qte>1?' × '+x.qte:''}</span><span class="num">${eur(x.prix*x.qte)}</span></div>`).join('')}</div>`+actions;
   const tk='o:'+c.id, un=unreadIn(tk), myAvis=S.avis.find(x=>x.orderId===c.id&&x.type!=='acheteur');
-  if(buyer||seller){ actions+=`<div class="row"><button class="btn ghost grow sm" data-act="msg-open" data-thread="${tk}" data-aid="${c.aid}" data-order="${c.id}" data-other="${buyer?esc(c.sellerId):esc(c.buyerId)}">${ico('chat')} Messages${S.messages.filter(m=>m.thread===tk).length?` (${S.messages.filter(m=>m.thread===tk).length})`:''}${un?` <span class="pill bad" style="padding:0 6px">${un}</span>`:''}</button>${c.status==='terminee'&&buyer&&!myAvis?`<button class="btn soft grow sm" data-act="avis-open" data-id="${c.id}" data-type="vendeur">${ico('star')} Laisser un avis</button>`:''}</div>`; }
-  if(myAvis) actions+=`<div class="row small g8">${starsHtml(myAvis.note,null)}<span class="muted">${esc(myAvis.texte)}</span></div>`;
+  if(buyer||seller){ actions+=`<div class="row"><button class="btn ghost grow sm" data-act="msg-open" data-thread="${tk}" data-aid="${c.aid}" data-order="${c.id}" data-other="${buyer?esc(c.sellerId):esc(c.buyerId)}">${ico('chat')} Messages${S.messages.filter(m=>m.thread===tk).length?` (${S.messages.filter(m=>m.thread===tk).length})`:''}${un?` <span class="pill bad" style="padding:0 6px">${un}</span>`:''}</button></div>`; }
+  if(myAvis&&!buyer&&seller) actions+=`<div class="row small g8"><span class="muted">Note de l’acheteur</span>${starsHtml(myAvis.note,null)}${myAvis.texte?`<span class="muted">${esc(myAvis.texte)}</span>`:''}</div>`;
   if(c.pose&&seller&&!buyer) actions+=`<p class="xs muted">${ico('store')} L’acheteur a demandé une pose via Cars d’Heure.</p>`;
   if(seller&&!buyer&&['terminee','expediee','payee','retour','remboursee'].includes(c.status)) actions+=`<div class="row"><button class="btn ghost grow sm" data-act="invoice" data-id="${c.id}" data-kind="commission">${ico('print')} Relevé de vente</button>${(c.commission||0)>0&&c.status!=='remboursee'?`<button class="btn ghost grow sm" data-act="fee-open" data-kind="frais" data-id="${c.id}">${ico('print')} Facture de frais</button>`:''}</div>`;
   if(buyer&&['payee','expediee','litige','terminee','remboursee'].includes(c.status)){ const wa=waHuman(`Bonjour Repieces, au sujet de ma commande ${c.id.slice(1,9).toUpperCase()} (${c.titre}${c.tracking?', suivi '+c.tracking:''}) : `); if(wa) actions+=`<a class="btn okb block sm" href="${wa}" target="_blank" rel="noopener">${ico('chat')} Parler à un conseiller Repieces (WhatsApp)</a>`; }
@@ -1990,17 +2009,51 @@ async function sendMessage(){
   const m={id:uid('m'),thread:t.thread,aid:t.aid,orderId:t.orderId||null,from:S.me,to:t.other,fromNom:me?me.nom:'',titre:o?o.titre:(a?a.titre:''),text,createdAt:Date.now()};
   inp.value=''; if(typeof msgAutosize==='function') msgAutosize(inp); try{ await dbSet('messages',m.id,m); notify('message',m.id); S.seen[seenKey(t.thread)]=Date.now(); const th=$('#thread'); if(th){ th.innerHTML=threadHtml(t); th.scrollTop=th.scrollHeight; } }catch(e){ inp.value=text; toast(writeErr(e)); }
 }
+const RATE_L=['','Très décevant','Décevant','Correct','Bien','Excellent'];
+const STAR_P='<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>';
+/* Un seul avis acheteur → vendeur par commande (une nouvelle note remplace la précédente) */
+function avisVendeurOf(orderId){ return S.avis.find(x=>x.orderId===orderId&&x.type!=='acheteur'); }
+function rateStarsHtml(orderId,note,ctx){ return `<div class="rate-stars" role="radiogroup" aria-label="Note sur 5">${[1,2,3,4,5].map(i=>`<button type="button" class="rate-st ${i<=note?'on':''}" role="radio" aria-checked="${i===note}" aria-label="${i} étoile${i>1?'s':''} : ${RATE_L[i]}" data-act="rate-star" data-id="${esc(orderId)}" data-v="${i}"${ctx?` data-ctx="${ctx}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${STAR_P}</svg></button>`).join('')}</div>`; }
+function rateBlock(c){
+  const av=avisVendeurOf(c.id), nom=esc(c.vendeur?.nom||'le vendeur');
+  if(!av) return `<div class="rate" data-oid="${esc(c.id)}"><h4>Notez ce vendeur</h4><div class="xs muted rate-sub">${nom}</div>${rateStarsHtml(c.id,0)}<div class="xs muted rate-hint">Touchez une étoile pour noter</div></div>`;
+  return `<div class="rate done" data-oid="${esc(c.id)}"><h4>Votre note pour ${nom}</h4>${rateStarsHtml(c.id,av.note)}<div class="small rate-hint"><b>${RATE_L[av.note]||''}</b> · <span class="muted">Merci, votre note est publiée.</span></div>${av.texte?`<div class="rate-com">« ${esc(av.texte)} »</div><button type="button" class="linkbtn" data-act="avis-open" data-id="${esc(c.id)}" data-type="vendeur">Modifier mon commentaire</button>`:`<button type="button" class="linkbtn" data-act="avis-open" data-id="${esc(c.id)}" data-type="vendeur">${ico('chat')} Ajouter un commentaire (facultatif)</button>`}</div>`;
+}
+/* Animation : les étoiles se remplissent une à une avec un petit rebond */
+function rateAnim(wrap,note){ if(!wrap) return; const st=[...wrap.querySelectorAll('.rate-st')];
+  st.forEach((b,i)=>{ const on=i<note; b.classList.toggle('on',on); b.setAttribute('aria-checked',String(i+1===note)); b.classList.remove('pop'); });
+  const lit=st.slice(0,note).map(b=>b.firstElementChild); const m=MO.M();
+  if(m) m.animate(lit,{scale:[.5,1.25,1]},{duration:.38,ease:[.2,.9,.3,1.3],delay:m.stagger(.05)});
+  else { void wrap.offsetWidth; st.slice(0,note).forEach((b,i)=>{ b.firstElementChild.style.animationDelay=(i*50)+'ms'; b.classList.add('pop'); }); }
+  try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+async function rateSeller(orderId,note){
+  const c=S.commandes.find(x=>x.id===orderId); if(!c||c.buyerId!==S.me||c.status!=='terminee'||!(note>=1&&note<=5)) return;
+  if(S._rating) return; S._rating=true;
+  const wrap=document.querySelector(`.rate[data-oid="${CSS.escape(orderId)}"]`); rateAnim(wrap?.querySelector('.rate-stars'),note);
+  const prev=avisVendeurOf(orderId);
+  const av=prev?{...prev,note,updatedAt:Date.now()}:{id:uid('av'),orderId,type:'vendeur',sellerId:c.sellerId,buyerId:S.me,auteur:S.me,note,texte:'',createdAt:Date.now()};
+  try{ await new Promise(r=>setTimeout(r,MO.M()?480:420)); await dbSet('avis',av.id,av);
+    const w=document.querySelector(`.rate[data-oid="${CSS.escape(orderId)}"] .rate-hint`), m=MO.M(); if(w&&m) m.animate(w,{opacity:[0,1],y:[6,0]},MO.soft);
+    if(!prev) toast('Merci pour votre note'); }
+  catch(e){ toast(writeErr(e)); render(); }
+  finally{ S._rating=false; }
+}
 function openAvis(orderId,type='vendeur'){
-  const c=S.commandes.find(x=>x.id===orderId); if(!c) return; S.avisStar=5; S.avisType=type;
-  setSheet(`<div class="sheet-title"><div><h2>${type==='acheteur'?'Noter l’acheteur':'Votre avis'}</h2><div class="small muted">${type==='acheteur'?esc(c.acheteurNom||'Acheteur'):esc(c.vendeur?.nom||'')} · ${esc(c.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
-    <div style="text-align:center" id="avisStars">${starsHtml(5,null,true)}</div>
-    <div class="field"><label for="avisTexte">${type==='acheteur'?'Un mot sur l’acheteur':'Un mot sur la pièce et le vendeur'}</label><textarea class="input" id="avisTexte" placeholder="${type==='acheteur'?'Paiement rapide, réception confirmée sans délai…':'Pièce conforme, bien emballée, envoi rapide…'}"></textarea></div>
-    <button class="btn primary block" data-act="avis-send" data-id="${c.id}">Publier mon avis</button>`);
+  const c=S.commandes.find(x=>x.id===orderId); if(!c) return;
+  const prev=type==='acheteur'?S.avis.find(x=>x.orderId===orderId&&x.type==='acheteur'):avisVendeurOf(orderId);
+  S.avisStar=prev?.note||0; S.avisType=type;
+  setSheet(`<div class="sheet-title"><div><h2>${type==='acheteur'?'Noter l’acheteur':'Notez ce vendeur'}</h2><div class="small muted">${type==='acheteur'?esc(c.acheteurNom||'Acheteur'):esc(c.vendeur?.nom||'')} · ${esc(c.titre)}</div></div><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
+    <div id="avisStars">${rateStarsHtml(c.id,S.avisStar,'sheet')}<div class="xs muted center rate-hint" id="avisLbl">${S.avisStar?RATE_L[S.avisStar]:'Touchez une étoile pour noter'}</div></div>
+    <div class="field"><label for="avisTexte">Un commentaire ? <span class="muted">(facultatif)</span></label><textarea class="input" id="avisTexte" maxlength="500" placeholder="${type==='acheteur'?'Paiement rapide, réception confirmée sans délai…':'Pièce conforme, bien emballée, envoi rapide…'}">${esc(prev?.texte||'')}</textarea></div>
+    <button class="btn primary block" data-act="avis-send" data-id="${c.id}">${prev?'Enregistrer':'Publier ma note'}</button>`);
 }
 async function sendAvis(orderId){
-  const c=S.commandes.find(x=>x.id===orderId); if(!c) return; const texte=($('#avisTexte')?.value||'').trim(); if(texte.length<5){ toast('Quelques mots suffisent.'); return; }
-  const av={id:uid('av'),orderId,type:S.avisType||'vendeur',sellerId:c.sellerId,buyerId:S.avisType==='acheteur'?c.buyerId:S.me,auteur:S.me,note:S.avisStar||5,texte,createdAt:Date.now()};
-  try{ await dbSet('avis',av.id,av); closeSheet(); toast('Merci pour votre avis'); }catch(e){ toast(writeErr(e)); }
+  const c=S.commandes.find(x=>x.id===orderId); if(!c) return; const type=S.avisType||'vendeur';
+  const note=S.avisStar; if(!(note>=1&&note<=5)){ toast('Choisissez d’abord une note.'); return; }
+  const texte=($('#avisTexte')?.value||'').trim().slice(0,500);
+  const prev=type==='acheteur'?S.avis.find(x=>x.orderId===orderId&&x.type==='acheteur'):avisVendeurOf(orderId);
+  const av=prev?{...prev,note,texte,updatedAt:Date.now()}:{id:uid('av'),orderId,type,sellerId:c.sellerId,buyerId:type==='acheteur'?c.buyerId:S.me,auteur:S.me,note,texte,createdAt:Date.now()};
+  try{ await dbSet('avis',av.id,av); closeSheet(); toast(prev?'Avis mis à jour':'Merci pour votre avis'); }catch(e){ toast(writeErr(e)); }
 }
 
 /* ---------- Boost (payé par le vendeur) ---------- */
@@ -3507,6 +3560,7 @@ const ACT = {
   'msg-send':()=>sendMessage(),
   'avis-open':el=>openAvis(el.dataset.id,el.dataset.type||'vendeur'),
   'avis-star':el=>{ S.avisStar=+el.dataset.v; const w=$('#avisStars'); if(w) w.innerHTML=starsHtml(S.avisStar,null,true); },
+  'rate-star':el=>{ const v=+el.dataset.v; if(el.dataset.ctx==='sheet'){ S.avisStar=v; rateAnim($('#avisStars .rate-stars'),v); const l=$('#avisLbl'); if(l) l.textContent=RATE_L[v]; } else rateSeller(el.dataset.id,v); },
   'avis-send':el=>sendAvis(el.dataset.id),
   'co-pose':()=>{ S.co.pose=!S.co.pose; renderCheckout(); },
   'notif':el=>{ let n; try{ n=JSON.parse(el.dataset.n); }catch{ return; } if(n.act==='go') go(n.data.r); else if(n.act==='open') openAnnonce(n.data.id); else if(n.act==='avis-open') openAvis(n.data.id); else if(n.act==='offer-seller') openOfferSeller(n.data.id); else if(n.act==='offer-buy'){ const o=S.offres.find(x=>x.id===n.data.id); if(o) startCheckout(o.aid,{offerPrice:o.prix,offerId:o.id}); } else if(n.act==='offer-buyer') ACT['offer-buyer']({dataset:{id:n.data.id}}); else if(n.act==='msg-open') openThread({thread:n.data.thread,aid:n.data.aid,orderId:n.data.orderId||null,other:n.data.other}); },
