@@ -927,6 +927,9 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .raf-it{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 8px 6px 6px}
 .raf-ph{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#fff;flex:none}.raf-ph img{width:100%;height:100%;object-fit:cover}
 .raf-n{position:absolute;left:3px;top:3px;background:var(--violet);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;line-height:16px}
+.mb-prev{border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px;max-height:34vh;display:flex;justify-content:center}.mb-prev img{max-width:100%;max-height:34vh;object-fit:contain}
+.mb-it{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 8px 6px 6px;cursor:pointer}.mb-it.off{opacity:.55}.mb-it input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--violet)}
+.mb-ref{height:32px;padding:4px 8px;font-size:14px;min-width:0;flex:1}
 .raf-empty{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--muted)}.raf-empty .i{width:20px;height:20px;flex:none;color:var(--violet)}
 .imp-fix{display:grid;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px}.imp-fix>b{display:flex;align-items:center;gap:6px}.imp-fix>b .i{width:16px;height:16px;color:#B45309}
 .imp-fix-r{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;padding-top:8px;border-top:1px dashed #FDE68A}
@@ -2183,11 +2186,11 @@ function viewVendre(){
   if(!f.editId&&!f.manual&&!f.oneShot&&!f.iaBusy&&!f.photos.length&&!f.ref&&!f.titre) return `<div class="stack"><div><h1>Vendre une pièce</h1><p class="muted small">Mettre en vente, c’est gratuit. ${pctTxt(c.type)} seulement si ça se vend, et c’est l’acheteur qui paie le port.</p></div>
   ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification. Vous pouvez déjà vendre : le premier virement partira après validation.':'Vous pouvez mettre en vente dès maintenant. Pour recevoir l’argent de vos ventes, vérifiez votre identité.'} <a href="#compte">Mon compte</a></div></div>`:''}
   <section class="sell-hero"><button class="sell-cam" data-act="scan" data-target="sell" aria-label="Photographier la boîte">${ico('camera')}</button><h2>Photographiez la boîte</h2><p>On lit l’étiquette et on remplit l’annonce pour vous. Il reste le prix.</p>
-    <div class="sell-alt">${isLogged()?`<button class="btn ghost sm" data-act="rafale">${ico('box')} Plusieurs boîtes</button>`:''}${c.type!=='particulier'?`<a class="btn ghost sm" href="#stock">${ico('store')} Importer un fichier</a>`:''}<button class="btn ghost sm" data-act="sell-manual">${ico('tag')} Remplir à la main</button></div></section>
+    <div class="sell-alt">${isLogged()?`<button class="btn ghost sm" data-act="multi-pick">${ico('box')} Une étagère en 1 photo</button><button class="btn ghost sm" data-act="rafale">${ico('camera')} Boîtes une par une</button>`:''}${c.type!=='particulier'?`<a class="btn ghost sm" href="#stock">${ico('store')} Importer un fichier</a>`:''}<button class="btn ghost sm" data-act="sell-manual">${ico('tag')} Remplir à la main</button></div></section>
   <div class="sell-steps"><div><b>1</b><span>Photo de la boîte</span></div><div><b>2</b><span>Votre prix</span></div><div><b>3</b><span>C’est en ligne</span></div></div></div>`;
   return `<div class="stack"><div>${f.editId?`<div class="note blue">✏️<div><b>Modification de votre annonce.</b> Changez les photos, le prix ou le texte, puis enregistrez. <button class="btn ghost sm" data-act="ann-edit-cancel">Annuler</button></div></div>`:''}<h1>${f.editId?'Modifier l’annonce':'Vendre une pièce'}</h1><p>${slog('perd','quiet')}</p><p class="muted small">Mettre en vente, c’est gratuit. ${pctTxt(c.type)} seulement si ça se vend, et c’est l’acheteur qui paie le port.</p></div>
   ${!kycOk(c)?`<div class="note warn">${ico('shield')}<div>${c.kyc==='pending'?'Identité en cours de vérification. Vous pouvez déjà vendre : le premier virement partira après validation.':'Vous pouvez mettre en vente dès maintenant. Pour recevoir l’argent de vos ventes, vérifiez votre identité.'} <a href="#compte">Mon compte</a></div></div>`:''}
-  ${f.editId?'':`<div class="sell-ways"><button class="sell-way main" data-act="scan" data-target="sell">${ico('scan')}<b>1 photo</b><span>On lit l’étiquette de la boîte</span></button>${isLogged()?`<button class="sell-way" data-act="rafale">${ico('camera')}<b>En rafale</b><span>Plusieurs boîtes à la suite</span></button>`:''}${c.type!=='particulier'?`<a class="sell-way" href="#stock">${ico('store')}<b>Importer</b><span>Fichier, liste ou dictée</span></a>`:''}</div><p class="help" style="margin-top:-4px">Ou remplissez l’annonce à la main ci-dessous.</p>`}
+  ${f.editId?'':`<div class="sell-ways"><button class="sell-way main" data-act="scan" data-target="sell">${ico('scan')}<b>1 photo</b><span>On lit l’étiquette de la boîte</span></button>${isLogged()?`<button class="sell-way" data-act="multi-pick">${ico('box')}<b>Étagère</b><span>Plusieurs boîtes sur 1 photo</span></button><button class="sell-way" data-act="rafale">${ico('camera')}<b>En rafale</b><span>Plusieurs boîtes à la suite</span></button>`:''}${c.type!=='particulier'?`<a class="sell-way" href="#stock">${ico('store')}<b>Importer</b><span>Fichier, liste ou dictée</span></a>`:''}</div><p class="help" style="margin-top:-4px">Ou remplissez l’annonce à la main ci-dessous.</p>`}
   ${f.oneShot?(()=>{ const m=oneShotTodo(f); return f.iaBusy?`<div class="note blue">${ico('bolt')}<div><b>Annonce en préparation…</b> Référence lue, recherche du prix du marché en cours.</div></div>`:m.length?`<div class="note blue">${ico('bolt')}<div><b>Annonce pré-remplie.</b> Il manque : ${m.join(', ')}.</div></div>`:`<div class="note ok">${ico('check')}<div><b>C’est prêt.</b> Un coup d’œil, et mettez en vente en bas de page.</div></div>`; })():''}
   <section class="card pad stack"><h3>1 · Photos <span class="muted small" style="font-weight:500">(3 max, la 1re est la couverture)</span></h3>
     <div class="slots">${PHOTO_SLOTS.map((sl,i)=>{ const p=f.photos[i]; const q=(f.photoQ||[])[i]; return p?`<div class="slot on"><img src="${p}" alt="">${i===0?`<span class="cov">Couverture</span><button class="crop" data-act="photo-crop" data-i="0">Recadrer</button>`:`<button class="cov set" data-act="photo-cover" data-i="${i}">★ Couverture</button>`}${q?`<span class="pq">${esc(q)}</span>`:''}<button class="rm" data-act="rm-photo" data-i="${i}" aria-label="Retirer">${ico('x')}</button></div>`:i===f.photos.length?`<button class="slot" data-act="add-photo">${ico('camera')}<b>${sl[0]}</b><span>${sl[1]}</span></button>`:`<div class="slot off"><b>${sl[0]}</b><span>${sl[1]}</span></div>`; }).join('')}</div>
@@ -2878,7 +2881,7 @@ function fileToDataUrl(file,max=640){ return new Promise((res,rej)=>{ const img=
 function loadZXing(){ if(window.ZXing) return Promise.resolve(); return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 async function readBarcode(file){ await loadZXing(); const url=URL.createObjectURL(file); try{ const r=await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url); return (r.getText()||'').trim()||null; }catch{ return null; } finally{ URL.revokeObjectURL(url); } }
 const SCAN_PROMPT=`Photo de la boîte ou de l'étiquette d'une pièce automobile. Lis ce qui est imprimé et réponds UNIQUEMENT avec un objet JSON de cette forme :
-{"marque":"","reference":"","autres_references":[],"ean":"","designation":"","categorie":"","cadre":[0,0,100,100]}
+{"marque":"","reference":"","autres_references":[],"ean":"","designation":"","categorie":"","cadre":[0,0,100,100],"nb_boites":1}
 - marque : fabricant de la pièce (Bosch, Valeo, Purflux, Renault, Peugeot…), "" si absent.
 - reference : la référence principale du fabricant telle qu'imprimée (ex. "0 986 479 R56", "LS933", "402064151R"), "" si illisible.
 - autres_references : autres codes lisibles (références OE constructeur, équivalences), tableau vide sinon.
@@ -2886,6 +2889,7 @@ const SCAN_PROMPT=`Photo de la boîte ou de l'étiquette d'une pièce automobile
 - designation : nom de la pièce en français court (ex. "Disques de frein avant"), "" si inconnu.
 - categorie : une valeur parmi freinage, filtration, moteur, transmission, suspension, carrosserie, vitrage, eclairage, electrique, autre.
 - cadre : rectangle [gauche, haut, droite, bas] en pourcentage de l'image (0 à 100) qui entoure au plus près la boîte ou la pièce principale, sans le décor autour.
+- nb_boites : nombre de boîtes ou pièces DIFFÉRENTES visibles sur la photo (1 pour une seule boîte ; par ex. 30 pour une étagère). Si la photo montre plusieurs boîtes, remplis quand même les autres champs pour la plus visible.
 N'invente rien : laisse vide ce que tu ne lis pas.`;
 function scanBox(target){
   setSheet(`<div class="sheet-title"><h2>${target==='search'?'Chercher avec une photo':'Photo de la boîte'}</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div>
@@ -2906,6 +2910,8 @@ async function runScan(file,target){
   const pIa=ia? S.sample.json(SCAN_PROMPT,{images:[file],modelTier:'quick'}).catch(e=>({__err:e&&e.code||'err'})) : Promise.resolve(null);
   const [bar,iaRes]=await Promise.all([pBar,pIa]);
   const r=(iaRes&&!iaRes.__err&&typeof iaRes==='object')?iaRes:{};
+  S.scanFile=file; const nbB=parseInt(r.nb_boites)||1;
+  if(target!=='search'&&nbB>=3&&isLogged()){ toast(`${nbB>30?'Plus de 30':nbB} boîtes sur la photo : une annonce par boîte`); multiRun(file); return; }
   const iaErr=iaRes&&iaRes.__err;
   const cands=[r.reference,...(Array.isArray(r.autres_references)?r.autres_references:[]),bar].filter(Boolean).map(String);
   let lk=null, lkRef=null; for(const c of cands){ const h=lookupRef(c); if(h){ lk=h; lkRef=c; break; } }
@@ -2920,6 +2926,7 @@ async function runScan(file,target){
     <div class="field"><label for="scDes">Désignation</label><input class="input" id="scDes" value="${esc(designation)}"></div>
     <div class="row"><div class="field grow"><label for="scEan">Code EAN</label><input class="input num" id="scEan" value="${esc(ean)}" inputmode="numeric"></div><div class="field grow"><label for="scCat">Catégorie</label><select class="input" id="scCat"><option value="">Choisir</option>${Object.entries(CATS).map(([k,l])=>`<option value="${k}" ${cat===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
     ${lk?`<div class="note ok">${ico('check')}<div><b>Référence reconnue : ${esc(lk.label)}</b><br>compatible ${lk.vehicles.map(k=>esc(vehLabel(VEHICLES[k]))).join(', ')}</div></div>`:ref?`<div class="note grey">${ico('info')}<div>Référence absente du catalogue de démo : l’annonce portera « compatibilité à vérifier ».</div></div>`:''}
+    ${target!=='search'&&nbB===2&&isLogged()?`<div class="note blue">${ico('box')}<div>Il y a 2 boîtes sur la photo. <button class="btn ghost sm" data-act="multi-from-scan">Une annonce par boîte</button></div></div>`:''}
     ${cands.length>1?`<p class="help">Autres codes lus : ${cands.filter(c=>c!==ref).map(esc).join(' · ')}</p>`:''}
     <div class="row"><button class="btn ghost grow" data-act="scan" data-target="${target}">${ico('camera')} Reprendre</button><button class="btn primary grow" data-act="scan-use" data-target="${target}" ${ref||designation?'':'disabled'}>${target==='search'?'Rechercher':'Utiliser'}</button></div>
     ${target==='stock'?`<button class="btn blue block" data-act="scan-next" ${ref||designation||ean?'':'disabled'}>${ico('scan')} Ajouter et scanner la boîte suivante</button><p class="help center">Mode rafale : enchaînez les boîtes, puis « Prix cassés IA » et publiez tout d’un coup.</p>`:''}
@@ -5127,16 +5134,18 @@ window.addEventListener('pagehide',()=>{ if(S.route==='vendre') sellAbandon(true
    Le garagiste photographie ses boîtes à la suite ; chaque photo est lue en arrière-plan (code-barres + étiquette)
    et devient un brouillon pré-rempli avec sa photo. Il ne reste qu'à mettre le prix depuis Mes annonces. */
 function rafaleOpen(){ if(!isLogged()){ go('compte'); toast('Connectez-vous pour déposer vos pièces'); return; } if(!S.rafale) S.rafale={items:[],busy:false,done:0}; setSheet(`<div class="sheet-title"><h2>Dépôt en rafale</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div id="rafBody">${rafaleBody()}</div>`); }
-function rafaleBody(){ const R=S.rafale; const n=R.items.length, lect=R.items.filter(x=>x.status==='attente'||x.status==='lecture').length, lus=R.items.filter(x=>x.status==='ok').length;
+function rafaleBody(){ const R=S.rafale; const n=R.items.filter(x=>x.status!=='multi').length, lect=R.items.filter(x=>x.status==='attente'||x.status==='lecture').length, lus=R.items.filter(x=>x.status==='ok').length;
   const row=(it,i)=>`<div class="raf-it"><div class="raf-ph">${it.photo?`<img src="${it.photo}" alt="">`:''}<span class="raf-n">${i+1}</span></div>
     <div class="grow" style="min-width:0">${it.status==='attente'||it.status==='lecture'?`<div class="small muted"><span class="spin" style="width:13px;height:13px;vertical-align:-2px"></span> ${it.status==='lecture'?'Lecture de l’étiquette…':'En attente…'}</div>`
       :it.status==='ok'?`<b class="ellip" style="display:block">${esc(it.titre||it.ref)}</b><span class="xs mono">${esc([it.marque,it.ref].filter(Boolean).join(' '))}</span>${it.lk?` <span class="pill ok" style="font-size:11px">Réf. reconnue</span>`:''}`
+      :it.status==='multi'?`<b class="small">Photo de plusieurs boîtes</b><div><button class="btn ghost sm" data-act="multi-from-raf" data-i="${i}">Une annonce par boîte</button></div>`
       :`<b class="small">Étiquette illisible</b><div class="xs muted">Brouillon « à identifier », avec la photo</div>`}</div>
     <button class="icon-btn sm" data-act="raf-del" data-i="${i}" aria-label="Retirer">${ico('x')}</button></div>`;
   return `<p class="small muted" style="margin:0 0 10px">Photographiez vos boîtes une par une, étiquette bien visible. Chaque photo devient un <b>brouillon pré-rempli</b> (référence, marque, désignation, photo) : vous n’aurez plus qu’à mettre le prix.</p>
     <div class="row g8"><button class="btn primary grow" data-act="raf-cam" ${R.busy?'disabled':''}>${ico('camera')} ${n?'Boîte suivante':'Photographier une boîte'}</button><button class="btn ghost" data-act="raf-gal" ${R.busy?'disabled':''}>${ico('box')} Galerie</button></div>
-    ${n?`<div class="raf-head"><b>${n} pièce${n>1?'s':''}</b><span class="xs muted">${lect?lect+' en lecture · ':''}${lus} référence${lus>1?'s':''} lue${lus>1?'s':''}</span></div><div class="raf-list">${R.items.map(row).join('')}</div>
-      <button class="btn blue block" data-act="raf-save" ${R.busy||lect?'disabled':''}>${R.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${R.done}/${n}…`:lect?'Lecture en cours…':`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
+    <button class="btn ghost block sm" style="margin-top:8px" data-act="multi-pick" ${R.busy?'disabled':''}>${ico('box')} Toute une étagère en 1 photo</button>
+    ${R.items.length?`<div class="raf-head"><b>${n} pièce${n>1?'s':''}</b><span class="xs muted">${lect?lect+' en lecture · ':''}${lus} référence${lus>1?'s':''} lue${lus>1?'s':''}</span></div><div class="raf-list">${R.items.map(row).join('')}</div>
+      <button class="btn blue block" data-act="raf-save" ${R.busy||lect||!n?'disabled':''}>${R.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${R.done}/${n}…`:lect?'Lecture en cours…':`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
       <p class="help center">Vous les retrouvez dans Mes annonces → « Brouillon » : ajoutez le prix et publiez.</p>`
     :`<div class="raf-empty">${ico('scan')}<span>Astuce : posez les boîtes sur une table bien éclairée et enchaînez. La lecture se fait pendant que vous photographiez la suivante.</span></div>`}`; }
 function rafRefresh(){ const b=$('#rafBody'); if(b) b.innerHTML=rafaleBody(); }
@@ -5155,16 +5164,18 @@ async function rafRead(it){ const ia=!!(S.sample&&S.sampleImg);
   it.titre=des?(des+(it.marque&&!des.toLowerCase().includes(it.marque.toLowerCase())?' '+it.marque:'')):'';
   it.cat=CATS[r.categorie]?r.categorie:(lk?lk.cat:''); it.lk=lk;
   if(it.photo&&Array.isArray(r.cadre)){ const c=await cropDataUrl(it.photo,r.cadre).catch(()=>null); if(c) it.photo=c; }
+  if((parseInt(r.nb_boites)||1)>=3){ it.status='multi'; it.nb=parseInt(r.nb_boites); it.multiFile=it.file; return; }
   it.status=(it.ref||it.titre||it.ean)?'ok':'vide'; }
 async function rafSave(){ const R=S.rafale, c=myCompte(); if(!R||R.busy||!R.items.length) return; R.busy=true; R.done=0; rafRefresh(); let ok=0, fail=0;
-  for(const it of [...R.items]){
+  for(const it of [...R.items]){ if(it.status==='multi') continue;
     const id=uid('a'); const refs=it.ref?[it.ref]:[]; if(it.lk){ for(const x of it.lk.parts[0].p.oem) if(refKey(x)!==refKey(it.ref)) refs.push(x); }
     const a={id,titre:(it.titre||it.ref||'Pièce à identifier').slice(0,120),marque:it.marque||'',refs,ean:it.ean||'',cat:it.cat||'autre',etat:'neuf-emballe',motif:'erreur-commande',prix:0,prixRef:null,qte:1,taille:guessTaille(it.titre,it.cat),poids:(g=>g==='XL'?null:g)(guessPoids(it.titre,it.cat)),poidsSrc:'estime',poidsOk:false,compat:it.lk?it.lk.vehicles:[],desc:'Pièce neuve, jamais montée, dans son emballage d’origine.',photos:it.photo?[it.photo]:[],retrait:c.type!=='particulier',vendeurType:c.type==='particulier'?'particulier':'pro',status:'brouillon',sellerId:S.me,vendeur:{nom:c.nom,type:c.type,ville:c.ville||'',cp:c.cp||'',ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!it.lk,boost:false,source:'rafale',createdAt:Date.now()};
     try{ await dbSet('annonces',id,a); ok++; R.items=R.items.filter(x=>x!==it); }catch(e){ fail++; }
     R.done=ok+fail; rafRefresh();
   }
   R.busy=false;
-  if(!fail){ S.rafale=null; closeSheet(); go('annonces'); render(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''} : ajoutez le prix et publiez`); }
+  if(!fail&&R.items.length){ rafRefresh(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''}. Reste la photo de plusieurs boîtes : « Une annonce par boîte »`); }
+  else if(!fail){ S.rafale=null; closeSheet(); go('annonces'); render(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''} : ajoutez le prix et publiez`); }
   else { rafRefresh(); toast(`${ok} créé${ok>1?'s':''}, ${fail} en échec : réessayez`); } }
 Object.assign(ACT,{
   'rafale':()=>rafaleOpen(),
@@ -5172,6 +5183,125 @@ Object.assign(ACT,{
   'raf-gal':()=>pickFile('image/*',fs=>rafAdd(fs),false,true),
   'raf-del':el=>{ const R=S.rafale; if(!R||R.busy) return; R.items.splice(+el.dataset.i,1); rafRefresh(); },
   'raf-save':()=>rafSave(),
+});
+/* ============ Plusieurs boîtes sur une seule photo (étagère, carton, tiroir) ============
+   La photo est découpée en morceaux qui se chevauchent (les petites étiquettes restent lisibles) ; chaque morceau est lu par l'IA :
+   référence du FABRICANT + marque, jamais le numéro de stock écrit au feutre ; les boîtes coupées ou cachées sont ignorées.
+   Les doublons du chevauchement sont fusionnés, chaque référence repasse par le catalogue TecDoc (/api/oem, sans recherche web),
+   puis le vendeur coche les brouillons à créer. Compatibilité : véhicules TecDoc seulement, sinon « à vérifier ».
+   Poids : celui du catalogue, sinon estimation d'après le type de pièce (à confirmer avant publication). */
+const MULTI_PROMPT=`Cette image est un morceau d'une photo d'étagère, de carton ou de tiroir qui contient plusieurs boîtes de pièces automobiles ou moto. Repère CHAQUE boîte dont l'étiquette imprimée est lisible et réponds UNIQUEMENT avec un objet JSON de cette forme :
+{"boites":[{"marque":"","reference":"","designation":"","categorie":"","cadre":[0,0,100,100]}],"illisibles":0}
+- reference : la référence du FABRICANT imprimée sur la boîte (ex. "GDB1732", "BP8919", "0 986 424 795", "LP1617", "19-0418", "37560", "P 85 020"), recopiée exactement, espaces et tirets compris.
+- IGNORE les numéros écrits à la main au feutre ou au marqueur (ce sont les numéros de stock du magasin, ex. "1969", "2501") : ce ne sont jamais des références. Ignore aussi les étiquettes d'étagère (ex. "FILTRE A HUILE"), les numéros d'homologation ("90R-…", "E1 …"), les codes-barres, les quantités ("X4", "4 pcs") et les références de véhicules (ex. "WVA 21066") quand une référence fabricant est lisible.
+- marque : le fabricant imprimé sur la boîte (Bosch, TRW, Brembo, Delphi, Maxgear, Guttmann, ABS, Ferodo, Textar, Valeo…), "" si tu ne le lis pas.
+- designation : nom court de la pièce en français (ex. "Plaquettes de frein"), d'après ce qui est imprimé.
+- categorie : une valeur parmi freinage, filtration, moteur, transmission, suspension, carrosserie, vitrage, eclairage, electrique, autre.
+- cadre : rectangle [gauche, haut, droite, bas] de la boîte en pourcentage de CETTE image (0 à 100).
+- Ne mets une boîte dans "boites" que si tu lis sa référence en entier et avec certitude. Une boîte coupée par le bord de l'image, ou dont la référence est cachée (feutre, autre boîte, reflet) : compte-la seulement dans "illisibles". Ne devine jamais un caractère.
+N'invente rien.`;
+function mbLoadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
+/* Découpage : 1 morceau pour une petite photo, 3×2 (paysage) ou 2×3 (portrait), 4×3 pour une photo 12 Mpx ; 30 % de chevauchement
+   pour qu'une boîte coupée par un bord soit entière dans le morceau voisin. */
+function multiTiles(w,h){ const L=Math.max(w,h); let cols=1,rows=1; if(L>=1700){ const n=L>=3200?4:3; if(w>=h){ cols=n; rows=n-1; } else { cols=n-1; rows=n; } }
+  const ov=0.3, tw=cols>1?w/(cols-(cols-1)*ov):w, th=rows>1?h/(rows-(rows-1)*ov):h, out=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=Math.round(c*tw*(1-ov)), y=Math.round(r*th*(1-ov)); out.push({x,y,w:Math.min(w-x,Math.round(tw)),h:Math.min(h-y,Math.round(th))}); }
+  return out; }
+function mbTileBlob(img,t){ return new Promise(res=>{ const sc=Math.min(1,1400/Math.max(t.w,t.h)); const cv=document.createElement('canvas'); cv.width=Math.round(t.w*sc); cv.height=Math.round(t.h*sc); cv.getContext('2d').drawImage(img,t.x,t.y,t.w,t.h,0,0,cv.width,cv.height); cv.toBlob(b=>res(b),'image/jpeg',0.86); }); }
+/* Référence plausible : au moins 4 caractères utiles, pas un simple numéro de 1 à 4 chiffres (numéro de stock au feutre), pas une homologation. */
+function multiRefOk(r){ const k=refKey(r); return k.length>=4&&!/^\d{1,4}$/.test(k)&&!/^(90R|E\d{1,2}90R)/.test(k)&&!/^\d{13}$/.test(k); }
+/* Cadre d'un morceau (% du morceau) → cadre de la photo entière (%) */
+function mbGlobal(c,t,W,H){ let [x0,y0,x1,y1]=(Array.isArray(c)?c:[]).map(Number); if(![x0,y0,x1,y1].every(v=>isFinite(v))) return null; [x0,x1]=[Math.min(x0,x1),Math.max(x0,x1)]; [y0,y1]=[Math.min(y0,y1),Math.max(y0,y1)];
+  const cl=v=>Math.max(0,Math.min(100,v)); return [cl((t.x+x0/100*t.w)/W*100),cl((t.y+y0/100*t.h)/H*100),cl((t.x+x1/100*t.w)/W*100),cl((t.y+y1/100*t.h)/H*100)]; }
+/* Recouvrement de deux cadres : intersection / plus petite surface (1 = l'un contient l'autre) */
+function mbOverlap(a,b){ if(!a||!b) return 0; const iw=Math.min(a[2],b[2])-Math.max(a[0],b[0]), ih=Math.min(a[3],b[3])-Math.max(a[1],b[1]); if(iw<=0||ih<=0) return 0; const s=v=>Math.max(1e-6,(v[2]-v[0])*(v[3]-v[1])); return iw*ih/Math.min(s(a),s(b)); }
+/* Fusion des lectures des morceaux : même référence au même endroit = la même boîte (vue dans deux morceaux) ;
+   même référence ailleurs = un exemplaire de plus (quantité). */
+function multiMerge(dets){ const out=[];
+  for(const d of dets){ const k=refKey(d.ref);
+    const same=out.find(o=>o.k===k&&o.boxes.some(b=>!b||!d.cadre||mbOverlap(b,d.cadre)>0.25));
+    if(same){ if(!same.marque&&d.marque) same.marque=d.marque; if(!same.titre&&d.titre) same.titre=d.titre; if(!same.cat&&d.cat) same.cat=d.cat; continue; }
+    const twin=out.find(o=>o.k===k); if(twin){ twin.boxes.push(d.cadre); twin.qte++; continue; }
+    out.push({k,ref:d.ref,marque:d.marque,titre:d.titre,cat:d.cat,cadre:d.cadre,boxes:[d.cadre],qte:1}); }
+  return out.sort((a,b)=>{ const ya=a.cadre?a.cadre[1]:0, yb=b.cadre?b.cadre[1]:0; if(Math.abs(ya-yb)>6) return ya-yb; return (a.cadre?a.cadre[0]:0)-(b.cadre?b.cadre[0]:0); }); }
+function mbCrop(img,c){ if(!c) return null; const m=1.5; const x0=Math.max(0,c[0]-m), y0=Math.max(0,c[1]-m), x1=Math.min(100,c[2]+m), y1=Math.min(100,c[3]+m);
+  const sx=img.naturalWidth*x0/100, sy=img.naturalHeight*y0/100, sw=img.naturalWidth*(x1-x0)/100, sh=img.naturalHeight*(y1-y0)/100; if(sw<8||sh<8) return null;
+  const side=Math.max(sw,sh), sc=Math.min(1,700/side); const cv=document.createElement('canvas'); cv.width=cv.height=Math.round(side*sc); const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+  g.drawImage(img,sx,sy,sw,sh,(cv.width-sw*sc)/2,(cv.height-sh*sc)/2,sw*sc,sh*sc); return cv.toDataURL('image/jpeg',0.84); }
+async function mbPool(list,n,fn){ let i=0; await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{ while(i<list.length){ const k=i++; await fn(list[k],k); } })); }
+const mbTd=it=>!!(it.td&&it.td.fiable);
+async function multiCheck(it){ it.tdBusy=true; it.td=null; const tok=it.ref+'|'+it.marque; it.tdTok=tok;
+  try{ if(S.mode==='db'&&multiRefOk(it.ref)){ const r=await apiCall('/oem',{action:'piece',ref:it.ref,marque:it.marque||'',sansIa:true}); if(it.tdTok!==tok) return; it.td=r; if(r&&r.fiable&&!it.marque&&r.fabricant) it.marque=r.fabricant; } }catch{}
+  if(it.tdTok===tok){ it.tdBusy=false; it.on=it.on!==false&&!!it.ref; } }
+async function multiRun(file){
+  if(!isLogged()){ go('compte'); toast('Connectez-vous pour déposer vos pièces'); return; }
+  if(!(S.sample&&S.sampleImg)){ toast('La lecture des étiquettes par IA n’est pas disponible ici.'); return; }
+  const M=S.multi={phase:'lecture',done:0,total:0,items:[],illisibles:0,err:0,photo:null};
+  setSheet(`<div class="sheet-title"><h2>Plusieurs boîtes sur la photo</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div id="multiBody"></div>`); multiRefresh();
+  const url=URL.createObjectURL(file); let img;
+  try{ img=await mbLoadImg(url); }catch{ URL.revokeObjectURL(url); M.phase='vide'; multiRefresh(); return; }
+  try{ M.photo=await fileToDataUrl(file,900); }catch{}
+  const W=img.naturalWidth, H=img.naturalHeight, tiles=multiTiles(W,H); M.total=tiles.length; multiRefresh();
+  const dets=[];
+  await mbPool(tiles,3,async t=>{ if(S.multi!==M) return;
+    try{ const blob=await mbTileBlob(img,t); const r=await S.sample.json(MULTI_PROMPT,{images:[blob],modelTier:'default'});
+      const list=Array.isArray(r)?r:Array.isArray(r&&r.boites)?r.boites:[]; M.illisibles+=Math.max(0,parseInt(r&&r.illisibles)||0);
+      for(const b of list){ const ref=String(b&&b.reference||'').trim().slice(0,40); if(!multiRefOk(ref)) continue;
+        dets.push({ref,marque:String(b.marque||'').trim().slice(0,40),titre:String(b.designation||'').trim().slice(0,80),cat:CATS[b.categorie]?b.categorie:'',cadre:mbGlobal(b.cadre,t,W,H)}); } }
+    catch(e){ M.err++; if(e&&e.code==='rate_limited') M.limite=true; }
+    M.done++; multiRefresh(); });
+  if(S.multi!==M){ URL.revokeObjectURL(url); return; }
+  M.items=multiMerge(dets).slice(0,60);
+  for(const it of M.items){ it.photo=mbCrop(img,it.cadre)||M.photo; it.on=true; } URL.revokeObjectURL(url);
+  M.phase=M.items.length?'catalogue':'vide'; M.done=0; multiRefresh();
+  await mbPool(M.items,4,async it=>{ await multiCheck(it); M.done++; if(S.multi===M) multiRefresh(); });
+  if(S.multi!==M) return;
+  M.phase='liste'; multiRefresh(); }
+function multiBody(){ const M=S.multi; if(!M) return '';
+  const prev=M.photo?`<div class="mb-prev"><img src="${M.photo}" alt=""></div>`:'';
+  if(M.phase==='lecture') return `${prev}<div class="note blue">${ico('scan')}<div><span class="spin" style="width:14px;height:14px;vertical-align:-2px"></span> Lecture des étiquettes${M.total>1?` : morceau ${Math.min(M.done+1,M.total)} sur ${M.total}`:''}…<br><span class="xs muted">On lit la référence imprimée par le fabricant, jamais votre numéro de stock au feutre.</span></div></div>`;
+  if(M.phase==='catalogue') return `${prev}<div class="note blue">${ico('search')}<div><span class="spin" style="width:14px;height:14px;vertical-align:-2px"></span> ${M.items.length} boîte${M.items.length>1?'s':''} lue${M.items.length>1?'s':''}. Vérification au catalogue TecDoc : ${M.done}/${M.items.length}…</div></div>`;
+  if(M.phase==='vide') return `${prev}<div class="note warn">${ico('info')}<div><b>Aucune étiquette lisible sur cette photo.</b><br>${M.limite?'Limite d’utilisation de l’IA atteinte pour aujourd’hui.':M.err&&M.err>=M.total?'Lecture IA indisponible, réessayez dans un instant.':'Rapprochez-vous : une ou deux rangées de boîtes par photo, étiquettes face à vous, sans reflet.'}</div></div><button class="btn primary block" data-act="multi-pick">${ico('camera')} Reprendre une photo</button>`;
+  const its=M.items, n=its.filter(x=>x.on).length, ok=its.filter(mbTd).length;
+  const row=(it,i)=>`<label class="mb-it${it.on?'':' off'}"><input type="checkbox" data-mb-on="${i}" ${it.on?'checked':''}><div class="raf-ph">${it.photo?`<img src="${it.photo}" alt="">`:''}<span class="raf-n">${i+1}</span></div>
+    <div class="grow" style="min-width:0"><div class="row g6" style="align-items:center"><input class="input mb-ref mono" data-mb-ref="${i}" value="${esc(it.ref)}" aria-label="Référence de la boîte ${i+1}">${it.qte>1?`<span class="pill" title="Même référence vue ${it.qte} fois">×${it.qte}</span>`:''}</div>
+      <span class="xs ellip" style="display:block">${esc([it.marque||'Marque ?',it.titre].filter(Boolean).join(' · '))}</span>
+      ${it.tdBusy?`<span class="xs muted"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> Catalogue…</span>`:mbTd(it)?`<span class="pill ok" style="font-size:11px">${ico('check')} Catalogue TecDoc${(it.td.ktypes||[]).length?' · '+it.td.ktypes.length+' véhicules':''}</span>`:`<span class="pill warn" style="font-size:11px">Réf. à vérifier</span>`}</div></label>`;
+  return `<p class="small" style="margin:0 0 8px"><b>${its.length} boîte${its.length>1?'s':''} lue${its.length>1?'s':''}</b>${ok?`, dont ${ok} trouvée${ok>1?'s':''} au catalogue TecDoc`:''}.${M.illisibles?` <span class="muted">Les boîtes dont la référence est cachée ou coupée ont été ignorées : reprenez-les de plus près si besoin.</span>`:''}</p>
+    <div class="note grey" style="margin-bottom:8px">${ico('info')}<div class="xs">Vérifiez chaque référence avec la boîte : vous pouvez la corriger ici. Les numéros au feutre sont ignorés. Compatibilité « à vérifier » tant que le catalogue ne l’a pas confirmée ; poids estimé, à confirmer avant de publier.</div></div>
+    <div class="raf-head"><button class="btn ghost sm" data-act="multi-all">${n===its.length?'Tout décocher':'Tout cocher'}</button><span class="xs muted">${n} sélectionnée${n>1?'s':''}</span></div>
+    <div class="raf-list">${its.map(row).join('')}</div>
+    <button class="btn blue block" data-act="multi-save" ${n&&!M.busy?'':'disabled'}>${M.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${M.saved||0}/${n}…`:`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
+    <p class="help center">Vous les retrouvez dans Mes annonces → « Brouillon » : ajoutez le prix et publiez.</p>`; }
+function multiRefresh(){ const b=$('#multiBody'); if(!b) return; const y=b.closest('#sheetBody')?$('#sheetBody').scrollTop:0; b.innerHTML=multiBody();
+  if(!b._mb){ b._mb=1;
+    b.addEventListener('change',e=>{ const M=S.multi; if(!M) return; const t=e.target;
+      if(t.dataset.mbOn!=null){ const it=M.items[+t.dataset.mbOn]; if(it){ it.on=t.checked; multiRefresh(); } }
+      if(t.dataset.mbRef!=null){ const it=M.items[+t.dataset.mbRef]; const v=String(t.value||'').trim().slice(0,40); if(it&&v!==it.ref){ it.ref=v; it.k=refKey(v); it.on=!!v; multiRefresh(); multiCheck(it).then(()=>{ if(S.multi===M) multiRefresh(); }); multiRefresh(); } } }); }
+  if(y) $('#sheetBody').scrollTop=y; }
+async function multiSave(){ const M=S.multi, c=myCompte(); if(!M||M.busy) return; const todo=M.items.filter(x=>x.on&&x.ref); if(!todo.length) return; M.busy=true; M.saved=0; multiRefresh(); let ok=0, fail=0;
+  for(const it of todo){ const td=mbTd(it)?it.td:null; const titre=(it.titre?(it.titre+(it.marque&&!it.titre.toLowerCase().includes(it.marque.toLowerCase())?' '+it.marque:'')):(it.marque?it.marque+' ':'')+it.ref).slice(0,120);
+    const cat=it.cat||'autre'; let pw;
+    if(td&&+td.poids>0){ const p=+td.poids; pw={poids:p,poidsSrc:'article',poidsOk:false,taille:tailleFromPoids(poidsDeclare({poids:p,poidsSrc:'article'}))}; }
+    else { const g=guessPoids(titre,cat); pw={poids:g==='XL'?null:g,poidsSrc:'estime',poidsOk:false,taille:guessTaille(titre,cat)}; }
+    const id=uid('a');
+    const a={id,titre,marque:it.marque||(td&&td.fabricant)||'',refs:[it.ref],ean:'',cat,etat:'neuf-emballe',motif:'erreur-commande',prix:0,prixRef:null,qte:Math.max(1,it.qte||1),...pw,compat:[],
+      oem:(td&&td.oem||[]).slice(0,40),ktypes:(td&&td.ktypes||[]).slice(0,3000),oemSrc:td?td.source:'',photoCat:(td&&td.img)||'',
+      desc:'Pièce neuve, jamais montée, dans son emballage d’origine.',photos:it.photo?[it.photo]:[],retrait:c.type!=='particulier',vendeurType:c.type==='particulier'?'particulier':'pro',status:'brouillon',sellerId:S.me,
+      vendeur:{nom:c.nom,type:c.type,ville:c.ville||'',cp:c.cp||'',ventes:S.commandes.filter(x=>x.sellerId===S.me&&x.status==='terminee').length,note:0},verifie:!!(td&&(td.ktypes||[]).length),boost:false,source:'photo-multi',createdAt:Date.now()};
+    if(pw.taille==='XL') a.retrait=true;
+    try{ await dbSet('annonces',id,a); ok++; it.on=false; it.fait=true; }catch{ fail++; }
+    M.saved=ok+fail; multiRefresh(); }
+  M.busy=false; M.items=M.items.filter(x=>!x.fait);
+  if(!fail){ S.multi=null; closeSheet(); go('annonces'); render(); toast(`${ok} brouillon${ok>1?'s':''} créé${ok>1?'s':''} : vérifiez la référence, ajoutez le prix et publiez`); }
+  else { multiRefresh(); toast(`${ok} créé${ok>1?'s':''}, ${fail} en échec : réessayez`); } }
+Object.assign(ACT,{
+  'multi-pick':()=>pickFile('image/*',fs=>multiRun(fs[0]),false),
+  'multi-cam':()=>pickFile('image/*',fs=>multiRun(fs[0]),true),
+  'multi-from-scan':()=>{ const f=S.scanFile; if(f) multiRun(f); },
+  'multi-from-raf':el=>{ const R=S.rafale; if(!R) return; const it=R.items[+el.dataset.i]; if(!it||!it.multiFile) return; const f=it.multiFile; R.items.splice(+el.dataset.i,1); multiRun(f); },
+  'multi-all':()=>{ const M=S.multi; if(!M) return; const all=M.items.every(x=>x.on); for(const it of M.items) it.on=!all&&!!it.ref; multiRefresh(); },
+  'multi-save':()=>multiSave(),
 });
 /* ============ Messagerie : onglet « Messages » + conversation plein écran ============ */
 function msgThreads(){ if(!isLogged()) return []; const by={};
