@@ -438,6 +438,10 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .rate.mini .rate-com{margin-top:6px;font-size:13px}
 .rate.mini .linkbtn{padding:4px 0 0;font-size:13px}
 .oc-acts{gap:8px}.oc-acts .btn{min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
+.oc.folded .oc-body,.oc.folded .oc-fac,.oc.folded .oc-money .xs{display:none}
+.oc-fold{appearance:none;border:0;background:none;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:-4px 0 -6px;padding:8px 0;font:inherit;font-size:14px;font-weight:600;color:var(--violet);cursor:pointer;border-top:1px solid var(--line)}
+.oc-fold svg{width:18px;height:18px;transform:rotate(90deg);transition:transform .25s}
+.oc-fold[aria-expanded="true"] svg{transform:rotate(-90deg)}
 @keyframes starpop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .rate-st.pop svg{animation:starpop .38s ease-out both}
 @media(prefers-reduced-motion:reduce){.rate-st.pop svg{animation:none}.rate-st svg{transition:none}}
@@ -1941,7 +1945,6 @@ function orderCard(c,adminView){
     if(seller&&!buyer) actions+=`<button class="btn primary block" data-act="retour-recu" data-id="${c.id}">${ico('check')} Pièce reçue en retour, rembourser l’acheteur</button>`;
   }
   if(c.status==='payee'&&(buyer||seller)) actions+=`<button class="btn ghost block sm" data-act="cancel-order" data-id="${c.id}" data-by="${buyer?'acheteur':'vendeur'}">${buyer?'Annuler ma commande':'Annuler (pièce indisponible)'}</button>`;
-  if(c.status==='terminee'&&buyer) actions+=rateBlock(c);
   const fini=c.status==='terminee'&&buyer;
   if(canReturn(c)&&!fini) actions+=`<button class="btn ghost block sm" data-act="retour-open" data-id="${c.id}">Retourner la pièce (rétractation 14 j)</button>`;
   if(c.status==='terminee'&&seller&&!buyer&&!S.avis.some(x=>x.orderId===c.id&&x.type==='acheteur')) actions+=`<button class="btn soft block sm" data-act="avis-open" data-id="${c.id}" data-type="acheteur">${ico('star')} Noter l’acheteur</button>`;
@@ -1954,9 +1957,10 @@ function orderCard(c,adminView){
   if(seller&&!buyer&&['terminee','expediee','payee','retour','remboursee'].includes(c.status)) actions+=`<div class="row"><button class="btn ghost grow sm" data-act="invoice" data-id="${c.id}" data-kind="commission">${ico('print')} Relevé de vente</button>${(c.commission||0)>0&&c.status!=='remboursee'?`<button class="btn ghost grow sm" data-act="fee-open" data-kind="frais" data-id="${c.id}">${ico('print')} Facture de frais</button>`:''}</div>`;
   if(buyer&&!fini&&['payee','expediee','litige','terminee','remboursee'].includes(c.status)){ const wa=waHuman(`Bonjour Repieces, au sujet de ma commande ${c.id.slice(1,9).toUpperCase()} (${c.titre}${c.tracking?', suivi '+c.tracking:''}) : `); if(wa) actions+=`<a class="btn okb block sm" href="${wa}" target="_blank" rel="noopener">${ico('chat')} Parler à un conseiller Repieces (WhatsApp)</a>`; }
   if(c.client&&buyer) actions+=`<div class="note grey" style="padding:8px 12px">${ico('user')}<div><b>Client :</b> ${esc(c.client.nom||'—')}${c.client.plaque?' · '+esc(c.client.plaque):''}${c.client.devis?' · devis '+esc(c.client.devis):''}${c.prixRef>c.prix?` · <span style="color:var(--ok)">marge ${eur(c.prixRef-c.prix)} au prix magasin</span>`:''}</div></div>`;
-  return `<article class="card pad stack oc g12">
+  const fold=c.status==='terminee', open=fold&&S.ocOpen&&S.ocOpen.has(c.id), rate=c.status==='terminee'&&buyer?rateBlock(c):'';
+  return `<article class="card pad stack oc g12${fold&&!open?' folded':''}" data-oc="${esc(c.id)}">
     <div class="row" style="align-items:flex-start"><div class="li" style="padding:0;border:0;width:auto"><div class="ph">${c.photo?`<img src="${c.photo}" alt="">`:art(c.cat)}</div></div><div class="grow"><div class="row between" style="align-items:flex-start"><b style="line-height:1.3">${esc(c.titre)}</b><span class="pill ${c.status==='terminee'?'ok':c.status==='expediee'||c.status==='retour'?'blue':['litige','remboursee','annulee'].includes(c.status)?'bad':'warn'}" style="flex:none">${STATUS_L[c.status]||c.status}</span></div><div class="xs muted">N° ${esc(c.id.slice(1,9).toUpperCase())} · ${new Date(c.createdAt).toLocaleDateString('fr-FR')} · ${seller&&!buyer?'Acheteur : '+esc(c.acheteurNom||'client'):'Vendeur : '+esc(c.vendeur?.nom||'')}</div><div class="oc-money">${seller&&!buyer?`<span>Vous recevez</span><b class="num">${eur(c.net!=null?c.net:c.prix)}</b><span class="xs muted">prix ${eur(c.prix)}${c.commission?' − commission '+eur(c.commission):''}</span>`:`<span>Total payé</span><b class="num">${eur(c.total)}</b><span class="xs muted">${eur(c.prix)} + ${c.ship?eur(c.ship)+' livraison':'retrait'} + ${eur(c.fee)} protection</span>${c.status!=='annulee'?`<button class="oc-fac" data-act="invoice" data-id="${c.id}" data-kind="achat">${ico('print')} Ma facture</button>`:''}`}</div></div></div>
-    ${c.status==='terminee'?'':stepper(c)}${actions}${dossierHtml(c)}</article>`;
+    ${rate}${fold?`<div class="oc-body">`:''}${stepper(c)}${actions}${dossierHtml(c)}${fold?`</div><button type="button" class="oc-fold" data-act="oc-toggle" data-id="${esc(c.id)}" aria-expanded="${open}">${open?'Replier':'Voir le détail'} ${ico('chev')}</button>`:''}</article>`;
 }
 function viewCommandes(){
   if(!isLogged()) return `<div class="stack"><h1>Commandes</h1>${loginCard('Connectez-vous pour voir vos achats et vos ventes.')}</div>`;
@@ -3585,6 +3589,7 @@ const ACT = {
   'msg-send':()=>sendMessage(),
   'avis-open':el=>openAvis(el.dataset.id,el.dataset.type||'vendeur'),
   'avis-star':el=>{ S.avisStar=+el.dataset.v; const w=$('#avisStars'); if(w) w.innerHTML=starsHtml(S.avisStar,null,true); },
+  'oc-toggle':el=>{ const id=el.dataset.id; S.ocOpen=S.ocOpen||new Set(); const was=S.ocOpen.has(id); was?S.ocOpen.delete(id):S.ocOpen.add(id); render(); const card=document.querySelector(`.oc[data-oc="${CSS.escape(id)}"]`); const m=MO.M(); if(card&&!was&&m){ const b=card.querySelector('.oc-body'); if(b) m.animate(b,{opacity:[0,1],y:[-8,0]},MO.soft); } if(card&&was){ const r=card.getBoundingClientRect(); if(r.top<70) window.scrollBy({top:r.top-80,behavior:'smooth'}); } },
   'rate-star':el=>{ const v=+el.dataset.v; if(el.dataset.ctx==='sheet'){ S.avisStar=v; rateAnim($('#avisStars .rate-stars'),v); const l=$('#avisLbl'); if(l) l.textContent=RATE_L[v]; } else rateSeller(el.dataset.id,v); },
   'avis-send':el=>sendAvis(el.dataset.id),
   'co-pose':()=>{ S.co.pose=!S.co.pose; renderCheckout(); },
