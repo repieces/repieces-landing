@@ -927,6 +927,7 @@ main:has(.brandhero) .catgrid{grid-template-columns:repeat(4,1fr)}
 .raf-it{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 8px 6px 6px}
 .raf-ph{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#fff;flex:none}.raf-ph img{width:100%;height:100%;object-fit:cover}
 .raf-n{position:absolute;left:3px;top:3px;background:var(--violet);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;line-height:16px}
+.mb-type{display:flex;gap:8px;align-items:center;background:var(--violet-soft);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
 .mb-prev{border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px;max-height:34vh;display:flex;justify-content:center}.mb-prev img{max-width:100%;max-height:34vh;object-fit:contain}
 .mb-it{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 8px 6px 6px;cursor:pointer}.mb-it.off{opacity:.55}.mb-it input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--violet)}
 .mb-ref{height:32px;padding:4px 8px;font-size:14px;min-width:0;flex:1}
@@ -5191,21 +5192,24 @@ Object.assign(ACT,{
    puis le vendeur coche les brouillons à créer. Compatibilité : véhicules TecDoc seulement, sinon « à vérifier ».
    Poids : celui du catalogue, sinon estimation d'après le type de pièce (à confirmer avant publication). */
 const MULTI_PROMPT=`Cette image est un morceau d'une photo d'étagère, de carton ou de tiroir qui contient plusieurs boîtes de pièces automobiles ou moto. Repère CHAQUE boîte dont l'étiquette imprimée est lisible et réponds UNIQUEMENT avec un objet JSON de cette forme :
-{"boites":[{"marque":"","reference":"","designation":"","categorie":"","cadre":[0,0,100,100]}],"illisibles":0}
+{"type_principal":"","boites":[{"marque":"","reference":"","designation":"","categorie":"","cadre":[0,0,100,100]}],"illisibles":0}
 - reference : la référence du FABRICANT imprimée sur la boîte (ex. "GDB1732", "BP8919", "0 986 424 795", "LP1617", "19-0418", "37560", "P 85 020"), recopiée exactement, espaces et tirets compris.
 - IGNORE les numéros écrits à la main au feutre ou au marqueur (ce sont les numéros de stock du magasin, ex. "1969", "2501") : ce ne sont jamais des références. Ignore aussi les étiquettes d'étagère (ex. "FILTRE A HUILE"), les numéros d'homologation ("90R-…", "E1 …"), les codes-barres, les quantités ("X4", "4 pcs") et les références de véhicules (ex. "WVA 21066") quand une référence fabricant est lisible.
 - marque : le fabricant imprimé sur la boîte (Bosch, TRW, Brembo, Delphi, Maxgear, Guttmann, ABS, Ferodo, Textar, Valeo…), "" si tu ne le lis pas.
-- designation : nom court de la pièce en français (ex. "Plaquettes de frein"), d'après ce qui est imprimé.
+- type_principal : le type de pièce qu'on voit le plus sur cette image (d'après les boîtes, même illisibles, et les étiquettes d'étagère), avec les mêmes noms que designation, "" si impossible.
+- designation : le type de pièce de CETTE boîte, nom générique en français (jamais la marque), de préférence parmi : Plaquettes de frein, Disques de frein, Mâchoires de frein, Tambours de frein, Filtre à huile, Filtre à carburant, Filtre à air, Filtre d'habitacle, Bougies d'allumage, Bougies de préchauffage, Courroie, Kit de distribution, Amortisseur, Rotule, Biellette, Balais d'essuie-glace, Ampoule. "" si tu ne le sais pas.
 - categorie : une valeur parmi freinage, filtration, moteur, transmission, suspension, carrosserie, vitrage, eclairage, electrique, autre.
 - cadre : rectangle [gauche, haut, droite, bas] de la boîte en pourcentage de CETTE image (0 à 100).
 - Ne mets une boîte dans "boites" que si tu lis sa référence en entier et avec certitude. Une boîte coupée par le bord de l'image, ou dont la référence est cachée (feutre, autre boîte, reflet) : compte-la seulement dans "illisibles". Ne devine jamais un caractère.
 N'invente rien.`;
 function mbLoadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
-/* Découpage : 1 morceau pour une petite photo, 3×2 (paysage) ou 2×3 (portrait), 4×3 pour une photo 12 Mpx ; 30 % de chevauchement
-   pour qu'une boîte coupée par un bord soit entière dans le morceau voisin. */
+/* Découpage : 1 morceau pour une petite photo, 3×2 (paysage) ou 2×3 (portrait), 4×3 pour une photo 12 Mpx ; chevauchement de
+   la moitié d'un morceau : toute boîte plus petite qu'un demi-morceau est entière dans l'un d'eux. En plus, la photo entière
+   (réduite) est lue une fois, pour les grosses boîtes d'une photo prise de près ; ses lectures ne servent que là où les morceaux n'ont rien vu. */
 function multiTiles(w,h){ const L=Math.max(w,h); let cols=1,rows=1; if(L>=1700){ const n=L>=3200?4:3; if(w>=h){ cols=n; rows=n-1; } else { cols=n-1; rows=n; } }
-  const ov=0.3, tw=cols>1?w/(cols-(cols-1)*ov):w, th=rows>1?h/(rows-(rows-1)*ov):h, out=[];
+  const ov=0.5, tw=cols>1?w/(cols-(cols-1)*ov):w, th=rows>1?h/(rows-(rows-1)*ov):h, out=[];
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=Math.round(c*tw*(1-ov)), y=Math.round(r*th*(1-ov)); out.push({x,y,w:Math.min(w-x,Math.round(tw)),h:Math.min(h-y,Math.round(th))}); }
+  if(out.length>1) out.unshift({x:0,y:0,w,h,full:true});
   return out; }
 function mbTileCanvas(img,t){ const sc=Math.min(1,1400/Math.max(t.w,t.h)); const cv=document.createElement('canvas'); cv.width=Math.round(t.w*sc); cv.height=Math.round(t.h*sc); cv.getContext('2d').drawImage(img,t.x,t.y,t.w,t.h,0,0,cv.width,cv.height); return cv; }
 function mbTileBlob(img,t){ return new Promise(res=>mbTileCanvas(img,t).toBlob(b=>res(b),'image/jpeg',0.86)); }
@@ -5218,7 +5222,9 @@ async function mbRead(img,t){
 function mbDeja(ref){ const k=refKey(ref); if(!k) return null; if(S.multiFaits&&S.multiFaits.has(k)) return 'créée tout à l’heure';
   const a=S.annonces.find(x=>x.sellerId===S.me&&!['vendue','retiree','refusee'].includes(x.status)&&(x.refs||[]).some(r=>refKey(r)===k)); return a?(a.status==='brouillon'?'déjà en brouillon':'déjà en ligne'):null; }
 /* Référence plausible : au moins 4 caractères utiles, pas un simple numéro de 1 à 4 chiffres (numéro de stock au feutre), pas une homologation. */
-function multiRefOk(r){ const k=refKey(r); return k.length>=4&&!/^\d{1,4}$/.test(k)&&!/^(90R|E\d{1,2}90R)/.test(k)&&!/^\d{13}$/.test(k); }
+/* Clé brute : refKey() retire un premier mot de 3 lettres (marque), ce qui ferait de « ELH 4330 » un numéro au feutre « 4330 ». */
+const mbKey=r=>String(r||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function multiRefOk(r){ const k=mbKey(r); return k.length>=4&&!/^\d{1,4}$/.test(k)&&!/^(90R|E\d{1,2}90R)/.test(k)&&!/^\d{13}$/.test(k); }
 /* Cadre d'un morceau (% du morceau) → cadre de la photo entière (%) */
 function mbGlobal(c,t,W,H){ let [x0,y0,x1,y1]=(Array.isArray(c)?c:[]).map(Number); if(![x0,y0,x1,y1].every(v=>isFinite(v))) return null; [x0,x1]=[Math.min(x0,x1),Math.max(x0,x1)]; [y0,y1]=[Math.min(y0,y1),Math.max(y0,y1)];
   const cl=v=>Math.max(0,Math.min(100,v)); return [cl((t.x+x0/100*t.w)/W*100),cl((t.y+y0/100*t.h)/H*100),cl((t.x+x1/100*t.w)/W*100),cl((t.y+y1/100*t.h)/H*100)]; }
@@ -5227,7 +5233,9 @@ function mbOverlap(a,b){ if(!a||!b) return 0; const iw=Math.min(a[2],b[2])-Math.
 /* Fusion des lectures des morceaux : même référence au même endroit = la même boîte (vue dans deux morceaux) ;
    même référence ailleurs = un exemplaire de plus (quantité). */
 function multiMerge(dets){ const out=[];
-  for(const d of dets){ const k=refKey(d.ref);
+  dets=[...dets.filter(d=>!d.full),...dets.filter(d=>d.full)]; // lectures fines d'abord ; la photo entière ne complète que là où rien n'a été lu
+  for(const d of dets){ const k=mbKey(d.ref);
+    if(d.full&&(out.some(o=>o.k===k)||out.some(o=>o.boxes.some(b=>b&&d.cadre&&mbOverlap(b,d.cadre)>0.5)))) continue;
     const same=out.find(o=>o.k===k&&o.boxes.some(b=>!b||!d.cadre||mbOverlap(b,d.cadre)>0.25));
     if(same){ if(!same.marque&&d.marque) same.marque=d.marque; if(!same.titre&&d.titre) same.titre=d.titre; if(!same.cat&&d.cat) same.cat=d.cat; continue; }
     const twin=out.find(o=>o.k===k); if(twin){ twin.boxes.push(d.cadre); twin.qte++; continue; }
@@ -5239,6 +5247,15 @@ function mbCrop(img,c){ if(!c) return null; const m=1.5; const x0=Math.max(0,c[0
   g.drawImage(img,sx,sy,sw,sh,(cv.width-sw*sc)/2,(cv.height-sh*sc)/2,sw*sc,sh*sc); return cv.toDataURL('image/jpeg',0.84); }
 async function mbPool(list,n,fn){ let i=0; await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{ while(i<list.length){ const k=i++; await fn(list[k],k); } })); }
 const mbTd=it=>!!(it.td&&it.td.fiable);
+/* Type de pièce : « Filtres à huile » = « Filtre à huile » ; jamais une marque. */
+const mbTypeKey=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!['de','du','des','a','d','l','la','le','les','pour','jeu','kit'].includes(w)).map(w=>w.replace(/(s|x)$/,'')).join(' ');
+/* Catégorie principale de l'étagère : d'abord les boîtes lues, sinon ce que l'IA voit sur les morceaux (boîtes illisibles, étiquettes d'étagère).
+   Renvoie [{label, n, cat}] du plus fréquent au moins fréquent. */
+function multiTypes(items,votes){ const by={};
+  const add=(label,cat,w)=>{ const k=mbTypeKey(label); if(!k) return; const o=by[k]||(by[k]={n:0,v:0,labels:{},cats:{}}); o.n+=w?0:1; o.v+=w||0; o.labels[label]=(o.labels[label]||0)+1; if(cat) o.cats[cat]=(o.cats[cat]||0)+1; };
+  for(const it of items) add(it.titre,it.cat,0); for(const v of votes||[]) add(v,'',1);
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+  return Object.values(by).map(o=>({label:top(o.labels)[0],n:o.n,v:o.v,cat:(top(o.cats)||[''])[0]})).sort((a,b)=>(b.n-a.n)||(b.v-a.v)); }
 async function multiCheck(it){ it.tdBusy=true; it.td=null; const tok=it.ref+'|'+it.marque; it.tdTok=tok;
   try{ if(S.mode==='db'&&multiRefOk(it.ref)){ const r=await apiCall('/oem',{action:'piece',ref:it.ref,marque:it.marque||'',sansIa:true}); if(it.tdTok!==tok) return; it.td=r; if(r&&r.fiable&&!it.marque&&r.fabricant) it.marque=r.fabricant; } }catch{}
   if(it.tdTok===tok){ it.tdBusy=false; it.on=it.on!==false&&!!it.ref; } }
@@ -5246,28 +5263,32 @@ const mbLimHtml=M=>M.limite?`<div class="note warn" style="margin-bottom:8px">${
 async function multiRun(file){
   if(!isLogged()){ go('compte'); toast('Connectez-vous pour déposer vos pièces'); return; }
   if(!(S.sample&&S.sampleImg)){ toast('La lecture des étiquettes par IA n’est pas disponible ici.'); return; }
-  const M=S.multi={phase:'lecture',done:0,total:0,items:[],illisibles:0,err:0,photo:null};
+  const M=S.multi={phase:'lecture',done:0,total:0,items:[],illisibles:0,err:0,photo:null,votes:[],types:[]};
   setSheet(`<div class="sheet-title"><h2>Plusieurs boîtes sur la photo</h2><button class="close" data-act="close" aria-label="Fermer">${ico('x')}</button></div><div id="multiBody"></div>`); multiRefresh();
   const url=URL.createObjectURL(file); let img;
   try{ img=await mbLoadImg(url); }catch{ URL.revokeObjectURL(url); M.phase='vide'; multiRefresh(); return; }
   try{ M.photo=await fileToDataUrl(file,900); }catch{}
   const W=img.naturalWidth, H=img.naturalHeight, tiles=multiTiles(W,H); M.total=tiles.length; multiRefresh();
   const dets=[];
-  await mbPool(tiles,3,async t=>{ if(S.multi!==M) return;
+  await mbPool(tiles,7,async t=>{ if(S.multi!==M) return;
     if(M.limite){ M.done++; return; }
     try{ const r=await mbRead(img,t);
-      const list=Array.isArray(r)?r:Array.isArray(r&&r.boites)?r.boites:[]; M.illisibles+=Math.max(0,parseInt(r&&r.illisibles)||0);
+      const list=Array.isArray(r)?r:Array.isArray(r&&r.boites)?r.boites:[]; M.illisibles+=Math.max(0,parseInt(r&&r.illisibles)||0); { const tp=String(r&&(r.type||r.type_principal)||'').trim().slice(0,60); if(tp) M.votes.push(tp); }
       for(const b of list){ const ref=String(b&&b.reference||'').trim().slice(0,40); if(!multiRefOk(ref)) continue;
-        dets.push({ref,marque:String(b.marque||'').trim().slice(0,40),titre:String(b.designation||'').trim().slice(0,80),cat:CATS[b.categorie]?b.categorie:'',cadre:mbGlobal(b.cadre,t,W,H)}); } }
+        dets.push({ref,marque:String(b.marque||'').trim().slice(0,40),titre:String(b.designation||'').trim().slice(0,80),cat:CATS[b.categorie]?b.categorie:'',cadre:mbGlobal(b.cadre,t,W,H),full:!!t.full}); } }
     catch(e){ M.err++; if(e&&e.code==='rate_limited') M.limite=(e.message||'Limite d’utilisation de l’IA atteinte pour aujourd’hui.'); }
     M.done++; multiRefresh(); });
   if(S.multi!==M){ URL.revokeObjectURL(url); return; }
   M.items=multiMerge(dets).slice(0,60);
+  M.types=multiTypes(M.items,M.votes); const main=M.types[0]||null;
+  if(main){ const mcat=main.cat||M.items.find(x=>mbTypeKey(x.titre)===mbTypeKey(main.label)&&x.cat)?.cat||''; main.cat=mcat;
+    for(const it of M.items){ if(!it.titre){ it.titre=main.label; it.typeDefaut=true; } if(!it.cat&&mbTypeKey(it.titre)===mbTypeKey(main.label)) it.cat=mcat; }
+    M.types=multiTypes(M.items,M.votes); M.types[0]&&(M.types[0].cat=M.types[0].cat||mcat); }
   for(const it of M.items){ it.photo=mbCrop(img,it.cadre)||M.photo; it.deja=mbDeja(it.ref); it.on=!it.deja; } URL.revokeObjectURL(url);
   M.phase=M.items.length?'catalogue':'vide'; M.done=0; multiRefresh();
   await mbPool(M.items,4,async it=>{ await multiCheck(it); M.done++; if(S.multi===M) multiRefresh(); });
   if(S.multi!==M) return;
-  M.phase='liste'; multiRefresh(); }
+  if(M.items.length) M.phase='liste'; multiRefresh(); }
 function multiBody(){ const M=S.multi; if(!M) return '';
   const prev=M.photo?`<div class="mb-prev"><img src="${M.photo}" alt=""></div>`:'';
   if(M.phase==='lecture') return `${prev}<div class="note blue">${ico('scan')}<div><span class="spin" style="width:14px;height:14px;vertical-align:-2px"></span> Lecture des étiquettes${M.total>1?` : morceau ${Math.min(M.done+1,M.total)} sur ${M.total}`:''}…<br><span class="xs muted">On lit la référence imprimée par le fabricant, jamais votre numéro de stock au feutre.</span></div></div>`;
@@ -5279,8 +5300,9 @@ function multiBody(){ const M=S.multi; if(!M) return '';
       <span class="xs ellip" style="display:block">${esc([it.marque||'Marque ?',it.titre].filter(Boolean).join(' · '))}</span>
       ${it.deja?`<span class="pill" style="font-size:11px">${esc(it.deja[0].toUpperCase()+it.deja.slice(1))}</span> `:''}${it.tdBusy?`<span class="xs muted"><span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> Catalogue…</span>`:mbTd(it)?`<span class="pill ok" style="font-size:11px">${ico('check')} Catalogue TecDoc${(it.td.ktypes||[]).length?' · '+it.td.ktypes.length+' véhicules':''}</span>`:`<span class="pill warn" style="font-size:11px">Réf. à vérifier</span>`}</div></label>`;
   if(M.phase==='fait') return `<div class="note ok" style="margin-bottom:10px">${ico('check')}<div><b>${M.fait} brouillon${M.fait>1?'s':''} créé${M.fait>1?'s':''}${(S.multiTotal||0)>M.fait?` (${S.multiTotal} depuis le début)`:''}.</b><br>Photographiez la suite de l’étagère : les boîtes déjà déposées seront repérées et décochées.</div></div>${mbLimHtml(M)}<div class="row g8"><button class="btn primary grow" data-act="multi-pick">${ico('camera')} Photo suivante</button><button class="btn ghost grow" data-act="multi-voir">Mes brouillons</button></div>`;
-  return `${mbLimHtml(M)}<p class="small" style="margin:0 0 8px"><b>${its.length} boîte${its.length>1?'s':''} lue${its.length>1?'s':''}</b>${ok?`, dont ${ok} trouvée${ok>1?'s':''} au catalogue TecDoc`:''}.${M.illisibles?` <span class="muted">Les boîtes dont la référence est cachée ou coupée ont été ignorées : reprenez-les de plus près si besoin.</span>`:''}</p>
-    <div class="note grey" style="margin-bottom:8px">${ico('info')}<div class="xs">Vérifiez chaque référence avec la boîte : vous pouvez la corriger ici. Les numéros au feutre sont ignorés, les boîtes déjà dans vos annonces sont décochées. Compatibilité « à vérifier » tant que le catalogue ne l’a pas confirmée ; poids estimé, à confirmer avant de publier.</div></div>
+  const tps=(M.types||[]).filter(t=>t.n), tHead=tps.length?`<div class="mb-type">${ico('box')}<div><b>${esc(tps[0].label)}</b>${tps[0].n?` · ${tps[0].n} boîte${tps[0].n>1?'s':''}`:''}${tps.slice(1,4).filter(t=>t.n>=2).map(t=>`<span class="xs muted"> · ${esc(t.label)} (${t.n})</span>`).join('')}</div></div>`:'';
+  return `${mbLimHtml(M)}${tHead}<p class="small" style="margin:0 0 8px"><b>${its.length} boîte${its.length>1?'s':''} lue${its.length>1?'s':''}</b>${ok?`, dont ${ok} trouvée${ok>1?'s':''} au catalogue TecDoc`:''}.${M.illisibles?` <span class="muted">Boîtes à la référence cachée ignorées.</span>`:''}</p>
+    <p class="xs muted" style="margin:0 0 8px">Touchez une référence pour la corriger. Numéros au feutre ignorés, doublons décochés. Compatibilité « à vérifier » sauf confirmation TecDoc.</p>
     <div class="raf-head"><button class="btn ghost sm" data-act="multi-all">${n===its.length?'Tout décocher':'Tout cocher'}</button><span class="xs muted">${n} sélectionnée${n>1?'s':''}</span></div>
     <div class="raf-list">${its.map(row).join('')}</div>
     <button class="btn blue block" data-act="multi-save" ${n&&!M.busy?'':'disabled'}>${M.busy?`<span class="spin" style="width:15px;height:15px"></span> Création ${M.saved||0}/${n}…`:`${ico('check')} Créer ${n} brouillon${n>1?'s':''}`}</button>
@@ -5289,11 +5311,12 @@ function multiRefresh(){ const b=$('#multiBody'); if(!b) return; const y=b.close
   if(!b._mb){ b._mb=1;
     b.addEventListener('change',e=>{ const M=S.multi; if(!M) return; const t=e.target;
       if(t.dataset.mbOn!=null){ const it=M.items[+t.dataset.mbOn]; if(it){ it.on=t.checked; multiRefresh(); } }
-      if(t.dataset.mbRef!=null){ const it=M.items[+t.dataset.mbRef]; const v=String(t.value||'').trim().slice(0,40); if(it&&v!==it.ref){ it.ref=v; it.k=refKey(v); it.on=!!v; multiRefresh(); multiCheck(it).then(()=>{ if(S.multi===M) multiRefresh(); }); multiRefresh(); } } }); }
+      if(t.dataset.mbRef!=null){ const it=M.items[+t.dataset.mbRef]; const v=String(t.value||'').trim().slice(0,40); if(it&&v!==it.ref){ it.ref=v; it.k=mbKey(v); it.on=!!v; multiRefresh(); multiCheck(it).then(()=>{ if(S.multi===M) multiRefresh(); }); multiRefresh(); } } }); }
   if(y) $('#sheetBody').scrollTop=y; }
 async function multiSave(){ const M=S.multi, c=myCompte(); if(!M||M.busy) return; const todo=M.items.filter(x=>x.on&&x.ref); if(!todo.length) return; M.busy=true; M.saved=0; multiRefresh(); let ok=0, fail=0;
-  for(const it of todo){ const td=mbTd(it)?it.td:null; const titre=(it.titre?(it.titre+(it.marque&&!it.titre.toLowerCase().includes(it.marque.toLowerCase())?' '+it.marque:'')):(it.marque?it.marque+' ':'')+it.ref).slice(0,120);
-    const cat=it.cat||'autre'; let pw;
+  const main=(M.types||[])[0];
+  for(const it of todo){ const td=mbTd(it)?it.td:null; const typ=it.titre||(main&&main.label)||'Pièce auto'; const titre=(typ+(it.marque&&!typ.toLowerCase().includes(it.marque.toLowerCase())?' '+it.marque:'')+' '+it.ref).slice(0,120);
+    const cat=it.cat||(main&&main.cat&&(it.typeDefaut||mbTypeKey(it.titre)===mbTypeKey(main.label))?main.cat:'')||'autre'; let pw;
     if(td&&+td.poids>0){ const p=+td.poids; pw={poids:p,poidsSrc:'article',poidsOk:false,taille:tailleFromPoids(poidsDeclare({poids:p,poidsSrc:'article'}))}; }
     else { const g=guessPoids(titre,cat); pw={poids:g==='XL'?null:g,poidsSrc:'estime',poidsOk:false,taille:guessTaille(titre,cat)}; }
     const id=uid('a');

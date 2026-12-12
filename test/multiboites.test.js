@@ -17,6 +17,7 @@ test('étagère : numéros au feutre, homologations et EAN écartés, référenc
 });
 
 test('étagère : réponse illisible → liste vide, pas d\'erreur', () => {
-  assert.deepStrictEqual(MB.parse('désolé'), { boites: [], illisibles: 0 });
+  assert.deepStrictEqual(MB.parse('désolé'), { boites: [], illisibles: 0, type: '' });
+  assert.strictEqual(MB.parse('{"type_principal":"Filtre à huile","boites":[]}').type, 'Filtre à huile');
   assert.deepStrictEqual(MB.parse('Voici : {"boites":[{"reference":"LP1617","marque":"Delphi"}]} fin').boites.map((b) => b.reference), ['LP1617']);
 });

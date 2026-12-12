@@ -20,14 +20,14 @@ async function bump(sb, user, me) {
 }
 
 // Photos d'étagère : chaque photo est lue en 6 à 12 morceaux. Compteur à part (en morceaux) pour ne pas vider
-// les 300 lectures du jour d'un pro qui enchaîne ses étagères. AI_MULTI_MAX (défaut 1200 morceaux ≈ 200 photos / jour / compte).
+// les 300 lectures du jour d'un pro qui enchaîne ses étagères. AI_MULTI_MAX (défaut 1200 morceaux ≈ 170 photos / jour / compte, 7 morceaux par photo).
 const MULTI_MAX = () => Number(process.env.AI_MULTI_MAX) || 1200;
 async function bumpMulti(sb, user, me) {
   if (C.isAdminUser(user, me)) return;
   const id = `aimb:${new Date().toISOString().slice(0, 10)}:${user.id}`;
   const { data } = await sb.from('vehicules').select('data').eq('id', id).maybeSingle();
   const n = (data && data.data && data.data.n) || 0;
-  if (n >= MULTI_MAX()) throw C.httpErr(429, `Limite du jour atteinte pour les photos d’étagère (environ ${Math.round(MULTI_MAX() / 6)} photos). Elle repart à zéro demain matin.`);
+  if (n >= MULTI_MAX()) throw C.httpErr(429, `Limite du jour atteinte pour les photos d’étagère (environ ${Math.round(MULTI_MAX() / 7)} photos). Elle repart à zéro demain matin.`);
   await sb.from('vehicules').upsert({ id, data: { n: n + 1 } });
 }
 
